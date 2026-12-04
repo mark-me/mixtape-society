@@ -10,18 +10,43 @@ const CACHE_NAMES = {
     metadata: `mixtape-metadata-${CACHE_VERSION}`,
 };
 
-// Files to cache immediately on install (PUBLIC PLAYER ONLY)
+// The app's own files the player page loads (base.html and play_mixtape.html, the modules
+// their scripts import, and files the scripts load by path), cached on install so a saved
+// mixtape opens offline. One missing module stops the whole player, so
+// tests/test_service_worker.py checks that this list is complete.
 const STATIC_ASSETS = [
     '/static/css/base.css',
-    '/static/css/play_mixtape.css',
     '/static/css/cassette.css',
-    '/static/js/player/index.js',
-    '/static/js/player/playerControls.js',
-    '/static/js/player/linerNotes.js',
-    '/static/js/player/adaptiveTheming.js',
-    '/static/js/player/cassettePlayer.js',
-    '/static/images/logo.png',
+    '/static/css/corruptionModals.css',
+    '/static/css/play_mixtape.css',
+    '/static/audio/cassette-btn.mp3',
+    '/static/icons/icon-192.png',
+    '/static/images/default_cover.jpg',
     '/static/images/favicon.png',
+    '/static/images/logo.png',
+    '/static/js/base/collectionStats.js',
+    '/static/js/base/databaseCorruption.js',
+    '/static/js/base/index.js',
+    '/static/js/base/themeSwitcher.js',
+    '/static/js/common/qrShare.js',
+    '/static/js/common/toastSystem.js',
+    '/static/js/player/adaptiveTheming.js',
+    '/static/js/player/androidAuto.js',
+    '/static/js/player/autoAdvanceManager.js',
+    '/static/js/player/cassettePlayer.js',
+    '/static/js/player/chromecast.js',
+    '/static/js/player/index.js',
+    '/static/js/player/linerNotes.js',
+    '/static/js/player/playbackManager.js',
+    '/static/js/player/playerControls.js',
+    '/static/js/player/playerUtils.js',
+    '/static/js/player/qualityManager.js',
+    '/static/js/player/queueManager.js',
+    '/static/js/player/sleepTimer.js',
+    '/static/js/player/stateManager.js',
+    '/static/js/player/uiSyncManager.js',
+    '/static/js/player/wakeLockManager.js',
+    '/static/js/pwa/pwa-manager.js',
 ];
 
 // External CDN resources the player page loads. These must be the exact URLs in base.html and
@@ -46,16 +71,13 @@ self.addEventListener('install', (event) => {
 
     event.waitUntil(
         Promise.all([
-            // Cache static app shell
+            // Cache the app's files and the CDN libraries. A failure here fails the install,
+            // so the worker never activates without what a saved player page needs offline
+            // (such as DOMPurify for the liner notes); the browser tries the update again later.
             caches.open(CACHE_NAMES.static).then((cache) => {
                 console.log('[SW] Caching static assets');
-                return cache.addAll(STATIC_ASSETS).catch(err => {
-                    console.warn('[SW] Some static assets failed to cache:', err);
-                });
+                return cache.addAll(STATIC_ASSETS);
             }),
-            // Cache CDN resources. A failure here fails the install, so the worker never
-            // activates without the libraries a saved player page needs offline (such as
-            // DOMPurify for the liner notes); the browser tries the update again later.
             caches.open(CACHE_NAMES.static).then((cache) => {
                 console.log('[SW] Caching CDN assets');
                 return cache.addAll(CDN_ASSETS);
@@ -119,6 +141,12 @@ self.addEventListener('fetch', (event) => {
     // routed before the /play/ path check below, which would otherwise send them to the network
     if (url.hostname === CDN_HOST) {
         event.respondWith(handleCDNResource(request));
+        return;
+    }
+
+    // The app's own files, which /play/ pages load from /static/
+    if (url.origin === self.location.origin && url.pathname.startsWith('/static/')) {
+        event.respondWith(handleAppAsset(request));
         return;
     }
 
@@ -401,6 +429,33 @@ async function createRangeResponse(fullResponse, rangeHeader) {
         statusText: 'Partial Content',
         headers: headers
     });
+}
+
+/**
+ * Handles the app's own files under /static/
+ * Strategy: Network first, so a new release of the app is used as soon as it is online,
+ * with the cached copy (from the install or an earlier visit) when the network fails.
+ */
+async function handleAppAsset(request) {
+    const cache = await caches.open(CACHE_NAMES.static);
+    const range = request.headers.get('Range');
+
+    try {
+        const response = await fetch(request);
+        // A 206 holds only part of the file, so only whole responses are kept
+        if (response.status === 200) {
+            cache.put(request, response.clone());
+        }
+        return response;
+    } catch (error) {
+        const cachedResponse = await cache.match(request);
+        if (cachedResponse) {
+            // The cassette button sound may be asked for in ranges by the audio element
+            return range ? createRangeResponse(cachedResponse, range) : cachedResponse;
+        }
+        console.error('[SW] App asset not available offline:', request.url);
+        return new Response('Offline: Resource not available', { status: 503 });
+    }
 }
 
 /**
