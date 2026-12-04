@@ -110,11 +110,12 @@ jobs:
             echo "display_version=dev.${BRANCH}.${SHORT_SHA}" >> $GITHUB_OUTPUT
           fi
 
-      # Debian's security fixes are fetched again once a week rather than taken from the
-      # build cache, which would keep the ones from the week the layer was first built.
-      - name: Week for the Debian updates
-        id: week
-        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      # Debian's security fixes are fetched again each day rather than taken from the build
+      # cache, which would keep the ones from the day the layer was first built. Once a week
+      # was too slow: a fix released mid-week made the scan below fail until the next week.
+      - name: Day for the Debian updates
+        id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
       - name: Determine build platforms
         id: platforms
@@ -141,7 +142,7 @@ jobs:
           tags: mixtape-society:scan
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
-            DEBIAN_UPDATES=${{ steps.week.outputs.week }}
+            DEBIAN_UPDATES=${{ steps.day.outputs.day }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -173,4 +174,4 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
-            DEBIAN_UPDATES=${{ steps.week.outputs.week }}
+            DEBIAN_UPDATES=${{ steps.day.outputs.day }}

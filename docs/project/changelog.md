@@ -12,10 +12,15 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Updated DOMPurify, which cleans up liner notes before they are shown, to 3.5.1 to close two reported weaknesses. Mixtape Society doesn't use the setting they affect, so liner notes were not at risk
 - The offline cache now keeps the same DOMPurify version the pages load, instead of an older one
+- The Docker image includes Debian's latest security fixes, including:
+    - OpenSSL 3.5.10, against two ways to overload a server over QUIC
+    - Kerberos (krb5) 1.21.3-5+deb13u2, against fourteen weaknesses, mostly ways to crash or slow down a Kerberos server
+    - Zstandard 1.5.7+dfsg-1+deb13u1, against leaking leftover memory contents while decompressing
 
 ### 🐛 Fixed
 
 - Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
+- Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...master)
 
