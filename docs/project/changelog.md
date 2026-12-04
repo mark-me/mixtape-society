@@ -6,7 +6,7 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦  v0.9.2
+## 📦 v0.9.2
 
 <span class="md-tag">Release</span>
 
@@ -27,7 +27,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
 - Saved mixtapes didn't play offline: the player's own scripts, styles and images weren't served from the offline cache, and most of the player's scripts weren't cached at all
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...v0.9.2)
 
 ---
 
