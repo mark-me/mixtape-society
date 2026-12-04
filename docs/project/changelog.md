@@ -6,7 +6,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦  v0.9.2
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-11-19
 
 ### 🔒 Security
 
