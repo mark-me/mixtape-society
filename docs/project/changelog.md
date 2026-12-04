@@ -6,6 +6,21 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### 🔒 Security
+
+- Updated DOMPurify, which cleans up liner notes before they are shown, to 3.5.1 to close two reported weaknesses. Mixtape Society doesn't use the setting they affect, so liner notes were not at risk
+- The offline cache now keeps the same DOMPurify version the pages load, instead of an older one
+
+### 🐛 Fixed
+
+- Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...master)
+
+---
+
 ## 📦 v0.9.1
 
 <span class="md-tag">Release</span>

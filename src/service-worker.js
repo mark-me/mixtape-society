@@ -24,13 +24,16 @@ const STATIC_ASSETS = [
     '/static/images/favicon.png',
 ];
 
-// External CDN resources (cache with fallback)
+// External CDN resources the player page loads. These must be the exact URLs in base.html and
+// play_mixtape.html: the page asks for them by URL, so any other version is never served from cache.
+const CDN_HOST = 'cdn.jsdelivr.net';
 const CDN_ASSETS = [
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
     'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js',
     'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
-    'https://cdn.jsdelivr.net/npm/marked/marked.min.js',
-    'https://cdn.jsdelivr.net/npm/dompurify@3.3.1/dist/purify.min.js',
+    'https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.css',
+    'https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js',
+    'https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js',
     'https://cdn.jsdelivr.net/npm/node-vibrant@3.2.1-alpha.1/dist/vibrant.min.js',
 ];
 
@@ -50,14 +53,12 @@ self.addEventListener('install', (event) => {
                     console.warn('[SW] Some static assets failed to cache:', err);
                 });
             }),
-            // Cache CDN resources
+            // Cache CDN resources. A failure here fails the install, so the worker never
+            // activates without the libraries a saved player page needs offline (such as
+            // DOMPurify for the liner notes); the browser tries the update again later.
             caches.open(CACHE_NAMES.static).then((cache) => {
                 console.log('[SW] Caching CDN assets');
-                return Promise.allSettled(
-                    CDN_ASSETS.map(url => cache.add(url).catch(err => {
-                        console.warn(`[SW] Failed to cache ${url}:`, err);
-                    }))
-                );
+                return cache.addAll(CDN_ASSETS);
             })
         ]).then(() => {
             console.log('[SW] Installation complete');
@@ -114,6 +115,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // CDN libraries are requested by /play/ pages but live on another host, so they are
+    // routed before the /play/ path check below, which would otherwise send them to the network
+    if (url.hostname === CDN_HOST) {
+        event.respondWith(handleCDNResource(request));
+        return;
+    }
+
     // ONLY handle /play/ routes - ignore everything else
     if (!url.pathname.startsWith('/play/')) {
         return;
@@ -136,16 +144,12 @@ self.addEventListener('fetch', (event) => {
     else if (url.pathname.startsWith('/play/covers/')) {
         event.respondWith(handleStaticAsset(request));
     }
-    // 3. CDN resources (external domains)
-    else if (url.hostname !== self.location.hostname) {
-        event.respondWith(handleCDNResource(request));
-    }
-    // 4. Audio files with caching support
+    // 3. Audio files with caching support
     // Audio paths look like: /play/Artist/Album/Track.mp3
     else if (isAudioFile(url.pathname)) {
         event.respondWith(handleAudioRequest(request));
     }
-    // 5. Static assets (fallback for anything else)
+    // 4. Static assets (fallback for anything else)
     else {
         event.respondWith(handleStaticAsset(request));
     }
