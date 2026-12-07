@@ -23,6 +23,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - A file added, changed or removed in the music folder now shows up in the app within seconds, instead of only at the next resync
 - Renamed or moved files and folders in the music folder are now followed right away, including downloads that get their music name when they are complete; until now they only showed up under their new name after a resync
 - Each line in the Docker log appeared twice
+- A resync no longer removes tracks from the app when the music folder is not there yet (such as a disk or share that is mounted after the app starts), seems empty, or has a folder it cannot read; they stay until a resync that can read everything
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
 

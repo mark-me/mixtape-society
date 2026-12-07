@@ -6,6 +6,7 @@ import sqlite3
 import struct
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -185,7 +186,8 @@ def indexed_collection(tmp_path):
     db = tmp_path / "data" / "collection.db"
     _song(music / "Artist" / "Album" / "01 Song.mp3", "Song")
     first = MusicCollection(music, db)
-    assert _wait_for(lambda: first.count() == 1 and get_indexing_status(db.parent) is None, timeout=30)
+    # Until the first indexing is marked done, a new start would rebuild rather than resync
+    assert _wait_for(lambda: first._extractor.is_initial_indexing_done(), timeout=30)
     first.close()
     return music, db
 
@@ -289,3 +291,90 @@ def test_monitoring_indexes_a_download_once_it_gets_its_music_name(watched, tmp_
     partial.rename(album / "03 Download.mp3")
 
     assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Download.mp3") == "Download", timeout=20)
+
+
+# A resync only removes tracks it knows are gone: a music folder that is not there (yet), seems
+# empty, or has a folder that cannot be read says nothing about what was removed.
+
+
+def test_a_resync_keeps_the_tracks_when_the_music_folder_is_not_there(extractor):
+    extractor.music_root.rename(extractor.music_root.with_name("unmounted"))
+
+    extractor.resync()
+
+    assert len(_titles(extractor)) == 2
+
+
+def test_a_resync_keeps_the_tracks_when_the_music_folder_seems_empty(extractor):
+    # As a mount point looks before the disk or share is mounted on it
+    album = extractor.music_root / "Artist" / "Album"
+    for song in album.iterdir():
+        song.unlink()
+
+    extractor.resync()
+
+    assert len(_titles(extractor)) == 2
+
+
+@pytest.mark.skipif(os.name != "posix" or os.geteuid() == 0, reason="needs a folder its user cannot read")
+def test_a_resync_keeps_the_tracks_in_a_folder_it_cannot_read(extractor):
+    _song(extractor.music_root / "Other" / "Album" / "01 Other.mp3", "Other")
+    extractor.resync()
+    locked = extractor.music_root / "Artist"
+    locked.chmod(0)
+    try:
+        extractor.resync()
+    finally:
+        locked.chmod(0o755)
+
+    assert len(_titles(extractor)) == 3
+
+
+def test_two_resyncs_asked_for_at_once_run_one_after_the_other(extractor, monkeypatch):
+    running = []
+    overlaps = []
+    queue_file_operations = extractor._queue_file_operations
+
+    def slow(*args, **kwargs):
+        running.append(True)
+        overlaps.append(len(running) > 1)
+        time.sleep(0.5)
+        running.pop()
+        return queue_file_operations(*args, **kwargs)
+
+    monkeypatch.setattr(extractor, "_queue_file_operations", slow)
+    threads = [threading.Thread(target=extractor.resync) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+
+    assert overlaps == [False, False]
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_a_file_added_while_a_resync_scans_is_not_missed(watched, monkeypatch):
+    added = watched.music_root / "Artist" / "Album" / "03 During.mp3"
+    database_paths = watched._get_database_paths
+
+    def add_after_the_scan():
+        _song(added, "During")
+        return database_paths()
+
+    monkeypatch.setattr(watched, "_get_database_paths", add_after_the_scan)
+    watched.resync()
+
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 During.mp3") == "During", timeout=20)
+
+
+def test_opening_an_emptied_collection_does_not_wait_for_a_rebuild(indexed_collection):
+    music, db = indexed_collection
+    with sqlite3.connect(db) as conn:
+        conn.execute("DELETE FROM tracks")
+
+    started = time.monotonic()
+    collection = MusicCollection(music, db)
+    try:
+        assert time.monotonic() - started < 3
+    finally:
+        collection.close()

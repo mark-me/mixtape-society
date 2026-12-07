@@ -66,6 +66,12 @@ class MusicCollection:
             logger: Optional logger instance for recording informational and error messages.
         """
         self._logger = logger or NullLogger()
+
+        # No job runs yet, so a status file now was left by one that was stopped, such as by a
+        # restart: it would show the indexing page for good. Not in _initialize, as reload()
+        # runs while a job of the collection it replaces may still be going.
+        clear_indexing_status(Path(db_path).parent)
+
         self._initialize(music_root, db_path)
 
     def _initialize(self, music_root: Path | str, db_path: Path | str) -> None:
@@ -80,11 +86,6 @@ class MusicCollection:
         """
         self.music_root = Path(music_root).resolve()
         self.db_path = Path(db_path)
-
-        # No job runs yet, so a status file now was left by one that was stopped, such as by a
-        # restart: it would show the indexing page for good.
-        clear_indexing_status(self.db_path.parent)
-
         self._extractor = CollectionExtractor(self.music_root, self.db_path, logger=self._logger)
 
         track_count = self.count()
