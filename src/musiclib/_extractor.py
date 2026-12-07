@@ -879,6 +879,21 @@ class CollectionExtractor:
 
     # === Main operations ===
 
+    @contextmanager
+    def _indexing_job(self):
+        """Keeps the indexing status file to the job that runs now.
+
+        The job starts from a fresh file, so it gets its own start time, and the file is removed
+        when the job fails. A file left behind would show the indexing page for good, and make
+        the resync after lost file events wait for a job that no longer runs.
+        """
+        clear_indexing_status(self.data_root)
+        try:
+            yield
+        except BaseException:
+            clear_indexing_status(self.data_root)
+            raise
+
     def rebuild(self) -> None:
         """Performs a full rebuild of the music collection index from the current filesystem state.
 
@@ -893,7 +908,7 @@ class CollectionExtractor:
         self._initial_status_event.set()
 
         # Pause file monitoring to prevent race conditions with watcher
-        with self._pause_observer():
+        with self._pause_observer(), self._indexing_job():
             set_indexing_status(self.data_root, "rebuilding", total=-1, current=0)
             self._write_queue.put(IndexEvent("CLEAR_DB"))
             self._write_queue.join()
@@ -923,7 +938,7 @@ class CollectionExtractor:
         self._logger.info("Starting resync")
 
         # Pause file monitoring to prevent race conditions with watcher
-        with self._pause_observer():
+        with self._pause_observer(), self._indexing_job():
             set_indexing_status(self.data_root, "resyncing", total=-1, current=0)
 
             with self._db_lock:

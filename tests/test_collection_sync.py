@@ -1,6 +1,8 @@
 """Tests for keeping the collection in step with the music folder: resync, and lost file events."""
 
+import json
 import os
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -12,7 +14,8 @@ import pytest
 from musiclib import _extractor
 from musiclib._extractor import CollectionExtractor
 from musiclib._watcher import add_overflow_listener, remove_overflow_listener
-from musiclib.indexing_status import clear_indexing_status, set_indexing_status
+from musiclib.indexing_status import clear_indexing_status, get_indexing_status, set_indexing_status
+from musiclib.reader import MusicCollection
 
 
 def _song(path: Path, title: str) -> Path:
@@ -135,3 +138,76 @@ def test_monitoring_resyncs_after_file_events_were_lost(quick_resync):
     _overflow_from_the_kernel()
 
     assert _wait_for(lambda: resyncs)
+
+
+# A status file that outlives its job shows the indexing page for good, and makes the resync
+# after lost file events wait forever: on 3 December one stayed at "resyncing" for days.
+
+STALE = {"status": "resyncing", "started_at": "2026-12-03T23:23:51+00:00", "total": -1, "current": 31300}
+
+
+def _leave_stale_status(data_root: Path) -> None:
+    data_root.mkdir(parents=True, exist_ok=True)
+    (data_root / "indexing_status.json").write_text(json.dumps(STALE))
+
+
+def test_a_failed_resync_leaves_no_status_behind(extractor, monkeypatch):
+    def broken():
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(extractor, "_get_database_paths", broken)
+
+    with pytest.raises(sqlite3.OperationalError):
+        extractor.resync()
+
+    assert get_indexing_status(extractor.data_root) is None
+
+
+def test_a_resync_does_not_take_the_start_time_of_an_old_job(extractor, monkeypatch):
+    _leave_stale_status(extractor.data_root)
+    seen = []
+    database_paths = extractor._get_database_paths
+
+    def watched():
+        seen.append(get_indexing_status(extractor.data_root))
+        return database_paths()
+
+    monkeypatch.setattr(extractor, "_get_database_paths", watched)
+    extractor.resync()
+
+    assert seen[0]["started_at"] != STALE["started_at"]
+
+
+@pytest.fixture
+def indexed_collection(tmp_path):
+    """A collection indexed once and then closed, like the app before a restart."""
+    music = tmp_path / "music"
+    db = tmp_path / "data" / "collection.db"
+    _song(music / "Artist" / "Album" / "01 Song.mp3", "Song")
+    first = MusicCollection(music, db)
+    assert _wait_for(lambda: first.count() == 1 and get_indexing_status(db.parent) is None, timeout=30)
+    first.close()
+    return music, db
+
+
+def test_a_status_left_by_a_stopped_job_is_gone_after_a_restart(indexed_collection):
+    music, db = indexed_collection
+    _leave_stale_status(db.parent)
+
+    collection = MusicCollection(music, db)
+    try:
+        assert _wait_for(lambda: get_indexing_status(db.parent) is None, timeout=30)
+        assert not collection.is_indexing()
+    finally:
+        collection.close()
+
+
+def test_files_added_while_the_app_was_not_running_are_found_at_its_start(indexed_collection):
+    music, db = indexed_collection
+    _song(music / "Artist" / "Album" / "02 New.mp3", "New")
+
+    collection = MusicCollection(music, db)
+    try:
+        assert _wait_for(lambda: collection.count() == 2, timeout=30)
+    finally:
+        collection.close()

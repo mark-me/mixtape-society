@@ -16,6 +16,9 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🐛 Fixed
 
 - The progress window for caching a mixtape's tracks could get stuck for five minutes when the server could no longer report progress; it now says so and can be closed at once. The caching itself goes on in the background
+- The app could keep showing "Your music library is being indexed" for good, with a total of -1, after indexing was stopped by a restart or ran into an error. It now clears that at its start and after a failed run, and the resync after lost file changes no longer waits for indexing that no longer runs
+- Changes to the music folder while the app was not running are now picked up when it starts, as the "Start resync of DB" message at the start already said
+- The indexing speed is right again: a new run no longer counts from the start time of an earlier one
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
 
