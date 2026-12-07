@@ -16,6 +16,7 @@ from flask import (
 
 from audio_cache import (
     ProgressCallback,
+    ProgressEvent,
     ProgressStatus,
     get_progress_tracker,
     schedule_mixtape_caching,
@@ -68,8 +69,8 @@ def create_editor_blueprint(
             preferences = prefs_manager.get_preferences()
             return jsonify(preferences)
         except Exception as e:
-            logger.error(f"Error fetching preferences: {e}")
-            return jsonify({"error": str(e)}), 500
+            logger.exception(f"Error fetching preferences: {e}")
+            return jsonify({"error": "Could not read the preferences"}), 500
 
     @editor.route("/preferences", methods=["POST"])
     @require_auth
@@ -92,8 +93,8 @@ def create_editor_blueprint(
 
             return jsonify({"success": True, "preferences": updated_prefs})
         except Exception as e:
-            logger.error(f"Error updating preferences: {e}")
-            return jsonify({"error": str(e)}), 500
+            logger.exception(f"Error updating preferences: {e}")
+            return jsonify({"error": "Could not save the preferences"}), 500
 
     @editor.route("/")
     @require_auth
@@ -177,9 +178,7 @@ def create_editor_blueprint(
             logger.error(f"Search error for query '{query}': {e}", exc_info=True)
 
             # Return a proper JSON error response
-            return jsonify(
-                {"error": "Search failed", "message": str(e), "query": query}
-            ), 500
+            return jsonify({"error": "Search failed", "query": query}), 500
 
     @editor.route("/artist_details")
     @require_auth
@@ -341,8 +340,8 @@ def create_editor_blueprint(
                 }
             )
         except Exception as e:
-            logger.error(f"Mixtape save error: {e}")
-            return jsonify({"error": str(e)}), 500
+            logger.exception(f"Mixtape save error: {e}")
+            return jsonify({"error": "Could not save the mixtape"}), 500
 
     @editor.route("/progress/<slug>")
     @require_auth
@@ -365,7 +364,13 @@ def create_editor_blueprint(
                 yield from tracker.listen(slug, timeout=300)
             except Exception as e:
                 logger.error(f"Progress stream error for {slug}: {e}")
-                yield f"data: {{'error': '{str(e)}'}}\n\n"
+                # A failed event, so the progress window ends and can be closed
+                yield ProgressEvent(
+                    task_id=slug,
+                    step="error",
+                    status=ProgressStatus.FAILED,
+                    message="Progress is no longer available; caching continues in the background",
+                ).to_sse()
 
         return Response(
             stream_with_context(generate()),
@@ -535,7 +540,7 @@ def create_editor_blueprint(
                 task_id=slug,
                 step="error",
                 status=ProgressStatus.FAILED,
-                message=f"Caching failed: {str(e)}",
+                message="Caching failed, see the server log",
                 current=0,
                 total=0,
             )
@@ -567,7 +572,9 @@ def create_editor_blueprint(
             data_url = compositor.generate_grid_composite(covers)
             return jsonify({"data_url": data_url})
         except ValueError as e:
-            return jsonify({"error": str(e)}), 400
+            # Raised when no cover could be loaded: the request named none that exist
+            logger.warning(f"No composite made: {e}")
+            return jsonify({"error": "None of the covers could be loaded"}), 400
         except Exception as e:
             logger.error(f"Composite generation failed: {e}")
             return jsonify({"error": "Failed to generate composite"}), 500

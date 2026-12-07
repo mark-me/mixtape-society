@@ -189,9 +189,9 @@ def create_browser_blueprint(
             mixtape_manager.delete(slug)
             return jsonify({"success": True}), 200
 
-        except Exception as e:
-            logger.exception("Error deleting mixtape")  # if you have logger
-            return jsonify({"success": False, "error": str(e)}), 500
+        except Exception:
+            logger.exception("Error deleting mixtape")
+            return jsonify({"success": False, "error": "Could not delete the mixtape"}), 500
 
     @browser.before_request
     def blueprint_require_auth() -> Response | None:

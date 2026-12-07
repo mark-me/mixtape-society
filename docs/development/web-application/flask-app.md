@@ -214,15 +214,16 @@ app.register_blueprint(
 ## 🏃‍♂️ Application Runner
 
 ```python
-def serve(debug: bool = True) -> None:
+def serve() -> None:
+    debug = os.environ.get("FLASK_DEBUG") == "1"
     app = create_app()
-    app.run(debug=debug, use_reloader=False, host="0.0.0.0", port=5000)
+    app.run(debug=debug, use_reloader=False, host="127.0.0.1" if debug else "0.0.0.0", port=5000)
 
 if __name__ == "__main__":
-    serve(debug=True)
+    serve()
 ```
 
-*Running python `app.py` starts the development server on **port 5000** (accessible from any interface). In production you would typically use Gunicorn or another WSGI server.*
+*Running python `app.py` starts the development server on **port 5000** (accessible from any interface). With `FLASK_DEBUG=1` it runs in debug mode and only listens on this computer, since Flask's debugger runs any code it is sent. In production you would typically use Gunicorn or another WSGI server.*
 
 ## 🗂️ Base Layout (`base.html`)
 
