@@ -83,8 +83,9 @@ def create_app() -> Flask:
     logger_setup(config=config_cls)
     # Setup Flask logging
     if "gunicorn" in str(type(app)).lower() or "gunicorn" in sys.modules:
+        # Only the root gets Gunicorn's handlers: app.logger, which is also the logger of this
+        # module, passes its records on to the root, so handlers of its own wrote each line twice.
         gunicorn_logger = logging.getLogger("gunicorn.error")
-        app.logger.handlers = gunicorn_logger.handlers
         app.logger.setLevel(gunicorn_logger.level)
         logging.root.handlers = gunicorn_logger.handlers
         logging.root.setLevel(gunicorn_logger.level)

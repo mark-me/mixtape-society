@@ -258,3 +258,34 @@ def test_watching_a_large_collection_loses_no_file_events(tmp_path, monkeypatch)
     finally:
         remove_overflow_listener(listener)
         collection.stop()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_follows_a_renamed_file(watched):
+    album = watched.music_root / "Artist" / "Album"
+    (album / "01 Song.mp3").rename(album / "01 Renamed.mp3")
+
+    assert _wait_for(lambda: set(_titles(watched)) == {"Artist/Album/01 Renamed.mp3", "Artist/Album/02 Gone.mp3"}, timeout=20)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_follows_a_renamed_album_folder(watched):
+    artist = watched.music_root / "Artist"
+    (artist / "Album").rename(artist / "Album (Remastered)")
+
+    assert _wait_for(
+        lambda: set(_titles(watched)) == {"Artist/Album (Remastered)/01 Song.mp3", "Artist/Album (Remastered)/02 Gone.mp3"},
+        timeout=20,
+    )
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_indexes_a_download_once_it_gets_its_music_name(watched, tmp_path):
+    # Download programs write to a temporary name and rename the file when it is complete.
+    album = watched.music_root / "Artist" / "Album"
+    partial = _song(tmp_path / "03 Download.mp3", "Download").rename(album / "03 Download.mp3.part")
+    time.sleep(1)
+
+    partial.rename(album / "03 Download.mp3")
+
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Download.mp3") == "Download", timeout=20)

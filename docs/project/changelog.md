@@ -21,6 +21,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - The indexing speed is right again: a new run no longer counts from the start time of an earlier one
 - With a large collection, the app resynced it every 35 seconds without end, logging "File changes were lost to an inotify queue overflow" each time. Watching the music folder now only counts changes, not reading, so it no longer overflows when it starts or while another program plays your music
 - A file added, changed or removed in the music folder now shows up in the app within seconds, instead of only at the next resync
+- Renamed or moved files and folders in the music folder are now followed right away, including downloads that get their music name when they are complete; until now they only showed up under their new name after a resync
+- Each line in the Docker log appeared twice
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
 
