@@ -1,4 +1,3 @@
-import json
 import threading
 import time
 from datetime import datetime
@@ -17,6 +16,7 @@ from flask import (
 
 from audio_cache import (
     ProgressCallback,
+    ProgressEvent,
     ProgressStatus,
     get_progress_tracker,
     schedule_mixtape_caching,
@@ -364,7 +364,13 @@ def create_editor_blueprint(
                 yield from tracker.listen(slug, timeout=300)
             except Exception as e:
                 logger.error(f"Progress stream error for {slug}: {e}")
-                yield f"data: {json.dumps({'error': 'Progress is no longer available'})}\n\n"
+                # A failed event, so the progress window ends and can be closed
+                yield ProgressEvent(
+                    task_id=slug,
+                    step="error",
+                    status=ProgressStatus.FAILED,
+                    message="Progress is no longer available; caching continues in the background",
+                ).to_sse()
 
         return Response(
             stream_with_context(generate()),
