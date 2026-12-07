@@ -64,6 +64,30 @@ def test_nothing_outside_the_collection_can_be_streamed(client, library):
     assert client.get("/play/Access/../../etc/passwd").status_code in (403, 404)
 
 
+@pytest.fixture
+def outside(library):
+    """A file next to the collection, in a folder whose name starts with the collection's."""
+    folder = MUSIC.with_name(MUSIC.name + "-other")
+    folder.mkdir(exist_ok=True)
+    secret = folder / "secret.mp3"
+    secret.write_bytes(b"ID3 audio")
+    yield secret
+    secret.unlink()
+    folder.rmdir()
+
+
+# As the owner, who may stream any file in the collection, so only the path check stands in the way.
+def test_not_even_the_owner_can_stream_from_a_folder_next_to_the_collection(owner, outside):
+    assert owner.get(f"/play/Access/../../{outside.parent.name}/{outside.name}").status_code == 403
+
+
+def test_not_even_the_owner_can_stream_through_a_link_out_of_the_collection(owner, library, outside):
+    folder, _ = library
+    (folder / "link.mp3").symlink_to(outside)
+
+    assert owner.get("/play/Access/link.mp3").status_code == 403
+
+
 def _address_app(proxies: int) -> Flask:
     app = Flask(__name__)
     limiter = Limiter(get_remote_address, app=app, storage_uri="memory://")

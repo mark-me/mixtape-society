@@ -395,18 +395,17 @@ def logger_setup(config):
     )
 
 
-def serve(debug: bool = True) -> None:
+def serve() -> None:
     """
-    Starts the Flask application server.
+    Starts Flask's development server on port 5000; the image runs Gunicorn instead.
 
-    Runs the app on host 0.0.0.0 and port 5000, with debugging enabled or disabled based on the argument.
-
-    Args:
-        debug: Whether to run the server in debug mode. Defaults to True.
+    Debug mode, whose debugger runs any code it is sent, is only on with FLASK_DEBUG=1, and
+    then the server listens on this computer only.
     """
+    debug = os.environ.get("FLASK_DEBUG") == "1"
     app = create_app()
-    app.run(debug=debug, use_reloader=False, host="0.0.0.0", port=5000)
+    app.run(debug=debug, use_reloader=False, host="127.0.0.1" if debug else "0.0.0.0", port=5000)
 
 
 if __name__ == "__main__":
-    serve(debug=True)
+    serve()

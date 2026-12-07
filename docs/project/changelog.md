@@ -6,6 +6,17 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### 🔒 Security
+
+- Error messages no longer show the server's internal error details; those only go to the log
+- `python app.py` no longer starts in debug mode, whose debugger runs any code it is sent. Set `FLASK_DEBUG=1` to turn it on; the server then only listens on your own computer
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
+
+---
+
 ## 📦 v0.9.2
 
 <span class="md-tag">Release</span>

@@ -96,7 +96,7 @@ def create_system_blueprint(
             return jsonify(stats)
         except Exception as e:
             logger.exception(f"Error fetching collection stats: {e}")
-            return jsonify({"success": False, "error": str(e)}), 500
+            return jsonify({"success": False, "error": "Could not read the collection statistics"}), 500
 
     @system.route("/resync", methods=["POST"])
     @require_auth
@@ -129,7 +129,7 @@ def create_system_blueprint(
 
         except Exception as e:
             logger.exception(f"Error initiating resync: {e}")
-            return jsonify({"success": False, "error": str(e)}), 500
+            return jsonify({"success": False, "error": "Could not start the resync"}), 500
 
     @system.route("/reset-database", methods=["POST"])
     @require_auth
@@ -172,7 +172,7 @@ def create_system_blueprint(
                         return jsonify(
                             {
                                 "success": False,
-                                "error": f"Failed to delete database: {e}",
+                                "error": f"Could not delete {file_path.name}",
                             }
                         ), 500
 
@@ -200,7 +200,7 @@ def create_system_blueprint(
 
         except Exception as e:
             logger.error(f"Error during reset: {e}", exc_info=True)
-            return jsonify({"success": False, "error": str(e)}), 500
+            return jsonify({"success": False, "error": "Could not reset the database"}), 500
 
     @system.route("/check-database-health")
     @require_auth
@@ -233,7 +233,7 @@ def create_system_blueprint(
                 }
             )
         except Exception as e:
-            logger.error(f"Error checking health: {e}")
-            return jsonify({"healthy": False, "error": str(e)}), 500
+            logger.exception(f"Error checking health: {e}")
+            return jsonify({"healthy": False, "error": "Could not check the database"}), 500
 
     return system

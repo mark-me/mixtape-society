@@ -1,5 +1,6 @@
 import json
 import mimetypes
+import os
 from pathlib import Path
 
 from flask import (
@@ -176,15 +177,14 @@ def create_play_blueprint(
             403: If the file is outside the music root directory.
             404: If the file does not exist.
         """
-        path_music = Path(current_app.config["MUSIC_ROOT"]).resolve()
-        full_path = (path_music / file_path).resolve()
-        try:
-            full_path.relative_to(path_music)
-        except ValueError:
+        # realpath follows '..' and links before the check, so neither can lead outside
+        path_music = os.path.realpath(current_app.config["MUSIC_ROOT"])
+        full_path = os.path.realpath(os.path.join(path_music, file_path))
+        if not full_path.startswith(os.path.join(path_music, "")):
             abort(403)
-        if not full_path.is_file():
+        if not os.path.isfile(full_path):
             abort(404)
-        return full_path
+        return Path(full_path)
 
     def _guess_mime_type(full_path: Path) -> str:
         """
