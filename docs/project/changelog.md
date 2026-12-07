@@ -15,7 +15,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
-- The progress window for caching a mixtape's tracks could get stuck for five minutes after losing touch with the server; it now says so and can be closed at once. The caching itself goes on in the background
+- The progress window for caching a mixtape's tracks could get stuck for five minutes when the server could no longer report progress; it now says so and can be closed at once. The caching itself goes on in the background
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
 
