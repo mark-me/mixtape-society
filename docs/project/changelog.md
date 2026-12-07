@@ -13,6 +13,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - Error messages no longer show the server's internal error details; those only go to the log
 - `python app.py` no longer starts in debug mode, whose debugger runs any code it is sent. Set `FLASK_DEBUG=1` to turn it on; the server then only listens on your own computer
 
+### 🐛 Fixed
+
+- The progress window for caching a mixtape's tracks could get stuck for five minutes after losing touch with the server; it now says so and can be closed at once. The caching itself goes on in the background
+
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
 
 ---
