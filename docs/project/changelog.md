@@ -6,7 +6,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦 v0.9.3
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-08
 
 ### 🔒 Security
 
@@ -25,7 +29,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - Each line in the Docker log appeared twice
 - A resync no longer removes tracks from the app when the music folder is not there yet (such as a disk or share that is mounted after the app starts), seems empty, or has a folder it cannot read; they stay until a resync that can read everything
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...v0.9.3)
 
 ---
 
@@ -33,7 +37,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 <span class="md-tag">Release</span>
 
-**🗓️** 2026-11-19
+**🗓️** 2026-12-04
 
 ### 🔒 Security
 
