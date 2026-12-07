@@ -177,14 +177,15 @@ def create_play_blueprint(
             403: If the file is outside the music root directory.
             404: If the file does not exist.
         """
-        # realpath follows '..' and links before the check, so neither can lead outside
+        # realpath follows '..' and links before the check, so neither can lead outside. The
+        # file is only used inside the check: CodeQL does not know that abort() always raises.
         path_music = os.path.realpath(current_app.config["MUSIC_ROOT"])
         full_path = os.path.realpath(os.path.join(path_music, file_path))
-        if not full_path.startswith(os.path.join(path_music, "")):
-            abort(403)
-        if not os.path.isfile(full_path):
+        if full_path.startswith(os.path.join(path_music, "")):
+            if os.path.isfile(full_path):
+                return Path(full_path)
             abort(404)
-        return Path(full_path)
+        abort(403)
 
     def _guess_mime_type(full_path: Path) -> str:
         """
