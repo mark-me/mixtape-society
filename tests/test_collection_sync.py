@@ -1,9 +1,12 @@
 """Tests for keeping the collection in step with the music folder: resync, and lost file events."""
 
+import json
 import os
+import sqlite3
 import struct
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -12,7 +15,8 @@ import pytest
 from musiclib import _extractor
 from musiclib._extractor import CollectionExtractor
 from musiclib._watcher import add_overflow_listener, remove_overflow_listener
-from musiclib.indexing_status import clear_indexing_status, set_indexing_status
+from musiclib.indexing_status import clear_indexing_status, get_indexing_status, set_indexing_status
+from musiclib.reader import MusicCollection
 
 
 def _song(path: Path, title: str) -> Path:
@@ -135,3 +139,242 @@ def test_monitoring_resyncs_after_file_events_were_lost(quick_resync):
     _overflow_from_the_kernel()
 
     assert _wait_for(lambda: resyncs)
+
+
+# A status file that outlives its job shows the indexing page for good, and makes the resync
+# after lost file events wait forever: on 3 December one stayed at "resyncing" for days.
+
+STALE = {"status": "resyncing", "started_at": "2026-12-03T23:23:51+00:00", "total": -1, "current": 31300}
+
+
+def _leave_stale_status(data_root: Path) -> None:
+    data_root.mkdir(parents=True, exist_ok=True)
+    (data_root / "indexing_status.json").write_text(json.dumps(STALE))
+
+
+def test_a_failed_resync_leaves_no_status_behind(extractor, monkeypatch):
+    def broken():
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(extractor, "_get_database_paths", broken)
+
+    with pytest.raises(sqlite3.OperationalError):
+        extractor.resync()
+
+    assert get_indexing_status(extractor.data_root) is None
+
+
+def test_a_resync_does_not_take_the_start_time_of_an_old_job(extractor, monkeypatch):
+    _leave_stale_status(extractor.data_root)
+    seen = []
+    database_paths = extractor._get_database_paths
+
+    def watched():
+        seen.append(get_indexing_status(extractor.data_root))
+        return database_paths()
+
+    monkeypatch.setattr(extractor, "_get_database_paths", watched)
+    extractor.resync()
+
+    assert seen[0]["started_at"] != STALE["started_at"]
+
+
+@pytest.fixture
+def indexed_collection(tmp_path):
+    """A collection indexed once and then closed, like the app before a restart."""
+    music = tmp_path / "music"
+    db = tmp_path / "data" / "collection.db"
+    _song(music / "Artist" / "Album" / "01 Song.mp3", "Song")
+    first = MusicCollection(music, db)
+    # Until the first indexing is marked done, a new start would rebuild rather than resync
+    assert _wait_for(lambda: first._extractor.is_initial_indexing_done(), timeout=30)
+    first.close()
+    return music, db
+
+
+def test_a_status_left_by_a_stopped_job_is_gone_after_a_restart(indexed_collection):
+    music, db = indexed_collection
+    _leave_stale_status(db.parent)
+
+    collection = MusicCollection(music, db)
+    try:
+        assert _wait_for(lambda: get_indexing_status(db.parent) is None, timeout=30)
+        assert not collection.is_indexing()
+    finally:
+        collection.close()
+
+
+def test_files_added_while_the_app_was_not_running_are_found_at_its_start(indexed_collection):
+    music, db = indexed_collection
+    _song(music / "Artist" / "Album" / "02 New.mp3", "New")
+
+    collection = MusicCollection(music, db)
+    try:
+        assert _wait_for(lambda: collection.count() == 2, timeout=30)
+    finally:
+        collection.close()
+
+
+# Watching the collection: only changes count. Watchdog opens every folder when it starts
+# watching, and each resync restarts it; when opening counted as an event, a large collection
+# overflowed the kernel's queue each time, and every resync led to the next, every 35 seconds.
+
+
+@pytest.fixture
+def watched(extractor):
+    extractor.start_monitoring()
+    time.sleep(0.5)
+    return extractor
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_indexes_a_file_added_changed_and_removed(watched):
+    song = watched.music_root / "Artist" / "Album" / "03 Live.mp3"
+
+    _song(song, "Live")
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Live.mp3") == "Live", timeout=20)
+
+    _song(song, "Live, again")
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Live.mp3") == "Live, again", timeout=20)
+
+    song.unlink()
+    assert _wait_for(lambda: "Artist/Album/03 Live.mp3" not in _titles(watched), timeout=20)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_watching_a_large_collection_loses_no_file_events(tmp_path, monkeypatch):
+    monkeypatch.setattr(_extractor, "OVERFLOW_RESYNC_DELAY", 3600)
+    music = tmp_path / "music"
+    for album in range(8000):
+        (music / f"Artist {album // 10}" / f"Album {album}").mkdir(parents=True)
+    overflows = []
+    listener = lambda: overflows.append(True)  # noqa: E731
+    add_overflow_listener(listener)
+    collection = CollectionExtractor(music, tmp_path / "data" / "collection.db")
+    try:
+        collection.start_monitoring()
+        with collection._pause_observer():  # as every resync does
+            pass
+        time.sleep(1)
+        assert overflows == []
+    finally:
+        remove_overflow_listener(listener)
+        collection.stop()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_follows_a_renamed_file(watched):
+    album = watched.music_root / "Artist" / "Album"
+    (album / "01 Song.mp3").rename(album / "01 Renamed.mp3")
+
+    assert _wait_for(lambda: set(_titles(watched)) == {"Artist/Album/01 Renamed.mp3", "Artist/Album/02 Gone.mp3"}, timeout=20)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_follows_a_renamed_album_folder(watched):
+    artist = watched.music_root / "Artist"
+    (artist / "Album").rename(artist / "Album (Remastered)")
+
+    assert _wait_for(
+        lambda: set(_titles(watched)) == {"Artist/Album (Remastered)/01 Song.mp3", "Artist/Album (Remastered)/02 Gone.mp3"},
+        timeout=20,
+    )
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_indexes_a_download_once_it_gets_its_music_name(watched, tmp_path):
+    # Download programs write to a temporary name and rename the file when it is complete.
+    album = watched.music_root / "Artist" / "Album"
+    partial = _song(tmp_path / "03 Download.mp3", "Download").rename(album / "03 Download.mp3.part")
+    time.sleep(1)
+
+    partial.rename(album / "03 Download.mp3")
+
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Download.mp3") == "Download", timeout=20)
+
+
+# A resync only removes tracks it knows are gone: a music folder that is not there (yet), seems
+# empty, or has a folder that cannot be read says nothing about what was removed.
+
+
+def test_a_resync_keeps_the_tracks_when_the_music_folder_is_not_there(extractor):
+    extractor.music_root.rename(extractor.music_root.with_name("unmounted"))
+
+    extractor.resync()
+
+    assert len(_titles(extractor)) == 2
+
+
+def test_a_resync_keeps_the_tracks_when_the_music_folder_seems_empty(extractor):
+    # As a mount point looks before the disk or share is mounted on it
+    album = extractor.music_root / "Artist" / "Album"
+    for song in album.iterdir():
+        song.unlink()
+
+    extractor.resync()
+
+    assert len(_titles(extractor)) == 2
+
+
+@pytest.mark.skipif(os.name != "posix" or os.geteuid() == 0, reason="needs a folder its user cannot read")
+def test_a_resync_keeps_the_tracks_in_a_folder_it_cannot_read(extractor):
+    _song(extractor.music_root / "Other" / "Album" / "01 Other.mp3", "Other")
+    extractor.resync()
+    locked = extractor.music_root / "Artist"
+    locked.chmod(0)
+    try:
+        extractor.resync()
+    finally:
+        locked.chmod(0o755)
+
+    assert len(_titles(extractor)) == 3
+
+
+def test_two_resyncs_asked_for_at_once_run_one_after_the_other(extractor, monkeypatch):
+    running = []
+    overlaps = []
+    queue_file_operations = extractor._queue_file_operations
+
+    def slow(*args, **kwargs):
+        running.append(True)
+        overlaps.append(len(running) > 1)
+        time.sleep(0.5)
+        running.pop()
+        return queue_file_operations(*args, **kwargs)
+
+    monkeypatch.setattr(extractor, "_queue_file_operations", slow)
+    threads = [threading.Thread(target=extractor.resync) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=30)
+
+    assert overlaps == [False, False]
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_a_file_added_while_a_resync_scans_is_not_missed(watched, monkeypatch):
+    added = watched.music_root / "Artist" / "Album" / "03 During.mp3"
+    database_paths = watched._get_database_paths
+
+    def add_after_the_scan():
+        _song(added, "During")
+        return database_paths()
+
+    monkeypatch.setattr(watched, "_get_database_paths", add_after_the_scan)
+    watched.resync()
+
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 During.mp3") == "During", timeout=20)
+
+
+def test_opening_an_emptied_collection_does_not_wait_for_a_rebuild(indexed_collection):
+    music, db = indexed_collection
+    with sqlite3.connect(db) as conn:
+        conn.execute("DELETE FROM tracks")
+
+    started = time.monotonic()
+    collection = MusicCollection(music, db)
+    try:
+        assert time.monotonic() - started < 3
+    finally:
+        collection.close()

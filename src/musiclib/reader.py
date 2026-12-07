@@ -15,7 +15,7 @@ from PIL import Image
 from common.logging import Logger, NullLogger
 
 from ._extractor import CollectionExtractor
-from .indexing_status import get_indexing_status
+from .indexing_status import clear_indexing_status, get_indexing_status
 
 
 class DatabaseCorruptionError(Exception):
@@ -66,6 +66,12 @@ class MusicCollection:
             logger: Optional logger instance for recording informational and error messages.
         """
         self._logger = logger or NullLogger()
+
+        # No job runs yet, so a status file now was left by one that was stopped, such as by a
+        # restart: it would show the indexing page for good. Not in _initialize, as reload()
+        # runs while a job of the collection it replaces may still be going.
+        clear_indexing_status(Path(db_path).parent)
+
         self._initialize(music_root, db_path)
 
     def _initialize(self, music_root: Path | str, db_path: Path | str) -> None:
@@ -83,7 +89,6 @@ class MusicCollection:
         self._extractor = CollectionExtractor(self.music_root, self.db_path, logger=self._logger)
 
         track_count = self.count()
-        self._startup_mode = "rebuild" if track_count == 0 else "resync"
         self._logger.info(
             "No tracks in DB — scheduling initial rebuild"
             if track_count == 0
@@ -136,19 +141,22 @@ class MusicCollection:
         if self._background_task_running:
             return
 
-        # Only start initial rebuild if not already marked as done
-        if self._extractor.is_initial_indexing_done():
-            return
+        # A complete index only needs what changed while the app was not running; otherwise
+        # the first indexing (or one that was stopped) starts again from scratch.
+        initial_done = self._extractor.is_initial_indexing_done()
 
         self._background_task_running = True
 
         def task():
             try:
+                if initial_done:
+                    self._extractor.resync()
+                    return
                 self._extractor.rebuild()  # This will set status, etc.
                 self._extractor.set_initial_indexing_done()
                 self._logger.debug("Initial indexing completed and marked as done")
             except Exception as e:
-                self._logger.error(f"Initial indexing failed: {e}", exc_info=True)
+                self._logger.error(f"Startup indexing failed: {e}", exc_info=True)
             finally:
                 self._background_task_running = False
 

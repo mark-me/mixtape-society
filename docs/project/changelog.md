@@ -16,6 +16,14 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🐛 Fixed
 
 - The progress window for caching a mixtape's tracks could get stuck for five minutes when the server could no longer report progress; it now says so and can be closed at once. The caching itself goes on in the background
+- The app could keep showing "Your music library is being indexed" for good, with a total of -1, after indexing was stopped by a restart or ran into an error. It now clears that at its start and after a failed run, and the resync after lost file changes no longer waits for indexing that no longer runs
+- Changes to the music folder while the app was not running are now picked up when it starts, as the "Start resync of DB" message at the start already said
+- The indexing speed is right again: a new run no longer counts from the start time of an earlier one
+- With a large collection, the app resynced it every 35 seconds without end, logging "File changes were lost to an inotify queue overflow" each time. Watching the music folder now only counts changes, not reading, so it no longer overflows when it starts or while another program plays your music
+- A file added, changed or removed in the music folder now shows up in the app within seconds, instead of only at the next resync
+- Renamed or moved files and folders in the music folder are now followed right away, including downloads that get their music name when they are complete; until now they only showed up under their new name after a resync
+- Each line in the Docker log appeared twice
+- A resync no longer removes tracks from the app when the music folder is not there yet (such as a disk or share that is mounted after the app starts), seems empty, or has a folder it cannot read; they stay until a resync that can read everything
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...master)
 

@@ -8,6 +8,7 @@ from threading import Event as ThreadEvent, Thread, Lock, Timer
 from typing import Iterable, Literal
 
 from tinytag import TinyTag
+from watchdog.events import FileCreatedEvent, FileDeletedEvent, FileModifiedEvent, FileMovedEvent
 from watchdog.observers import Observer
 
 from common.logging import Logger, NullLogger
@@ -15,6 +16,12 @@ from common.logging import Logger, NullLogger
 from .indexing_status import clear_indexing_status, get_indexing_status, set_indexing_status
 from ._watcher import EnhancedWatcher as _Watcher
 from ._watcher import add_overflow_listener, remove_overflow_listener
+
+# The changes the watcher acts on. They are passed on to inotify, so reading the collection
+# (opening folders and files, as watchdog does when it starts watching, or as another program
+# playing the music does) does not fill the kernel's event queue: with all events, a large
+# collection overflowed it each time monitoring started, so every resync led to the next.
+WATCHED_EVENTS = [FileCreatedEvent, FileModifiedEvent, FileDeletedEvent, FileMovedEvent]
 
 # =========================
 # Constants
@@ -280,6 +287,8 @@ class CollectionExtractor:
         self._writer_stop = ThreadEvent()
         self._observer: Observer | None = None
         self._db_lock = Lock()
+        # One rebuild or resync at a time: they share the queue, the counters and the status file
+        self._job_lock = Lock()
 
         try:
             self._init_db()
@@ -512,9 +521,12 @@ class CollectionExtractor:
                     try:
                         self._process_event(conn, event)
 
-                        # Periodic commit and progress update
+                        # Commit every batch, and when the queue is empty: a single change the
+                        # watcher passed on would otherwise wait for 49 more, or the next resync
                         processed_in_batch += self._should_increment_batch(event)
-                        if processed_in_batch >= BATCH_SIZE:
+                        if processed_in_batch >= BATCH_SIZE or (
+                            processed_in_batch and self._write_queue.empty()
+                        ):
                             conn.commit()
                             self._update_progress_status()
                             processed_in_batch = 0
@@ -879,6 +891,24 @@ class CollectionExtractor:
 
     # === Main operations ===
 
+    @contextmanager
+    def _indexing_job(self):
+        """Runs one rebuild or resync at a time, and keeps the status file to the job that runs.
+
+        A job that is asked for while another runs waits for it. The job starts from a fresh
+        file, so it gets its own start time, and the file is removed when the job fails. A file
+        left behind would show the indexing page for good, and make the resync after lost file
+        events wait for a job that no longer runs.
+        """
+        with self._job_lock:
+            self._initial_status_event.set()
+            clear_indexing_status(self.data_root)
+            try:
+                yield
+            except BaseException:
+                clear_indexing_status(self.data_root)
+                raise
+
     def rebuild(self) -> None:
         """Performs a full rebuild of the music collection index from the current filesystem state.
 
@@ -890,10 +920,9 @@ class CollectionExtractor:
             None
         """
         self._logger.info("Starting full rebuild")
-        self._initial_status_event.set()
 
         # Pause file monitoring to prevent race conditions with watcher
-        with self._pause_observer():
+        with self._pause_observer(), self._indexing_job():
             set_indexing_status(self.data_root, "rebuilding", total=-1, current=0)
             self._write_queue.put(IndexEvent("CLEAR_DB"))
             self._write_queue.join()
@@ -922,16 +951,26 @@ class CollectionExtractor:
         """
         self._logger.info("Starting resync")
 
-        # Pause file monitoring to prevent race conditions with watcher
-        with self._pause_observer():
+        # File monitoring keeps running, so a change made while the folder is scanned is not
+        # missed; a file it reports that the resync also handles is just indexed twice.
+        with self._indexing_job():
             set_indexing_status(self.data_root, "resyncing", total=-1, current=0)
 
             with self._db_lock:
-                fs_mtimes = self._scan_filesystem_paths()
+                fs_mtimes, complete = self._scan_filesystem_paths()
                 db_mtimes = self._get_database_paths()
 
             to_add_rel = fs_mtimes.keys() - db_mtimes.keys()
             to_remove_rel = db_mtimes.keys() - fs_mtimes.keys()
+            # A folder that could not be read, or a collection that seems empty while the
+            # database is not (a disk or network share not mounted yet), says nothing about
+            # what is gone: the tracks are kept until a resync that can read everything.
+            if to_remove_rel and (not complete or not fs_mtimes):
+                self._logger.warning(
+                    f"Resync could not read the whole music folder; keeping "
+                    f"{len(to_remove_rel)} tracks it did not find"
+                )
+                to_remove_rel = set()
             # Changed on disk since it was indexed, such as new tags: read it again
             changed_rel = {
                 path
@@ -957,7 +996,7 @@ class CollectionExtractor:
                 job_type="resyncing",
             )
 
-    def _scan_filesystem_paths(self) -> dict[str, float]:
+    def _scan_filesystem_paths(self) -> tuple[dict[str, float], bool]:
         """Scans the music root on disk and returns all supported files with their modification time.
 
         This method walks the filesystem tree under the music root, collects
@@ -965,12 +1004,17 @@ class CollectionExtractor:
         periodically updates resync progress as files are discovered.
 
         Returns:
-            dict[str, float]: Relative paths of all supported music files on disk, with their mtime.
+            tuple[dict[str, float], bool]: Relative paths of all supported music files on disk,
+            with their mtime, and whether every folder could be read (the music root included).
         """
         fs_paths = {}
         found = 0
+        unreadable = []
 
-        for root, _, filenames in os.walk(str(self.music_root)):
+        if not self.music_root.is_dir():
+            return fs_paths, False
+
+        for root, _, filenames in os.walk(str(self.music_root), onerror=unreadable.append):
             for fn in filenames:
                 if os.path.splitext(fn)[1].lower() in self.SUPPORTED_EXTS:
                     full_path = Path(root) / fn
@@ -985,7 +1029,9 @@ class CollectionExtractor:
                             self.data_root, "resyncing", total=-1, current=found
                         )
 
-        return fs_paths
+        for error in unreadable:
+            self._logger.warning(f"Resync could not read {error.filename}: {error.strerror}")
+        return fs_paths, not unreadable
 
     def _get_database_paths(self) -> dict[str, float | None]:
         """Returns all track paths stored in the database, with the mtime they were indexed at.
@@ -1128,7 +1174,9 @@ class CollectionExtractor:
             return
         add_overflow_listener(self._schedule_overflow_resync)
         self._observer = Observer()
-        self._observer.schedule(_Watcher(self), str(self.music_root), recursive=True)
+        self._observer.schedule(
+            _Watcher(self), str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
+        )
         self._observer.start()
 
     def _schedule_overflow_resync(self) -> None:
@@ -1212,12 +1260,11 @@ class CollectionExtractor:
                 # Restart monitoring if it was active
                 if was_monitoring:
                     # Re-create and start observer from scratch
-                    from watchdog.observers import Observer
-                    from ._watcher import EnhancedWatcher as _Watcher
-
                     self._observer = Observer()
                     handler = _Watcher(self)
-                    self._observer.schedule(handler, str(self.music_root), recursive=True)
+                    self._observer.schedule(
+                        handler, str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
+                    )
                     self._observer.start()
 
                     self._logger.debug("File monitoring resumed")
@@ -1254,7 +1301,9 @@ class CollectionExtractor:
         if self._observer:
             # Resume monitoring with a new watcher instance
             watcher = _Watcher(self)
-            self._observer.schedule(watcher, str(self.music_root), recursive=True)
+            self._observer.schedule(
+                watcher, str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
+            )
             self._logger.debug("File monitoring resumed, triggering resync")
 
         # Trigger resync to catch all changes

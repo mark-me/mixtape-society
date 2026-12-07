@@ -104,36 +104,49 @@ class EnhancedWatcher(FileSystemEventHandler):
         This method ignores directory changes and unsupported file types, then
         applies debouncing to file modification and deletion events. Multiple
         rapid changes to the same file are coalesced into a single operation.
+        A move or rename is the removal of the old path and a new file at the
+        new one; a renamed folder comes as a move of each file in it.
 
         Args:
             event: A watchdog file system event with is_directory, src_path,
-                   and event_type attributes.
+                   event_type and, for a move, dest_path attributes.
         """
         # Ignore directory changes
         if event.is_directory:
             return
 
-        path = Path(event.src_path)
+        event_type = event.event_type
+        if event_type == "moved":
+            self._debounce(Path(event.src_path), "deleted")
+            self._debounce(Path(event.dest_path), "modified")
+        elif event_type in ("created", "modified"):
+            # Both created and modified should result in reindexing
+            self._debounce(Path(event.src_path), "modified")
+        elif event_type == "deleted":
+            self._debounce(Path(event.src_path), "deleted")
 
+    def _debounce(self, path: Path, action: str) -> None:
+        """Plans a reindex ("modified") or removal ("deleted") of a music file.
+
+        Waits until the file has had no changes for debounce_delay seconds;
+        the last action planned for a path is the one carried out.
+
+        Args:
+            path: The file that changed.
+            action: "modified" or "deleted".
+        """
         # Only process supported audio file extensions
         if path.suffix.lower() not in self.extractor.SUPPORTED_EXTS:
             return
 
         path_str = str(path)
-        event_type = event.event_type
 
         with self.pending_lock:
             # Cancel any existing timer for this file
             if path_str in self.timers:
                 self.timers[path_str].cancel()
 
-            # Update pending event (this coalesces multiple events)
-            if event_type in ("created", "modified"):
-                # Both created and modified should result in reindexing
-                self.pending_events[path_str] = ("modified", time.time())
-            elif event_type == "deleted":
-                # Delete takes precedence over everything
-                self.pending_events[path_str] = ("deleted", time.time())
+            self.pending_events[path_str] = (action, time.time())
 
             # Set new debounce timer
             timer = Timer(
