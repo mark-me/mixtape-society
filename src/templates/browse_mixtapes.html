@@ -9,9 +9,9 @@
 <div class="container py-3 py-md-5">
     <div class="d-flex justify-content-between align-items-center mb-3 mb-md-4">
         <h1 class="display-6 fw-bold mb-0">My Mixtapes</h1>
-        <button type="button" class="btn btn-success btn-sm btn-md-lg shadow" onclick="window.location.href='/editor'">
+        <a class="btn btn-success btn-sm btn-md-lg shadow" href="{{ url_for('editor.new_mixtape') }}">
             <i class="bi bi-plus-circle-fill"></i> <span class="d-none d-sm-inline">New</span>
-        </button>
+        </a>
     </div>
 
     <!-- Compact Search & Sort Bar -->
@@ -88,9 +88,9 @@
                 ({{ mixtapes|length }} result{{ 's' if mixtapes|length != 1 else '' }})
             {% endif %}
         </span>
-        <button class="btn btn-sm btn-outline-secondary" onclick="window.location.href='/mixtapes'">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('browse_mixtapes.browse') }}">
             Clear Search
-        </button>
+        </a>
     </div>
     {% endif %}
 
@@ -145,9 +145,9 @@
             {% if search_query %}
                 <h3>No mixtapes found</h3>
                 <p class="text-muted">No mixtapes match your search for "{{ search_query }}"</p>
-                <button class="btn btn-primary mt-3" onclick="window.location.href='/mixtapes'">
+                <a class="btn btn-primary mt-3" href="{{ url_for('browse_mixtapes.browse') }}">
                     <i class="bi bi-arrow-left"></i> Show All Mixtapes
-                </button>
+                </a>
             {% else %}
                 <h3>No mixtapes yet...</h3>
                 <p class="text-muted">But that's coming soon! Create one right now.</p>
