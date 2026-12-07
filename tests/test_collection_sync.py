@@ -211,3 +211,50 @@ def test_files_added_while_the_app_was_not_running_are_found_at_its_start(indexe
         assert _wait_for(lambda: collection.count() == 2, timeout=30)
     finally:
         collection.close()
+
+
+# Watching the collection: only changes count. Watchdog opens every folder when it starts
+# watching, and each resync restarts it; when opening counted as an event, a large collection
+# overflowed the kernel's queue each time, and every resync led to the next, every 35 seconds.
+
+
+@pytest.fixture
+def watched(extractor):
+    extractor.start_monitoring()
+    time.sleep(0.5)
+    return extractor
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_monitoring_indexes_a_file_added_changed_and_removed(watched):
+    song = watched.music_root / "Artist" / "Album" / "03 Live.mp3"
+
+    _song(song, "Live")
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Live.mp3") == "Live", timeout=20)
+
+    _song(song, "Live, again")
+    assert _wait_for(lambda: _titles(watched).get("Artist/Album/03 Live.mp3") == "Live, again", timeout=20)
+
+    song.unlink()
+    assert _wait_for(lambda: "Artist/Album/03 Live.mp3" not in _titles(watched), timeout=20)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="inotify is Linux only")
+def test_watching_a_large_collection_loses_no_file_events(tmp_path, monkeypatch):
+    monkeypatch.setattr(_extractor, "OVERFLOW_RESYNC_DELAY", 3600)
+    music = tmp_path / "music"
+    for album in range(8000):
+        (music / f"Artist {album // 10}" / f"Album {album}").mkdir(parents=True)
+    overflows = []
+    listener = lambda: overflows.append(True)  # noqa: E731
+    add_overflow_listener(listener)
+    collection = CollectionExtractor(music, tmp_path / "data" / "collection.db")
+    try:
+        collection.start_monitoring()
+        with collection._pause_observer():  # as every resync does
+            pass
+        time.sleep(1)
+        assert overflows == []
+    finally:
+        remove_overflow_listener(listener)
+        collection.stop()

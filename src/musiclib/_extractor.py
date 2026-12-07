@@ -8,6 +8,7 @@ from threading import Event as ThreadEvent, Thread, Lock, Timer
 from typing import Iterable, Literal
 
 from tinytag import TinyTag
+from watchdog.events import FileCreatedEvent, FileDeletedEvent, FileModifiedEvent, FileMovedEvent
 from watchdog.observers import Observer
 
 from common.logging import Logger, NullLogger
@@ -15,6 +16,12 @@ from common.logging import Logger, NullLogger
 from .indexing_status import clear_indexing_status, get_indexing_status, set_indexing_status
 from ._watcher import EnhancedWatcher as _Watcher
 from ._watcher import add_overflow_listener, remove_overflow_listener
+
+# The changes the watcher acts on. They are passed on to inotify, so reading the collection
+# (opening folders and files, as watchdog does when it starts watching, or as another program
+# playing the music does) does not fill the kernel's event queue: with all events, a large
+# collection overflowed it each time monitoring started, so every resync led to the next.
+WATCHED_EVENTS = [FileCreatedEvent, FileModifiedEvent, FileDeletedEvent, FileMovedEvent]
 
 # =========================
 # Constants
@@ -512,9 +519,12 @@ class CollectionExtractor:
                     try:
                         self._process_event(conn, event)
 
-                        # Periodic commit and progress update
+                        # Commit every batch, and when the queue is empty: a single change the
+                        # watcher passed on would otherwise wait for 49 more, or the next resync
                         processed_in_batch += self._should_increment_batch(event)
-                        if processed_in_batch >= BATCH_SIZE:
+                        if processed_in_batch >= BATCH_SIZE or (
+                            processed_in_batch and self._write_queue.empty()
+                        ):
                             conn.commit()
                             self._update_progress_status()
                             processed_in_batch = 0
@@ -1143,7 +1153,9 @@ class CollectionExtractor:
             return
         add_overflow_listener(self._schedule_overflow_resync)
         self._observer = Observer()
-        self._observer.schedule(_Watcher(self), str(self.music_root), recursive=True)
+        self._observer.schedule(
+            _Watcher(self), str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
+        )
         self._observer.start()
 
     def _schedule_overflow_resync(self) -> None:
@@ -1227,12 +1239,11 @@ class CollectionExtractor:
                 # Restart monitoring if it was active
                 if was_monitoring:
                     # Re-create and start observer from scratch
-                    from watchdog.observers import Observer
-                    from ._watcher import EnhancedWatcher as _Watcher
-
                     self._observer = Observer()
                     handler = _Watcher(self)
-                    self._observer.schedule(handler, str(self.music_root), recursive=True)
+                    self._observer.schedule(
+                        handler, str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
+                    )
                     self._observer.start()
 
                     self._logger.debug("File monitoring resumed")
@@ -1269,7 +1280,9 @@ class CollectionExtractor:
         if self._observer:
             # Resume monitoring with a new watcher instance
             watcher = _Watcher(self)
-            self._observer.schedule(watcher, str(self.music_root), recursive=True)
+            self._observer.schedule(
+                watcher, str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
+            )
             self._logger.debug("File monitoring resumed, triggering resync")
 
         # Trigger resync to catch all changes
