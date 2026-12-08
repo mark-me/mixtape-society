@@ -1,3 +1,7 @@
+---
+icon: lucide/lightbulb
+---
+
 ![Ideas](../../images/ideas.png){ align=right width="90" }
 
 # Ideas & Exploration

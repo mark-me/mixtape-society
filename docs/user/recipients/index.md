@@ -1,3 +1,7 @@
+---
+icon: lucide/headphones
+---
+
 ![Recipient](../../images/receiver.png){ align=right width="90" }
 
 # Recipient's Guide

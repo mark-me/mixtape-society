@@ -1,3 +1,7 @@
+---
+icon: lucide/car
+---
+
 ![Android Auto](../../../images/car.png){ align=right width="90" }
 
 # Android Auto Integration
@@ -589,7 +593,7 @@ navigator.mediaSession.setActionHandler('seekto', (details) => {
 
 ### Related Technologies
 
-- **[Chromecast Integration](../chromecast/integration.md)**
+- **[Chromecast Integration](../chromecast/index.md)**
   - Alternative casting method
   - Network-based playback
   - Different use case
@@ -598,7 +602,7 @@ navigator.mediaSession.setActionHandler('seekto', (details) => {
   - UI control coordination
   - State management
 
-- **[Cover Art System](../../media-assets/cover-art/overview.md)**
+- **[Cover Art System](../../media-assets/cover-art/index.md)**
   - Size optimization
   - Image processing
 

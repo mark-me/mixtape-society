@@ -1,3 +1,7 @@
+---
+icon: lucide/audio-lines
+---
+
 ![Mixtape playback](../../images/player.png){ align=right width="90" }
 
 # Playback Routes Overview
@@ -193,7 +197,7 @@ Frontend JavaScript that consumes these routes.
 
 - **[Audio Caching](backend/quality-caching.md)** - Transcoding and cache management
 - **[Mixtape Manager](../mixtape-system/manager-backend.md)** - Mixtape CRUD operations
-- **[Cover Art System](../media-assets/cover-art/overview.md)** - Image optimization
+- **[Cover Art System](../media-assets/cover-art/index.md)** - Image optimization
 - **[QR Code Generation](../web-application/routes/qr-codes.md)** - QR code routes
 
 ### Frontend Integration
@@ -201,8 +205,8 @@ Frontend JavaScript that consumes these routes.
 - **[Player Controls](frontend/player-controls.md)** - Playback orchestration
 - **[Sleep Timer](frontend/sleep-timer.md)** - Automatic playback shutdown
 - **[Player Utilities](frontend/player-utilities.md)** - Uniforming platform experiences
-- **[Chromecast Integration](../device-integration/chromecast/integration.md)** - Cast SDK setup
-- **[Android Auto](../device-integration/android-auto/overview.md)** - Enhanced Media Session
+- **[Chromecast Integration](../device-integration/chromecast/index.md)** - Cast SDK setup
+- **[Android Auto](../device-integration/android-auto/index.md)** - Enhanced Media Session
 
 ### Configuration
 

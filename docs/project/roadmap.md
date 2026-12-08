@@ -1,3 +1,7 @@
+---
+icon: lucide/map
+---
+
 ![Roadmap](../images/roadmap.png){ align=right width="90" }
 
 # Roadmap

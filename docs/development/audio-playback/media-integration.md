@@ -1,3 +1,7 @@
+---
+icon: lucide/smartphone
+---
+
 ![Streaming](../../images/media-integration.png){ align=right width="90" }
 
 # Media Playback Integration
@@ -137,7 +141,7 @@ response.headers["Access-Control-Expose-Headers"] = \
 response.headers["Accept-Ranges"] = "bytes"
 ```
 
-See: [Chromecast Integration](../device-integration/chromecast/integration.md)
+See: [Chromecast Integration](../device-integration/chromecast/index.md)
 
 ### Advantages
 
@@ -206,7 +210,7 @@ graph LR
 | Artwork | 1 size | 5 sizes |
 | Complexity | High (SDK + server) | Medium (Media Session only) |
 
-See: [Android Auto Integration](../device-integration/android-auto/overview.md)
+See: [Android Auto Integration](../device-integration/android-auto/index.md)
 
 ### Advantages
 
@@ -445,7 +449,7 @@ For complete implementation details, see:
 
 ### Casting Technologies
 
-- **[Chromecast Integration](../device-integration/chromecast/integration.md)** - Complete Cast SDK guide
+- **[Chromecast Integration](../device-integration/chromecast/index.md)** - Complete Cast SDK guide
   - SDK setup and initialization
   - Queue management
   - Media Session synchronization
@@ -453,7 +457,7 @@ For complete implementation details, see:
   - Platform-specific guidance
   - Troubleshooting
 
-- **[Android Auto Overview](../device-integration/android-auto/overview.md)** - Enhanced Media Session guide
+- **[Android Auto Overview](../device-integration/android-auto/index.md)** - Enhanced Media Session guide
   - Architecture and detection
   - Enhanced Media Session setup
   - Artwork optimization (5 sizes)
@@ -479,7 +483,7 @@ For complete implementation details, see:
 - **[Audio Streaming](backend/audio-streaming.md)** - Core streaming implementation
 - **[Range Requests](backend/range-requests.md)** - Partial content support
 - **[Quality & Caching](backend/quality-caching.md)** - Quality management
-- **[Cover Art System](../media-assets/cover-art/overview.md)** - Image optimization
+- **[Cover Art System](../media-assets/cover-art/index.md)** - Image optimization
 
 ---
 

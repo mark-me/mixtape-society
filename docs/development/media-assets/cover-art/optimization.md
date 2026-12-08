@@ -1,3 +1,7 @@
+---
+icon: lucide/minimize-2
+---
+
 # Backend Implementation
 
 This page documents the server-side changes required for Android Auto integration, focusing on size-optimized cover art generation and serving.

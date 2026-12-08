@@ -1,3 +1,7 @@
+---
+icon: lucide/arrow-left-right
+---
+
 ![Seek](../../../images/player.png){ align=right width="90" }
 
 # HTTP Range Requests
@@ -298,7 +302,7 @@ INFO: Range request: song.mp3 | Bytes 3000000-4000000 (1000001 bytes)
 | Gets 416 errors | Invalid range calculation | Check end <= file_size |
 | Seeking is slow | Not using ranges | Verify Range header is sent |
 
-See: [Chromecast Integration](../../device-integration/chromecast/integration.md#-backend-requirements)
+See: [Chromecast Integration](../../device-integration/chromecast/index.md#-backend-requirements)
 
 ---
 
@@ -613,7 +617,7 @@ def test_invalid_range():
 ## 📚 Related Documentation
 
 - **[Audio Streaming](audio-streaming.md)** - Main streaming implementation
-- **[Chromecast Integration](../../device-integration/chromecast/integration.md)** - Cast requirements
+- **[Chromecast Integration](../../device-integration/chromecast/index.md)** - Cast requirements
 - **[Player Controls](../frontend/player-controls.md)** - Frontend seeking
 
 ---

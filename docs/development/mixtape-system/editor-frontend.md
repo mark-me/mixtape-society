@@ -1,3 +1,7 @@
+---
+icon: lucide/pencil
+---
+
 # Editor Frontend Modules
 
 ![JavaScript](../../images/editor.png){ align=right width="90" }
@@ -703,7 +707,7 @@ window.addEventListener('unsaved-changes', (e) => {
 ## 📚 Related Documentation
 
 - **[Backend API](editor-api.md)** - Flask routes and server logic
-- **[Editor Overview](overview.md)** - Complete system architecture
+- **[Editor Overview](index.md)** - Complete system architecture
 - **[Player Controls](../audio-playback/frontend/player-controls.md)** - Preview playback
 - **[QR Share](../web-application/routes/qr-codes.md)** - Shared QR functionality
 

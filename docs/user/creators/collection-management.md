@@ -1,3 +1,7 @@
+---
+icon: lucide/library
+---
+
 ![Manage collection](../../images/manage-collection.png){ align=right width="90" }
 
 # Collection Management

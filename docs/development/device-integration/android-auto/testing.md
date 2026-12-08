@@ -1,3 +1,7 @@
+---
+icon: lucide/flask-conical
+---
+
 # Testing Guide - Android Auto
 
 This page explains how to test your Android Auto integration using Google's Desktop Head Unit (DHU) tool.

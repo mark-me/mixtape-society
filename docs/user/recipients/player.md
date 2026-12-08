@@ -1,3 +1,7 @@
+---
+icon: lucide/play
+---
+
 ![Player](../../images/walkman.png){ align=right width="90" }
 
 # Player Guide for Recipients

@@ -1,3 +1,7 @@
+---
+icon: lucide/download
+---
+
 ![Container](../../images/rocket.png){ align=right width="90" }
 
 # Installation

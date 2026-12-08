@@ -1,3 +1,7 @@
+---
+icon: lucide/server
+---
+
 # Backend Implementation
 
 This page documents the server-side changes required for Android Auto integration, focusing on size-optimized cover art generation and serving.
@@ -254,6 +258,6 @@ The docstring in `src/musiclib/covers.py`:
 
 ## 🔗 Related Technologies
 
-- [Chromecast Integration](../chromecast/integration.md) - Alternative casting method for TVs and speakers
+- [Chromecast Integration](../chromecast/index.md) - Alternative casting method for TVs and speakers
 - [Player Controls](../../audio-playback/frontend/player-controls.md) - UI control coordination
 - [Media Session API](../../audio-playback/frontend/player-controls.md) - Lock screen controls

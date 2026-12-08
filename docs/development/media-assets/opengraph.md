@@ -1,3 +1,7 @@
+---
+icon: lucide/share-2
+---
+
 ![versioning](../../images/opengraph.png){ align=right width="90" }
 
 # Add logo to cover for Open Graph

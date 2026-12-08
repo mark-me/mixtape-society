@@ -1,3 +1,7 @@
+---
+icon: lucide/tablet-smartphone
+---
+
 ![PWA Features](../../../images/mobile.png){ align=right width="90" }
 
 **Purpose** — This document describes the **Progressive Web App (PWA) capabilities** of Mixtape Society's public sharing feature.

@@ -1,3 +1,7 @@
+---
+icon: lucide/zap
+---
+
 ![PWA](../../../images/app.png){ align=right width="90" }
 
 # Progressive Web App (PWA) Optimization

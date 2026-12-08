@@ -1,3 +1,7 @@
+---
+icon: lucide/folder-open
+---
+
 ![Browse Mixtapes](../../../images/browser.png){ align=right width="90" }
 
 # Browse Mixtapes

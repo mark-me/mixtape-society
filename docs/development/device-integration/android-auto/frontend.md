@@ -1,3 +1,7 @@
+---
+icon: lucide/app-window
+---
+
 # Frontend Integration
 
 This page documents the client-side JavaScript changes required for Android Auto integration.
