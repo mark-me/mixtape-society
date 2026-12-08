@@ -37,15 +37,15 @@ See [Docker Development guide](../development/deployment.md) for full instructio
 ```bash
 git clone https://github.com/mark-me/mixtape-society.git
 cd mixtape-society
-uv sync  --group dev
+uv sync
 
-# Edit MUSIC_ROOT and PASSWORD in .env
-uv run python app.py
+# Create a .env with your MUSIC_ROOT and PASSWORD (see the guide below)
+uv run python -m app
 ```
 
 First run will index your music library.
 
-See [Local Development guide](../development/deployment.md) for more details.
+See [the `.env` file](../development/intro.md#env) for what goes in it, and the [Local Development guide](../development/deployment.md) for more details.
 
 ## 🎨 Code Style
 
