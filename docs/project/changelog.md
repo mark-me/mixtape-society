@@ -6,6 +6,20 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### 🔒 Security
+
+- The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
+
+### 🔧 Changed
+
+- The New, Clear Search and Show All Mixtapes buttons on the mixtapes page are links now, so you can also open them in a new tab
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...master)
+
+---
+
 ## 📦 v0.9.3
 
 <span class="md-tag">Release</span>
