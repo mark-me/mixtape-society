@@ -22,6 +22,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- On the player and the gift pages, the help button in the menu opened the guide for creating mixtapes when you were logged in; it now opens the guide for listening, as those pages are about listening
 - The covers the player shows on the lock screen and in the car (such as Android Auto) were not found, as their smaller sizes were never made; they are now made from the album's cover when they are first asked for
 - When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
 - The liner notes preview in the editor left track references such as `#1` as they were written, and its eye button showed `[object HTMLDivElement]`; both now show the notes as the player does

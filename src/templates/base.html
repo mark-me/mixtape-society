@@ -68,7 +68,9 @@
               </ul>
             </div>
             <div>
-            {% if is_authenticated %}
+            {#- Which help the page is about: a listener's page (the player, a gift) sets help_audience
+                to "recipients", as its owner may be logged in while looking at it -#}
+            {% if (help_audience | default('creators' if is_authenticated else 'recipients')) == 'creators' %}
               <a class="btn btn-outline-light d-flex align-items-center gap-2" href="{{ help_url('creators') }}" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help for Mixtape creation">
             {% else %}
               <a class="btn btn-outline-light d-flex align-items-center gap-2" href="{{ help_url('recipients') }}" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help for Mixtape listening">
