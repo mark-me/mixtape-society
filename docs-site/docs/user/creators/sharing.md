@@ -50,7 +50,7 @@ This format ensures:
 
 ---
 
-## 🔗 Quick Share (Simple Link)
+## 🔗 Quick Share (Simple Link) {#quick-share}
 
 Perfect for everyday sharing via text, email, or messaging apps.
 
@@ -87,7 +87,7 @@ Perfect for everyday sharing via text, email, or messaging apps.
 
 ---
 
-## 🎁 Gift Experience (Themed Landing Page)
+## 🎁 Gift Experience (Themed Landing Page) {#gift}
 
 Transform your mixtape into a memorable gift with a beautiful themed landing page.
 
@@ -178,7 +178,7 @@ Transform your mixtape into a memorable gift with a beautiful themed landing pag
 
 ---
 
-## 📷 QR Codes
+## 📷 QR Codes {#qr-codes}
 
 Perfect for bridging digital and physical sharing experiences.
 

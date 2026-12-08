@@ -136,7 +136,7 @@ Click the repeat button until it's outlined again (Repeat Off).
 !!! tip "Repeat + Shuffle"
     Enable both for endless variety! The playlist will keep looping through the same shuffle order.
 
-### Sleep Timer
+### Sleep Timer {#sleep-timer}
 
 Automatically stop playback after a set duration—perfect for falling asleep or timed listening sessions.
 
@@ -204,7 +204,7 @@ Adjust playback volume independent of your device volume.
 
 ---
 
-## 📊 Audio Quality Settings
+## 📊 Audio Quality Settings {#quality}
 
 Adjust streaming quality to match your connection and data plan.
 
@@ -534,7 +534,7 @@ If the creator added liner notes (personal message):
 
 ---
 
-## 📱 Offline Listening
+## 📱 Offline Listening {#offline}
 
 **Currently:** Mixtapes require internet connection
 

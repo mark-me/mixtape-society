@@ -4,9 +4,9 @@ import re
 from pathlib import Path
 
 import pytest
-from flask import Flask
+from flask import Flask, render_template
 
-from routes.help import ONLINE, create_help_blueprint
+from routes.help import HELP_TOPICS, ONLINE, create_help_blueprint, help_url
 
 ROOT = Path(__file__).parent.parent
 
@@ -63,13 +63,74 @@ def test_the_help_needs_no_login(client):
     assert client.get("/help/").headers["Location"] == ONLINE
 
 
-def test_every_help_link_in_the_menu_has_a_page():
-    template = (ROOT / "src" / "templates" / "base.html").read_text()
-    pages = re.findall(r"url_for\('help\.page', path='([^']+)\.html'\)", template)
+GUIDES = ROOT / "docs-site" / "docs"
+TEMPLATES = ROOT / "src" / "templates"
 
-    assert pages
-    for page in pages:
-        assert (ROOT / "docs-site" / "docs" / f"{page}.md").is_file(), page
+
+@pytest.mark.parametrize("topic", sorted(HELP_TOPICS))
+def test_each_help_topic_points_at_a_page_and_section_of_the_guide(topic):
+    # The sections have ids of their own ({#id} after the heading), so rewording a heading keeps
+    # the link; removing or renaming an id fails here instead of in front of a user
+    page, anchor = HELP_TOPICS[topic]
+    guide = GUIDES / f"{page}.md"
+
+    assert guide.is_file(), page
+    if anchor:
+        assert re.search(rf"^#+ .*\{{#{re.escape(anchor)}\}}\s*$", guide.read_text(), re.M), f"{page}#{anchor}"
+
+
+def _topics_in_templates() -> set[str]:
+    found = set()
+    for template in TEMPLATES.rglob("*.html"):
+        found |= set(re.findall(r"""help_(?:button|url)\(\s*['"]([^'"]+)['"]""", template.read_text()))
+    return found
+
+
+def test_the_templates_only_ask_for_help_topics_that_exist():
+    assert _topics_in_templates() - set(HELP_TOPICS) == set()
+
+
+def test_each_help_topic_is_used_by_a_template():
+    assert set(HELP_TOPICS) - _topics_in_templates() == set()
+
+
+def test_a_help_url_is_the_page_and_section_within_the_app():
+    app = Flask(__name__)
+    app.register_blueprint(create_help_blueprint(help_dir=Path("nowhere")), url_prefix="/help")
+
+    with app.test_request_context():
+        assert help_url("editor.liner-notes") == "/help/user/creators/editor.html#liner-notes"
+        assert help_url("player") == "/help/user/recipients/player.html"
+        with pytest.raises(KeyError):
+            help_url("no.such.topic")
+
+
+def test_the_editor_links_to_the_help_on_each_of_its_parts(owner):
+    page = owner.get("/editor/").get_data(as_text=True)
+
+    for anchor in ("search", "tracks", "cover", "liner-notes"):
+        assert f'href="/help/user/creators/editor.html#{anchor}"' in page
+    assert 'href="/help/user/creators/sharing.html#gift"' in page
+    assert 'href="/help/user/creators/collection-management.html#resync"' in page
+
+
+def test_a_help_link_opens_in_a_new_tab_and_has_a_name(owner):
+    page = owner.get("/editor/").get_data(as_text=True)
+    links = re.findall(r'<a class="help-link[^"]*"[^>]*>', page)
+
+    assert links
+    for link in links:
+        assert 'target="_blank"' in link and 'rel="noopener noreferrer"' in link
+        assert 'title="Help with' in link
+
+
+def test_the_player_links_to_the_help_for_listeners(app):
+    mixtape = {"slug": "s", "title": "T", "cover": None, "liner_notes": "", "tracks": []}
+    with app.test_request_context("/play/share/s"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    assert 'href="/help/user/recipients/player.html"' in page
+    assert 'href="/help/user/recipients/player.html#quality"' in page
 
 
 def test_the_menu_links_to_the_help_within_the_app(client):

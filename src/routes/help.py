@@ -5,6 +5,43 @@ from werkzeug.security import safe_join
 
 ONLINE = "https://mark-me.github.io/mixtape-society/"
 
+# What the help buttons in the app link to: a page of the user guide, below docs-site/docs and
+# without ".md", and the id of a section on it. The ids are set in the guides ({#id} after a
+# heading), so rewording a heading does not break a link; tests/test_help.py checks each one.
+HELP_TOPICS: dict[str, tuple[str, str | None]] = {
+    "creators": ("user/creators/index", None),
+    "recipients": ("user/recipients/index", None),
+    "mixtapes": ("user/creators/index", None),
+    "editor.search": ("user/creators/editor", "search"),
+    "editor.tracks": ("user/creators/editor", "tracks"),
+    "editor.cover": ("user/creators/editor", "cover"),
+    "editor.liner-notes": ("user/creators/editor", "liner-notes"),
+    "share": ("user/creators/sharing", "quick-share"),
+    "share.gift": ("user/creators/sharing", "gift"),
+    "collection.statistics": ("user/creators/collection-management", "statistics"),
+    "collection.resync": ("user/creators/collection-management", "resync"),
+    "indexing": ("user/creators/collection-management", "indexing"),
+    "player": ("user/recipients/player", None),
+    "player.quality": ("user/recipients/player", "quality"),
+}
+
+
+def help_url(topic: str) -> str:
+    """The address of the help on a topic, within the app.
+
+    Args:
+        topic: One of HELP_TOPICS, such as "editor.liner-notes".
+
+    Returns:
+        str: The page in the help, with the section's anchor.
+
+    Raises:
+        KeyError: For a topic that is not in HELP_TOPICS, so a mistyped one fails at once.
+    """
+    page, anchor = HELP_TOPICS[topic]
+    url = url_for("help.page", path=f"{page}.html")
+    return f"{url}#{anchor}" if anchor else url
+
 
 def create_help_blueprint(help_dir: Path) -> Blueprint:
     """
@@ -22,6 +59,10 @@ def create_help_blueprint(help_dir: Path) -> Blueprint:
     """
     help_pages = Blueprint("help", __name__)
     help_dir = Path(help_dir)
+
+    # A global, not a context processor: the help_button macro (templates/_help.html) is
+    # imported, and imported templates do not see the context.
+    help_pages.record_once(lambda state: state.app.jinja_env.globals.update(help_url=help_url))
 
     @help_pages.route("/", defaults={"path": ""})
     @help_pages.route("/<path:path>")

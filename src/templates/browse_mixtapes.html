@@ -6,9 +6,10 @@
 {% endblock %}
 
 {% block content %}
+{% from "_help.html" import help_button %}
 <div class="container py-3 py-md-5">
     <div class="d-flex justify-content-between align-items-center mb-3 mb-md-4">
-        <h1 class="display-6 fw-bold mb-0">My Mixtapes</h1>
+        <h1 class="display-6 fw-bold mb-0">My Mixtapes {{ help_button('mixtapes', 'Help with your mixtapes') }}</h1>
         <a class="btn btn-success btn-sm btn-md-lg shadow" href="{{ url_for('editor.new_mixtape') }}">
             <i class="bi bi-plus-circle-fill"></i> <span class="d-none d-sm-inline">New</span>
         </a>

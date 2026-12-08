@@ -12,6 +12,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ## 📦 Unreleased
 
+### ✨ Added
+
+- Help buttons in the app: a small question mark beside the editor's search, track list, cover and liner notes, the share and gift options, the collection's statistics and resync, the indexing page and the player's quality menu opens the user guide in a new tab, on the section about that part
+
 ### 🔧 Changed
 
 - Each page and section in the help's menu now has an icon. Each section of the developer documentation opens on an overview of its own, so the address of seven pages there has changed (for instance `music-collection/overview` is now `music-collection/`)

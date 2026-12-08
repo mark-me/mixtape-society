@@ -20,7 +20,7 @@ Play your mixtape on bigger screens and better speakers using Chromecast, AirPla
 
 ---
 
-## 📺 Chromecast
+## 📺 Chromecast {#chromecast}
 
 Perfect for Android users and anyone with a Chromecast device.
 

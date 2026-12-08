@@ -16,6 +16,7 @@
 {% endblock %}
 
 {% block content %}
+{% from "_help.html" import help_button %}
 <div class="container py-4 pb-5">
 
     <h1 class="mb-4">
@@ -66,6 +67,9 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-auto">
+                    {{ help_button('editor.search', 'Help with searching') }}
+                </div>
             </div>
         </div>
     </div>
@@ -90,6 +94,7 @@
                     <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                         <h2 class="h5 mb-0">
                             My Mixtape <span id="playlist-count">(0)</span>
+                            {{ help_button('editor.tracks', 'Help with the tracks of your mixtape') }}
                         </h2>
                         <div class="d-flex gap-2">
                             <button id="share-playlist" class="btn btn-outline-light btn-sm" title="Share mixtape" style="display: none;">
@@ -157,6 +162,7 @@
                                 <div class="d-flex flex-column h-100">
                                     <small class="text-muted d-block mb-2">
                                         Tip: Use <code>#1</code>, <code>#5</code>, or <code>#2-4</code> to auto-link to tracks!
+                                        {{ help_button('editor.liner-notes', 'Help with liner notes') }}
                                     </small>
                                     <!-- Sub-tabs: Write / Preview -->
                                     <ul class="nav nav-pills mb-3" id="notesSubTabs" role="tablist">
@@ -225,7 +231,7 @@
         <div class="modal-dialog modal-dialog-centered modal-md">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="coverOptionsModalLabel">Choose Cover Option</h5>
+                    <h5 class="modal-title" id="coverOptionsModalLabel">Choose Cover Option {{ help_button('editor.cover', 'Help with the cover') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

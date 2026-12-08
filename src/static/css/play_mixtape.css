@@ -703,3 +703,15 @@ html[data-bs-theme="dark"] .quality-menu {
 #sleep-timer-btn.btn-warning i {
   animation: pulse 2s infinite;
 }
+
+/* The help link at the foot of the quality menu; the menu clips the options to its corners */
+.quality-menu {
+    overflow: hidden;
+}
+
+.quality-menu .help-link {
+    display: flex;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--bs-border-color);
+    font-size: 0.85rem;
+}

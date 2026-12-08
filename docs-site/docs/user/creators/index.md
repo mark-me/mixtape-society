@@ -120,7 +120,7 @@ Share your creations:
 5. Copy the gift link
 6. Share with your recipient
 
-[Gift sharing details →](sharing.md#-gift-experience-themed-landing-page)
+[Gift sharing details →](sharing.md#gift)
 
 ---
 
