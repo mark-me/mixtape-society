@@ -11,6 +11,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🐛 Fixed
 
 - The covers the player shows on the lock screen and in the car (such as Android Auto) were not found, as their smaller sizes were never made; they are now made from the album's cover when they are first asked for
+- When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...master)
 
