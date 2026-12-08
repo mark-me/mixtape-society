@@ -6,6 +6,16 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### 🐛 Fixed
+
+- When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...master)
+
+---
+
 ## 📦 v0.9.4
 
 <span class="md-tag">Release</span>

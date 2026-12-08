@@ -5,7 +5,11 @@ one module that fails to load stops every module that imports it.
 """
 
 import re
+import shutil
+import subprocess
 from pathlib import Path, PurePosixPath
+
+import pytest
 
 SRC = Path(__file__).parent.parent / "src"
 STATIC = SRC / "static"
@@ -82,3 +86,60 @@ def test_the_security_policy_lets_the_service_worker_fetch_the_cdn_files():
     connect = next(d for d in _REPORTED_POLICY.split("; ") if d.startswith("connect-src "))
     hosts = {re.match(r"https://[^/]+", url).group(0) for url in _listed("CDN_ASSETS")}
     assert hosts <= set(connect.split()[1:]), connect
+
+
+# The audio handler runs in node, with stand-ins for the cache and the network. A request it
+# cannot answer must still get a response: if its promise fails, the browser reports an unexpected
+# error in the service worker, and the player gets nothing.
+_AUDIO_HARNESS = r"""
+const vm = require("node:vm");
+const fs = require("node:fs");
+const [source, scenario] = process.argv.slice(1);
+
+const cut = () => new Response(new ReadableStream({
+    start(controller) { controller.error(new DOMException("The operation was aborted.", "AbortError")); }
+}), { status: 200, headers: { "Content-Type": "audio/flac" } });
+const offline = () => Promise.reject(new TypeError("NetworkError when attempting to fetch resource."));
+const network = {
+    // The whole file is fetched to cache it, but reading it is cut off, as when the player skips
+    "cut-off": [async () => cut(), offline, offline],
+    // The whole file cannot be fetched, and neither can the range asked for
+    "offline": [offline, offline, offline],
+    // The file in the cache can no longer be read
+    "cached": [offline, offline],
+}[scenario];
+
+const cache = {
+    match: async () => (scenario === "cached" ? cut() : undefined),
+    put: async () => {},
+    delete: async () => true,
+};
+const context = vm.createContext({
+    self: { addEventListener() {}, location: { origin: "https://mixtape.test" } },
+    caches: { open: async () => cache },
+    fetch: (...args) => network.shift()(...args),
+    console: { log() {}, warn() {}, error() {} },
+    URL, Request, Response, Headers, ReadableStream, DOMException,
+});
+vm.runInContext(fs.readFileSync(source, "utf8"), context);
+
+const request = new Request("https://mixtape.test/play/Sam%20Cooke/Live/01.flac", { headers: { Range: "bytes=0-" } });
+context.handleAudioRequest(request).then(
+    (response) => process.stdout.write(`response ${response.status}`),
+    (error) => process.stdout.write(`failed ${error.name}`),
+);
+"""
+
+
+@pytest.mark.parametrize("scenario", ["cut-off", "offline", "cached"])
+def test_an_audio_request_that_fails_still_gets_a_response(scenario):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+
+    result = subprocess.run(
+        [node, "-e", _AUDIO_HARNESS, str(SRC / "service-worker.js"), scenario],
+        capture_output=True, text=True, check=True, timeout=30,
+    )
+
+    assert result.stdout == "response 503"

@@ -284,6 +284,9 @@ async function handleAudioRequest(request) {
         isRange: isRangeRequest
     });
 
+    // Each promise in here is awaited before it is returned: one returned as it is would fail past
+    // the catch below, and the browser would then report an unexpected error in the service
+    // worker. It does when reading a file is cut off, as when the player skips or seeks.
     try {
         const cache = await caches.open(CACHE_NAMES.audio);
 
@@ -306,7 +309,7 @@ async function handleAudioRequest(request) {
 
             // If this is a range request, we need to slice the cached response
             if (isRangeRequest) {
-                return createRangeResponse(cachedResponse, request.headers.get('Range'));
+                return await createRangeResponse(cachedResponse, request.headers.get('Range'));
             }
 
             // For non-range requests, return the full cached file
@@ -339,7 +342,7 @@ async function handleAudioRequest(request) {
 
                 if (fullResponse.ok && fullResponse.status === 200) {
                     if (!isCacheable(fullResponse)) {
-                        return createRangeResponse(fullResponse, request.headers.get('Range'));
+                        return await createRangeResponse(fullResponse, request.headers.get('Range'));
                     }
                     // Cache asynchronously (don't block response)
                     cache.put(cacheKey, fullResponse.clone()).catch(err => {
@@ -348,14 +351,14 @@ async function handleAudioRequest(request) {
                     console.log('[SW] ✅ Caching full audio file (async)');
 
                     // Create range response from the full file
-                    return createRangeResponse(fullResponse, request.headers.get('Range'));
+                    return await createRangeResponse(fullResponse, request.headers.get('Range'));
                 }
             } catch (fullFetchError) {
                 console.log('[SW] Could not fetch full file, falling back to range request');
             }
 
             // If full file fetch failed, fall back to original range request
-            return fetch(request);
+            return await fetch(request);
         }
 
         // For non-range requests, just fetch and cache
