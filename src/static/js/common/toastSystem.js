@@ -260,17 +260,19 @@ function displayToast(toastData) {
  */
 function dismissToast(toastId) {
     if (currentToast && currentToast.id === toastId) {
-        if (currentToast.timeoutId) {
-            clearTimeout(currentToast.timeoutId);
+        // Kept here: currentToast is cleared below, before the toast has faded out
+        const toast = currentToast;
+        if (toast.timeoutId) {
+            clearTimeout(toast.timeoutId);
         }
 
-        if (currentToast.element) {
-            currentToast.element.classList.remove('show');
-            currentToast.element.classList.add('hide');
+        if (toast.element) {
+            toast.element.classList.remove('show');
+            toast.element.classList.add('hide');
 
             setTimeout(() => {
-                if (currentToast.element && currentToast.element.parentElement) {
-                    currentToast.element.remove();
+                if (toast.element.parentElement) {
+                    toast.element.remove();
                 }
                 // Process next toast in queue
                 processToastQueue();

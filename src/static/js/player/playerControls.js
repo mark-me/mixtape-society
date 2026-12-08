@@ -880,6 +880,9 @@ export function initPlayerControls() {
         }));
         
         // Button event listeners
+        // "Play mixtape": starts the mixtape (or the track it was at), and pauses or resumes it
+        document.getElementById('big-play-btn')?.addEventListener('click', togglePlayPause);
+
         prevBtn?.addEventListener('click', createCastAwareHandler(
             castPrevious,
             () => {

@@ -22,7 +22,9 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- The "Play mixtape" button on a shared mixtape did nothing; it starts the mixtape again, and pauses and resumes it
 - Seeking or skipping in a track the player had not saved yet made the browser fetch the whole track again each time, and could report an unexpected error in the service worker; the player now gets that part of the track straight from the server, while the whole track is saved once in the background for offline play
+- A notice that was closed while another was showing caused an error, and a visitor's player asked for the gift settings of the mixtape's maker, which only the maker has
 - On the player and the gift pages, the help button in the menu opened the guide for creating mixtapes when you were logged in; it now opens the guide for listening, as those pages are about listening
 - The covers the player shows on the lock screen and in the car (such as Android Auto) were not found, as their smaller sizes were never made; they are now made from the album's cover when they are first asked for
 - When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
