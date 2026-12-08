@@ -1,3 +1,7 @@
+---
+icon: lucide/git-pull-request
+---
+
 ![Contributing](../images/contributing.png){ align=right width="90" }
 
 # Contributing

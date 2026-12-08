@@ -1,4 +1,5 @@
 ---
+icon: lucide/info
 title: About Mixtape Society
 description: The story, goals and contributors behind the self‑hosted Mixtape Society web app.
 author: Mark Zwart

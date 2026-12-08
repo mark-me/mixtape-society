@@ -1,3 +1,7 @@
+---
+icon: lucide/wrench
+---
+
 # Player Utilities
 
 ![Utilities](../../../images/utilities.png){ align=right width="90" }
@@ -971,8 +975,8 @@ setupLocalMediaSession(newMetadata, controls);
 ## 📚 Related Documentation
 
 - **[Player Controls](player-controls.md)** - Main orchestration layer
-- **[Chromecast Integration](../../device-integration/chromecast/integration.md)** - Uses player control utilities
-- **[Android Auto](../../device-integration/android-auto/overview.md)** - Enhanced Media Session setup
+- **[Chromecast Integration](../../device-integration/chromecast/index.md)** - Uses player control utilities
+- **[Android Auto](../../device-integration/android-auto/index.md)** - Enhanced Media Session setup
 - **[Playback Routes](../backend/audio-streaming.md)** - Backend audio streaming
 
 ---

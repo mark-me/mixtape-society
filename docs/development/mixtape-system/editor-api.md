@@ -1,3 +1,7 @@
+---
+icon: lucide/braces
+---
+
 ![Flask](../../images/editor.png){ align=right width="90" }
 
 # Editor Backend API
@@ -1019,8 +1023,8 @@ def test_save_mixtape(client, auth):
 ## 📚 Related Documentation
 
 - **[Frontend Modules](editor-frontend.md)** - JavaScript implementation
-- **[Mixtape Manager](../mixtape-system/manager-backend.md)** - Data persistence
-- **[Music Library](../music-collection/overview.md)** - Search integration
+- **[Mixtape Manager](manager-backend.md)** - Data persistence
+- **[Music Library](../music-collection/index.md)** - Search integration
 - **[Audio Caching](../audio-playback/backend/server-cache-system.md)** - Background transcoding
 - **[Authentication](../web-application/routes/authentication.md)** - `@require_auth` decorator
 

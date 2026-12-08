@@ -1,3 +1,7 @@
+---
+icon: lucide/sliders-horizontal
+---
+
 # Player Controls - Complete Documentation
 
 ![Player](../../../images/player.png){ align=right width="90" }

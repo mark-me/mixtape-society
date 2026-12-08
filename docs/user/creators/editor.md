@@ -1,3 +1,7 @@
+---
+icon: lucide/pencil
+---
+
 ![Mixtape editor](../../images/recorder.png){ align=right width="90" }
 
 # The Mixtape Editor

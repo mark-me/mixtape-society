@@ -1,3 +1,7 @@
+---
+icon: lucide/list-music
+---
+
 ![Mixtape editor](../../images/editor.png){ align=right width="90" }
 
 # Mixtape Editor Overview
@@ -407,10 +411,10 @@ window.addEventListener('search:results', (e) => {
 
 ### Core Systems
 
-- **[Music Library](../music-collection/overview.md)** - Search and metadata extraction
-- **[Mixtape Manager](../mixtape-system/manager-backend.md)** - JSON file persistence
+- **[Music Library](../music-collection/index.md)** - Search and metadata extraction
+- **[Mixtape Manager](manager-backend.md)** - JSON file persistence
 - **[Audio Caching](../audio-playback/backend/server-cache-system.md)** - Background transcoding
-- **[Cover Art System](../media-assets/cover-art/overview.md)** - Image processing
+- **[Cover Art System](../media-assets/cover-art/index.md)** - Image processing
 
 ### Routes
 
@@ -421,7 +425,7 @@ window.addEventListener('search:results', (e) => {
 ### Frontend
 
 - **[Player Controls](../audio-playback/frontend/player-controls.md)** - Preview playback
-- **[PWA Features](../web-application/pwa/introduction.md)** - Progressive web app
+- **[PWA Features](../web-application/pwa/index.md)** - Progressive web app
 
 ---
 

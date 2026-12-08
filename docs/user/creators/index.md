@@ -1,3 +1,7 @@
+---
+icon: lucide/disc-3
+---
+
 ![Creator](../../images/mixtape.png){ align=right width="90" }
 
 # Creator's Guide

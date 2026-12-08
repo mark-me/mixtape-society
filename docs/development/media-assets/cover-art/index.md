@@ -1,3 +1,7 @@
+---
+icon: lucide/image
+---
+
 ![Cover Art](../../../images/cover-art.png){ align=right width="90" }
 
 # Cover Art System - Overview
@@ -362,7 +366,7 @@ def serve_cover_by_size(release_dir_encoded):
 
 **Technical Details:**
 
-- [Size Optimization Implementation](../../media-assets/cover-art/optimization.md) - Code-level details
+- [Size Optimization Implementation](optimization.md) - Code-level details
 - [API Reference](api.md) - Complete API documentation
 
 **Integrated with:**

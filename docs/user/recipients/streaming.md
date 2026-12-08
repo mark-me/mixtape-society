@@ -1,3 +1,7 @@
+---
+icon: lucide/cast
+---
+
 ![Streaming](../../images/chromecast.png){ align=right width="90" }
 
 # Streaming to Devices

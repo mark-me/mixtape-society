@@ -1,3 +1,7 @@
+---
+icon: lucide/container
+---
+
 ![Container](../images/deployment.png){ align=right width="90" }
 
 # Local Development with Docker

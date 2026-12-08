@@ -1,3 +1,7 @@
+---
+icon: lucide/server
+---
+
 ![Mixtape editor](../../images/mixtape.png){ align=right width="90" }
 
 # Mixtape Manager

@@ -1,3 +1,7 @@
+---
+icon: lucide/cast
+---
+
 ![Cast](../../../images/chromecast.png){ align=right width="90" }
 
 # Chromecast Integration

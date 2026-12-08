@@ -1,3 +1,7 @@
+---
+icon: lucide/timer
+---
+
 ![Sleep Timer](../../../images/sleep.png){ align=right width="90" }
 
 # Sleep Timer Module

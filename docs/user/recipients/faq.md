@@ -1,3 +1,7 @@
+---
+icon: lucide/circle-help
+---
+
 ![FAQ](../images/faq.png){ align=right width="90" }
 
 # Recipient FAQ

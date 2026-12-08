@@ -44,26 +44,28 @@ nav = [
     { "Deployment" = "development/deployment.md" },
     { "Configuration" = "development/configuration.md" },
     { "Music Collection" = [
-      { "Overview" = "development/music-collection/overview.md" },
+      { "Overview" = "development/music-collection/index.md" },
       { "Reading Library" = "development/music-collection/reading.md" },
       { "Loading & Indexing" = "development/music-collection/loading.md" },
     ] },
     { "Mixtape System" = [
-      { "Overview" = "development/mixtape-system/overview.md" },
+      { "Overview" = "development/mixtape-system/index.md" },
       { "Mixtape Manager (Backend)" = "development/mixtape-system/manager-backend.md" },
       { "Editor (Frontend)" = "development/mixtape-system/editor-frontend.md" },
       { "Editor API (Backend)" = "development/mixtape-system/editor-api.md" },
       { "QR Code Generation" = "development/mixtape-system/qr-generation.md" },
     ] },
     { "Audio Playback" = [
-      { "System Overview" = "development/audio-playback/overview.md" },
+      { "System Overview" = "development/audio-playback/index.md" },
       { "Backend (Streaming)" = [
+        { "Overview" = "development/audio-playback/backend/index.md" },
         { "Audio Streaming" = "development/audio-playback/backend/audio-streaming.md" },
         { "Range Requests" = "development/audio-playback/backend/range-requests.md" },
         { "Quality & Caching" = "development/audio-playback/backend/quality-caching.md" },
         { "Server Cache System" = "development/audio-playback/backend/server-cache-system.md" },
       ] },
       { "Frontend (Player)" = [
+        { "Overview" = "development/audio-playback/frontend/index.md" },
         { "Player Controls" = "development/audio-playback/frontend/player-controls.md" },
         { "Player Utilities" = "development/audio-playback/frontend/player-utilities.md" },
         { "Sleep Timer" = "development/audio-playback/frontend/sleep-timer.md" },
@@ -71,19 +73,21 @@ nav = [
       { "Media Session Integration" = "development/audio-playback/media-integration.md" },
     ] },
     { "Device Integration" = [
+      { "Overview" = "development/device-integration/index.md" },
       { "Chromecast" = [
-        { "Integration Guide" = "development/device-integration/chromecast/integration.md" },
+        { "Integration Guide" = "development/device-integration/chromecast/index.md" },
       ] },
       { "Android Auto" = [
-        { "Integration Overview" = "development/device-integration/android-auto/overview.md" },
+        { "Integration Overview" = "development/device-integration/android-auto/index.md" },
         { "Frontend Implementation" = "development/device-integration/android-auto/frontend.md" },
         { "Backend Implementation" = "development/device-integration/android-auto/backend.md" },
         { "Testing Guide" = "development/device-integration/android-auto/testing.md" },
       ] },
     ] },
     { "Media Assets" = [
+      { "Overview" = "development/media-assets/index.md" },
       { "Cover Art System" = [
-        { "Overview" = "development/media-assets/cover-art/overview.md" },
+        { "Overview" = "development/media-assets/cover-art/index.md" },
         { "Size Optimization" = "development/media-assets/cover-art/optimization.md" },
         { "API Reference" = "development/media-assets/cover-art/api.md" },
         { "Route Handler" = "development/media-assets/cover-art/routes.md" },
@@ -91,21 +95,25 @@ nav = [
       { "OpenGraph Images" = "development/media-assets/opengraph.md" },
     ] },
     { "Web Application" = [
+      { "Overview" = "development/web-application/index.md" },
       { "Flask App Structure" = "development/web-application/flask-app.md" },
       { "Progressive Web App (PWA)" = [
-        { "PWA Introduction" = "development/web-application/pwa/introduction.md" },
+        { "PWA Introduction" = "development/web-application/pwa/index.md" },
         { "PWA Optimizations" = "development/web-application/pwa/optimizations.md" },
       ] },
       { "Routes & APIs" = [
+        { "Overview" = "development/web-application/routes/index.md" },
         { "Browse Mixtapes" = "development/web-application/routes/browse.md" },
         { "Authentication" = "development/web-application/routes/authentication.md" },
         { "QR Code Routes" = "development/web-application/routes/qr-codes.md" },
         { "System Routes" = "development/web-application/routes/system.md" },
       ] },
       { "UI Components" = [
+        { "Overview" = "development/web-application/ui-components/index.md" },
         { "Toast Notification System" = "development/web-application/ui-components/toast-system.md" },
       ] },
       { "Shared Utilities" = [
+        { "Overview" = "development/web-application/utilities/index.md" },
         { "Common Module" = "development/web-application/utilities/common.md" },
         { "Utilities" = "development/web-application/utilities/utilities.md" },
       ] },
@@ -116,6 +124,7 @@ nav = [
     { "Changelog" = "project/changelog.md" },
     { "Roadmap" = "project/roadmap.md" },
     { "Ideas" = [
+      { "Overview" = "project/ideas/index.md" },
       { "General Ideas" = "project/ideas/ideas.md" },
       { "Design & Implementation Map" = "project/ideas/design_implementation_map.md" },
     ] },

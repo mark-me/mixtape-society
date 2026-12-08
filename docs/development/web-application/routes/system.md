@@ -1,3 +1,7 @@
+---
+icon: lucide/activity
+---
+
 ![System](../../../images/system.png){ align=right width="90" }
 
 # System Routes

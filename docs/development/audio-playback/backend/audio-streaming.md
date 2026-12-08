@@ -1,3 +1,7 @@
+---
+icon: lucide/radio
+---
+
 # Audio Streaming
 
 ![Audio](../../../images/player.png){ align=right width="90" }
@@ -294,7 +298,7 @@ This is safe because:
 - No authentication credentials in responses
 - Read-only operation (no state changes)
 
-See [Chromecast Integration](../../device-integration/chromecast/integration.md#-backend-requirements) for details.
+See [Chromecast Integration](../../device-integration/chromecast/index.md#-backend-requirements) for details.
 
 ### Why Accept-Ranges?
 
@@ -592,7 +596,7 @@ See [Range Requests](range-requests.md#-testing) for testing seeking functionali
 - **[Range Requests](range-requests.md)** - HTTP range support for seeking
 - **[Quality & Caching](quality-caching.md)** - Quality selection and cache logic
 - **[Media Integration](../media-integration.md)** - How playback modes use these routes
-- **[Chromecast Integration](../../device-integration/chromecast/integration.md)** - CORS requirements
+- **[Chromecast Integration](../../device-integration/chromecast/index.md)** - CORS requirements
 - **[Audio Caching](server-cache-system.md)** - Cache implementation details
 
 ---

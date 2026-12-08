@@ -1,3 +1,7 @@
+---
+icon: lucide/history
+---
+
 ![Changelog](../images/changelog.png){ align=right width="90" }
 
 # Changelog
@@ -7,6 +11,10 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
 ## 📦 Unreleased
+
+### 🔧 Changed
+
+- Each page and section in the help's menu now has an icon. Each section of the developer documentation opens on an overview of its own, so the address of seven pages there has changed (for instance `music-collection/overview` is now `music-collection/`)
 
 ### 🐛 Fixed
 

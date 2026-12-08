@@ -1,3 +1,7 @@
+---
+icon: lucide/lock
+---
+
 ![Authentication](../../../images/authentication.png){ align=right width="90" }
 
 # Authentication

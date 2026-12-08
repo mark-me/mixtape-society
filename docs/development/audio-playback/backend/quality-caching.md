@@ -1,3 +1,7 @@
+---
+icon: lucide/gauge
+---
+
 # Quality & Caching
 
 ![Cache](../../../images/cache.png){ align=right width="90" }

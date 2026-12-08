@@ -1,3 +1,7 @@
+---
+icon: lucide/route
+---
+
 # Cover Art Routes
 
 This document describes the Flask routes for serving cover art images.
@@ -384,13 +388,13 @@ const url = `/covers/slug_256x256.jpg?t=${Date.now()}`;
 
 **Architecture:**
 
-- [Cover Art System Overview](overview.md) - System architecture
+- [Cover Art System Overview](index.md) - System architecture
 - [Size Optimization](optimization.md) - Implementation details
-- [API Reference](../cover-art/api.md) - Python/JavaScript API
+- [API Reference](api.md) - Python/JavaScript API
 
 **Integration:**
 
-- [Android Auto Integration](../../device-integration/android-auto/overview.md) - Android Auto context
+- [Android Auto Integration](../../device-integration/android-auto/index.md) - Android Auto context
 - [Playback Routes](../../audio-playback/backend/audio-streaming.md) - Audio streaming context
 
 ---

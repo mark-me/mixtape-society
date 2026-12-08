@@ -1,3 +1,7 @@
+---
+icon: lucide/rocket
+---
+
 ![Started](../images/rocket.png){ align=right width="90" }
 
 # Getting Started with Mixtape Society

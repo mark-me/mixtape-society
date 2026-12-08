@@ -1,3 +1,7 @@
+---
+icon: lucide/library
+---
+
 ![Musiclib](../../images/music-library.png){ align=right width="90" }
 
 # Musiclib - Music Collection handling

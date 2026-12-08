@@ -1,3 +1,7 @@
+---
+icon: lucide/folder-kanban
+---
+
 ![Project](../images/project.png){ align=right width="90" }
 
 # Project

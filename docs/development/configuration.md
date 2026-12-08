@@ -1,3 +1,7 @@
+---
+icon: lucide/settings
+---
+
 ![Configuration](../images/configuration.png){ align=right width="90" }
 
 # Configuration

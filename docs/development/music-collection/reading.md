@@ -1,3 +1,7 @@
+---
+icon: lucide/book-open
+---
+
 ![Reading](../../images/musiclib_reading.png){ align=right width="90" }
 
 # Searching the music collection
