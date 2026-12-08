@@ -139,3 +139,22 @@ def test_the_menu_links_to_the_help_within_the_app(client):
 
 def test_the_owner_gets_the_creators_help(owner):
     assert 'href="/help/user/creators/index.html"' in owner.get("/mixtapes/").get_data(as_text=True)
+
+
+@pytest.mark.parametrize(
+    ("template", "extra"),
+    [
+        ("play_mixtape.html", {"public": True}),
+        ("gift-playful.html", {"slug": "s", "is_gift": True}),
+        ("gift-elegant.html", {"slug": "s", "is_gift": True}),
+    ],
+)
+def test_a_listeners_page_gives_the_listeners_help_even_to_the_owner(app, template, extra):
+    # The owner often looks at a shared mixtape while logged in; the help in the menu is
+    # about the page, so it is the listeners' help there
+    mixtape = {"slug": "s", "title": "T", "cover": None, "liner_notes": "", "tracks": []}
+    with app.test_request_context("/play/share/s"):
+        page = render_template(template, mixtape=mixtape, is_authenticated=True, **extra)
+
+    assert 'href="/help/user/recipients/index.html"' in page
+    assert 'href="/help/user/creators/index.html"' not in page
