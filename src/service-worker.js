@@ -177,6 +177,18 @@ self.addEventListener('fetch', (event) => {
     // 3. Audio files with caching support
     // Audio paths look like: /play/Artist/Album/Track.mp3
     else if (isAudioFile(url.pathname)) {
+        if (request.headers.has('Range')) {
+            // The player asks for parts of a track as it plays and seeks; the whole track is
+            // kept in the background, once, so it plays offline next time
+            event.waitUntil(keepAudioInBackground(request.url));
+            // A part of a track that is not kept is left to the browser, which asks the server for
+            // it: the server answers ranges itself, and a request the player breaks off when it
+            // seeks or skips is then no error in the service worker. Until the worker knows what
+            // it keeps (just after it starts), or when offline, it answers, from the cache if it can.
+            if (audioKept.loaded && !audioKept.urls.has(request.url) && self.navigator.onLine !== false) {
+                return;
+            }
+        }
         event.respondWith(handleAudioRequest(request));
     }
     // 4. Static assets (fallback for anything else)
@@ -258,7 +270,7 @@ async function handleRootPlay(request) {
  * Handles audio file requests with proper Range request support
  *
  * Strategy:
- * 1. For Range requests: Fetch from cache if available, otherwise network
+ * 1. For Range requests: from the cache if the track is kept, otherwise the network
  * 2. For full requests: Cache-first with network fallback
  * 3. Always cache full (200) responses for offline support
  *
@@ -270,6 +282,56 @@ async function handleRootPlay(request) {
  */
 function isCacheable(response) {
     return response.ok && response.status === 200 && !(response.headers.get('Cache-Control') || '').includes('no-store');
+}
+
+/**
+ * The tracks in the audio cache, by URL, so the fetch handler can tell at once (it cannot wait
+ * for the cache) whether to answer a request or leave it to the browser. Read from the cache
+ * when the worker starts, and kept up to date as tracks are kept and dropped.
+ */
+const audioKept = { loaded: false, urls: new Set() };
+const audioKeptReady = caches.open(CACHE_NAMES.audio)
+    .then((cache) => cache.keys())
+    .then((requests) => requests.forEach((r) => audioKept.urls.add(r.url)))
+    .catch((err) => console.warn('[SW] ⚠️ Could not list the kept audio:', err))
+    .finally(() => { audioKept.loaded = true; });
+
+async function keepAudio(cache, url, response) {
+    await cache.put(url, response);
+    audioKept.urls.add(url);
+}
+
+// Downloads in progress, so each track is fetched once however many parts the player asks for,
+// and tracks the server would not let be kept (a stand-in while the cassette sound is made),
+// which are not asked for again for a minute
+const audioDownloads = new Map();
+const audioNotKeptUntil = new Map();
+
+/**
+ * Keeps the whole of a track in the audio cache, unless it is there or on its way.
+ */
+async function keepAudioInBackground(url) {
+    await audioKeptReady;
+    if (audioKept.urls.has(url) || audioDownloads.has(url) || (audioNotKeptUntil.get(url) || 0) > Date.now()) {
+        return;
+    }
+    const download = (async () => {
+        try {
+            const response = await fetch(url, { credentials: 'include' });
+            if (!isCacheable(response)) {
+                audioNotKeptUntil.set(url, Date.now() + 60_000);
+                return;
+            }
+            await keepAudio(await caches.open(CACHE_NAMES.audio), url, response);
+            console.log('[SW] ✅ Kept audio for offline play');
+        } catch (err) {
+            console.warn('[SW] ⚠️ Could not keep audio:', err.message);
+        } finally {
+            audioDownloads.delete(url);
+        }
+    })();
+    audioDownloads.set(url, download);
+    return download;
 }
 
 async function handleAudioRequest(request) {
@@ -297,6 +359,7 @@ async function handleAudioRequest(request) {
         // A stand-in kept by an earlier version of this worker is dropped, so the real file comes
         if (cachedResponse && !isCacheable(cachedResponse)) {
             await cache.delete(cacheKey);
+            audioKept.urls.delete(cacheKey);
         } else if (cachedResponse) {
             console.log('[SW] 📦 Found cached audio file');
 
@@ -326,39 +389,9 @@ async function handleAudioRequest(request) {
             return headResponse;
         }
 
-        // If it's a range request, we need to fetch the full file first to cache it
-        // Then serve the range from that full file
+        // A part of a track: the server answers it; the whole track is kept in the background
+        // (see the fetch handler)
         if (isRangeRequest) {
-            // Clone the request and remove the Range header to get full file
-            // This preserves all auth, cookies, and custom headers
-            const headers = new Headers(request.headers);
-            headers.delete('Range');
-
-            const fullRequest = new Request(request, {
-                headers: headers
-            });
-
-            try {
-                const fullResponse = await fetch(fullRequest);
-
-                if (fullResponse.ok && fullResponse.status === 200) {
-                    if (!isCacheable(fullResponse)) {
-                        return await createRangeResponse(fullResponse, request.headers.get('Range'));
-                    }
-                    // Cache asynchronously (don't block response)
-                    cache.put(cacheKey, fullResponse.clone()).catch(err => {
-                        console.warn('[SW] ⚠️ Failed to cache audio:', err);
-                    });
-                    console.log('[SW] ✅ Caching full audio file (async)');
-
-                    // Create range response from the full file
-                    return await createRangeResponse(fullResponse, request.headers.get('Range'));
-                }
-            } catch (fullFetchError) {
-                console.log('[SW] Could not fetch full file, falling back to range request');
-            }
-
-            // If full file fetch failed, fall back to original range request
             return await fetch(request);
         }
 
@@ -367,7 +400,7 @@ async function handleAudioRequest(request) {
 
         if (isCacheable(response)) {
             // Cache asynchronously (don't block response)
-            cache.put(cacheKey, response.clone()).catch(err => {
+            keepAudio(cache, cacheKey, response.clone()).catch(err => {
                 console.warn('[SW] ⚠️ Failed to cache audio:', err);
             });
             console.log('[SW] ✅ Cached audio file (async)');
@@ -699,7 +732,7 @@ async function cacheAudioFile(url, quality) {
     const response = await fetch(fullUrl);
 
     if (response.ok && response.status === 200) {
-        await cache.put(cacheKey, response);
+        await keepAudio(cache, cacheKey.url, response);
         console.log('[SW] Manually cached audio:', fullUrl);
     }
 }
@@ -711,9 +744,13 @@ async function clearCaches(type) {
     if (type === 'all') {
         const cacheNames = Object.values(CACHE_NAMES);
         await Promise.all(cacheNames.map(name => caches.delete(name)));
+        audioKept.urls.clear();
         console.log('[SW] Cleared all caches');
     } else if (CACHE_NAMES[type]) {
         await caches.delete(CACHE_NAMES[type]);
+        if (type === 'audio') {
+            audioKept.urls.clear();
+        }
         console.log(`[SW] Cleared ${type} cache`);
     }
 }

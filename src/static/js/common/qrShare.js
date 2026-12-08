@@ -39,8 +39,11 @@ export function initQRShare(options = {}) {
         return;
     }
 
-    // Load saved gift preferences
-    loadGiftPreferences();
+    // Load the owner's saved gift preferences; a visitor has none, and asking would only get
+    // the login page
+    if (document.body.classList.contains('authenticated')) {
+        loadGiftPreferences();
+    }
 
     // Initialize all share buttons
     const shareButtons = document.querySelectorAll(shareButtonSelector);
