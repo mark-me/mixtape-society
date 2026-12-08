@@ -1,3 +1,6 @@
+// The template puts the URLs on this script's element; currentScript is only set while it first runs
+const { statusUrl, landingUrl } = document.currentScript.dataset;
+
 const progressContainer = document.getElementById('progress-container');
 const statsElement = document.getElementById('stats');
 const etaElement = document.getElementById('eta');
@@ -56,13 +59,13 @@ function calculateRecentSpeed(current, now) {
 
 function updateStatus() {
     // Safety check — helps debugging if something goes wrong
-    if (!window.INDEXING_STATUS_URL) {
-        console.error('INDEXING_STATUS_URL is not defined. Check the template.');
+    if (!statusUrl) {
+        console.error('The status URL is missing. Check the data-status-url in the template.');
         updateInfo.textContent = 'Error: Status URL missing';
         return;
     }
 
-    fetch(window.INDEXING_STATUS_URL)
+    fetch(statusUrl)
         .then(response => {
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -72,7 +75,7 @@ function updateStatus() {
         .then(data => {
             if (data.done) {
                 // Use the pre-rendered landing URL, fall back to '/' if missing
-                window.location.href = window.LANDING_URL || '/';
+                window.location.href = landingUrl || '/';
                 return;
             }
 

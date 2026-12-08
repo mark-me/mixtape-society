@@ -72,7 +72,21 @@ def test_the_indexing_page_renders(app):
     with app.test_request_context("/"):
         page = render_template("indexing.html", status=status)
 
-    assert '"/indexing-status"' in page
+    assert 'data-status-url="/indexing-status"' in page
+    assert 'data-landing-url="/"' in page
+
+
+def test_liner_notes_cannot_end_the_players_data_block(app, mixtape):
+    mixtape["liner_notes"] = "</script><script>alert(1)</script>"
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    block = re.search(r'<script type="application/json" id="mixtape-data">(.*?)</script>', page, re.S)
+    assert block, "No mixtape data on the page"
+    data = json.loads(block.group(1))
+    assert data["rawMarkdown"] == mixtape["liner_notes"]
+    assert data["tracks"] == mixtape["tracks"]
+    assert "<script>alert(1)" not in page
 
 
 def test_the_owners_play_link_goes_to_the_public_player(owner):
@@ -100,11 +114,10 @@ def test_no_page_has_an_inline_event_handler():
     assert not found, f"Inline event handlers: {found}"
 
 
-def test_no_static_page_has_an_inline_script():
-    # Templates still have some, which keeps the policy at report-only; static pages have none.
-    inline = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
-    pages = (SRC / "static").rglob("*.html")
-    found = [str(page.relative_to(SRC)) for page in pages if inline.search(page.read_text())]
+def test_no_page_has_an_inline_script():
+    # The Content-Security-Policy blocks them. A JSON data block is not run, so it may stay.
+    inline = re.compile(r"<script(?![^>]*\bsrc=)(?![^>]*type=\"application/json\")[^>]*>", re.IGNORECASE)
+    found = [str(page.relative_to(SRC)) for page in PAGES if inline.search(page.read_text())]
     assert not found, f"Inline scripts: {found}"
 
 
@@ -164,3 +177,11 @@ def test_the_editor_opens_empty_for_a_mixtape_that_is_not_there(owner):
     mixtape = _preloaded(page)
     assert mixtape["title"] == ""
     assert mixtape["tracks"] == []
+
+
+def test_the_database_error_page_has_the_marker_that_opens_the_recovery_modal():
+    # No script of its own: databaseCorruption.js, on every page, opens the modal when it finds this
+    script = (SRC / "static" / "js" / "base" / "databaseCorruption.js").read_text()
+    page = (SRC / "templates" / "database_error.html").read_text()
+    assert "getElementById('database-corruption-detected')" in script
+    assert 'id="database-corruption-detected"' in page

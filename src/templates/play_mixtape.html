@@ -300,19 +300,16 @@
     <!-- Vibrant.js for adaptive color theming from cover art -->
     <script src="https://cdn.jsdelivr.net/npm/node-vibrant@3.2.1-alpha.1/dist/vibrant.min.js" integrity="sha384-d5HTGYQv92nRpLgKtdNQzKHi2cyioHH+IPjGED83aysiFwcF9yn/mw7i4o1xcZqh" crossorigin="anonymous"></script>
 
-    <div id="mixtape-data"
-     data-markdown='{{ mixtape.liner_notes | tojson | safe }}'
-     data-tracks='{{ mixtape.tracks | tojson | safe }}'
-     style="display:none;">
-    </div>
     <script type="text/javascript" src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
 
-    <script>
-        window.__mixtapeData = {
-            rawMarkdown: {{ mixtape.liner_notes | tojson | safe }},
-            tracks: {{ mixtape.tracks | tojson | safe }},
-            baseUrl: '{{ url_for('play.stream_audio', file_path='') }}'  // For building audio URLs
-        };
+    {# Data, not a script: a JSON block is never run, so the Content-Security-Policy allows it.
+       player/mixtapeData.js reads it into window.__mixtapeData. #}
+    <script type="application/json" id="mixtape-data">
+        {{- {
+            "rawMarkdown": mixtape.liner_notes or "",
+            "tracks": mixtape.tracks or [],
+            "baseUrl": url_for('play.stream_audio', file_path=''),
+        } | tojson -}}
     </script>
 
     <script type="module" src="{{ url_for('static', filename='js/player/index.js') }}"></script>

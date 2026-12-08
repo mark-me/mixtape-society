@@ -53,6 +53,13 @@ export function initDatabaseCorruption() {
  * This handles cases where the error happens during page render.
  */
 function checkForServerSideError() {
+    // database_error.html, the page the app serves when the database is corrupted
+    if (document.getElementById('database-corruption-detected')) {
+        console.log('Database error page loaded');
+        showCorruptionModal();
+        return;
+    }
+
     // Check if page body contains corruption error
     const bodyText = document.body.textContent || document.body.innerText;
     

@@ -16,6 +16,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
 - The editor no longer runs an inline script, and its liner notes toolbar no longer loads Font Awesome from an outside site: its buttons use the app's own Bootstrap icons
+- The player, the indexing page and the database error page no longer run inline scripts either, so no page of the app does. The policy now also lets the service worker fetch the files it keeps from the CDN for offline play, which it would otherwise block once enforced
 
 ### 🔧 Changed
 

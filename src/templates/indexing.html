@@ -62,9 +62,8 @@
 {% block extra_js %}
     {{ super() }}
 
-    <script>
-        window.INDEXING_STATUS_URL = {{ url_for('system.indexing_status_json')|tojson }};
-        window.LANDING_URL = {{ url_for('landing')|tojson }};
-    </script>
-    <script src="{{ url_for('static', filename='js/indexing/index.js') }}"></script>
+    {# The URLs go on the script element, not in an inline script, which the Content-Security-Policy blocks #}
+    <script src="{{ url_for('static', filename='js/indexing/index.js') }}"
+            data-status-url="{{ url_for('system.indexing_status_json') }}"
+            data-landing-url="{{ url_for('landing') }}"></script>
 {% endblock %}

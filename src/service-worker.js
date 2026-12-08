@@ -37,6 +37,7 @@ const STATIC_ASSETS = [
     '/static/js/player/chromecast.js',
     '/static/js/player/index.js',
     '/static/js/player/linerNotes.js',
+    '/static/js/player/mixtapeData.js',
     '/static/js/player/playbackManager.js',
     '/static/js/player/playerControls.js',
     '/static/js/player/playerUtils.js',

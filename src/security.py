@@ -17,7 +17,8 @@ CSP_REPORT_PATH = "/csp-report"
 _MAX_REPORT_BYTES = 16 * 1024
 
 # What a page may load, besides itself. Only reported for now, in the browser's console and to
-# the app's log: the templates still use inline scripts, which an enforced policy would stop.
+# the app's log: the pages no longer have inline scripts, but until the log stays quiet in use,
+# an enforced policy could still stop something that was missed.
 _REPORTED_POLICY = "; ".join(
     [
         "default-src 'self'",
@@ -26,7 +27,8 @@ _REPORTED_POLICY = "; ".join(
         "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
         "img-src 'self' data: blob:",
         "media-src 'self' blob:",
-        "connect-src 'self'",
+        # The service worker fetches the CDN files the player needs, to keep them for offline use
+        "connect-src 'self' https://cdn.jsdelivr.net",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
