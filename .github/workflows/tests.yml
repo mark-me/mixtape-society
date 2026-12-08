@@ -12,6 +12,9 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    # A normal run takes under two minutes; without a limit a stalled step keeps the job (and
+    # the image build that waits on it) going for GitHub's default of six hours.
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -22,9 +25,15 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      # CairoSVG needs the Cairo library; the audio cache needs ffmpeg.
+      # CairoSVG needs the Cairo library; the audio cache needs ffmpeg. The Ubuntu mirror now and
+      # then stalls mid-download: apt gives up on a download that stalls and tries it again, and
+      # the step fails within minutes if the mirror stays slow, so a rerun can try another time.
       - name: Install system packages
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libcairo2 ffmpeg
+        timeout-minutes: 5
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get $APT update
+          sudo apt-get $APT install -y --no-install-recommends libcairo2 ffmpeg
 
       - name: Check the code
         run: uv run --locked python -m ruff check src tests
