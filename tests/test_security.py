@@ -258,7 +258,7 @@ def test_a_report_from_chrome_is_logged(client, caplog):
 
     assert response.status_code == 204
     assert "img-src" in caplog.messages[-1]
-    assert "via.placeholder.com" in caplog.messages[-1]
+    assert "(https://via.placeholder.com/400)" in caplog.messages[-1]
 
 
 def test_a_report_is_taken_without_a_login_and_whatever_site_the_browser_names(client):
