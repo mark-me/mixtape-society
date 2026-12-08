@@ -6,7 +6,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦 v0.9.4
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-08
 
 ### ✨ Added
 
@@ -27,7 +31,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - The elegant gift preview in the share dialog showed an empty polaroid, as its cover came from a site that no longer exists; it now shows the cassette cover. In the playful preview, the "Tap to unwrap" hint no longer hides behind the Reset and Next Step buttons
 - Track references such as `#1` and `#2-4` in liner notes showed "undefined" instead of the track's title, in the player and in the editor's preview
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...v0.9.4)
 
 ---
 
