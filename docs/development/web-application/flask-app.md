@@ -203,9 +203,7 @@ app.register_blueprint(
     )
 )
 app.register_blueprint(
-    create_covers_blueprint(
-        collection=collection, data_root=config_cls.DATA_ROOT, logger=logger
-    )
+    create_covers_blueprint(collection=collection)
 )
 ```
 

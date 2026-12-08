@@ -40,21 +40,26 @@ graph TD
 
 ## Components
 
-### 1. Extraction (`reader.py`)
+### 1. Extraction (`covers.py`)
 
-Located in `src/musiclib/reader.py`, the `MusicCollection` class handles cover extraction:
+Located in `src/musiclib/covers.py`, the `CoverCache` class handles everything about covers: finding them, optimising them, their sizes and the fallback. `MusicCollection` keeps one as `collection.covers`, made again on a reload; the routes only serve its files.
 
 **Public methods:**
 
 - `get_cover(release_dir)` - Returns single cover URL
 - `get_cover_sizes(release_dir)` - Returns all size variants
-- `get_or_create_cover(release_dir, size=None)` - Resolves the on-disk cover file for a release, generating it (and, if a size is given, the requested variant) on demand. This is the entry point routes should use — it wraps the internals below so callers never need to know about slugging or extraction directly.
+- `get_or_create_cover(release_dir, size=None)` - Resolves the on-disk cover file for a release, generating it (and, if a size is given, the requested variant) on demand. The entry point for `/api/covers/`.
+- `find(filename)` - A cached file by its name, as the player asks for it; a size such as `<slug>_512x512.jpg` that is not there yet is made from the cached cover. The entry point for `/covers/`.
+- `slug(release_dir)` - Produces the filename slug used for caching
+- `SIZES` and `VALID_SIZES` - The square sizes the player asks for, in one place
 
 **Internals (not part of the public API):**
 
-- `_extract_cover(release_dir, target_path)` - Extracts from files
-- `_generate_cover_variants(release_dir, slug)` - Creates size variants
-- `_sanitize_release_dir(release_dir)` - Produces the filename slug used for caching
+- `_extract(release_dir, target)` - Extracts from files
+- `_keep(source, target)` - Optimises an image into the cache
+- `_variant(slug, size)` - Makes one size of a cached cover
+
+Every file is written under a temporary name and moved into place once complete, so a request at the same time never reads half a cover.
 
 **Extraction Priority:**
 
@@ -301,11 +306,11 @@ from musiclib import MusicCollection
 mc = MusicCollection(music_root="/music", db_path="/data/music.db")
 
 # Get single cover URL (original behavior)
-cover_url = mc.get_cover("Artist/Album")
+cover_url = mc.covers.get_cover("Artist/Album")
 # Returns: "covers/artist_album.jpg"
 
 # Get all size variants (new behavior)
-cover_sizes = mc.get_cover_sizes("Artist/Album")
+cover_sizes = mc.covers.get_cover_sizes("Artist/Album")
 # Returns: {
 #   "96x96": "covers/artist_album_96x96.jpg",
 #   "256x256": "covers/artist_album_256x256.jpg",
@@ -337,16 +342,17 @@ navigator.mediaSession.metadata = new MediaMetadata({
 ### Flask Routes
 
 ```python
-# routes/covers.py — direct file serving (existing)
+# routes/covers.py — the cached covers, and the sizes the player asks for
 @covers.route("/covers/<filename>")
 def serve_album_cover(filename):
-    return send_from_directory(covers_dir, filename)
+    path = collection.covers.find(filename)  # None → 404
+    return send_from_directory(collection.covers.directory, path.name)
 
-# routes/covers.py — size-parameterized API (new)
+# routes/covers.py — size-parameterized API
 @covers.route("/api/covers/<path:release_dir_encoded>")
 def serve_cover_by_size(release_dir_encoded):
-    size = request.args.get('size')  # e.g., "256x256"
-    cover_path = collection.get_or_create_cover(release_dir, size=size)
+    size = request.args.get("size")  # e.g., "256x256"
+    cover_path = collection.covers.get_or_create_cover(release_dir, size=size)
     # ... return cover_path, or the fallback if it's None
 ```
 

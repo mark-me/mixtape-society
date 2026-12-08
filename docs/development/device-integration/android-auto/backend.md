@@ -15,12 +15,12 @@ This page documents the server-side changes required for Android Auto integratio
 
 ## 📁 Modified Files
 
-### `src/musiclib/reader.py`
+### `src/musiclib/covers.py`
 
-Added two new methods to `MusicCollection` class:
+The `CoverCache` class, which `MusicCollection` keeps as `collection.covers`:
 
-- `_generate_cover_variants()` - Generates 6 size variants
-- `get_cover_sizes()` - Returns URLs for all size variants
+- `get_cover_sizes()` - Returns URLs for all size variants, making those not cached yet
+- `find(filename)` - A cached file by name, making a size the player asks for from the cover
 
 ### `src/app.py`
 
@@ -34,56 +34,11 @@ Added new API endpoint:
 
 ### 1. Cover Variant Generation
 
-**Method:** `_generate_cover_variants(release_dir, slug)`
+**Method:** `CoverCache._variant(slug, size)`
 
-**Location:** `src/musiclib/reader.py` (added before `_extract_cover`)
+**Location:** `src/musiclib/covers.py`
 
-```python
-def _generate_cover_variants(self, release_dir: str, slug: str) -> bool:
-    """Generates multiple size variants of a cover image for responsive serving.
-
-    Creates optimized versions at standard sizes for efficient bandwidth usage.
-
-    Args:
-        release_dir: The release directory relative to the music root.
-        slug: The sanitized slug identifier for the cover files.
-
-    Returns:
-        bool: True if at least one size variant was successfully generated.
-    """
-    # Standard sizes for responsive cover art
-    sizes = [96, 128, 192, 256, 384, 512]
-
-    # Generate main cover first (existing behavior)
-    main_path = self.covers_dir / f"{slug}.jpg"
-    if not self._extract_cover(release_dir, main_path):
-        return False
-
-    # Generate size variants from main cover
-    try:
-        with Image.open(main_path) as main_img:
-            for size in sizes:
-                variant_path = self.covers_dir / f"{slug}_{size}x{size}.jpg"
-
-                # Skip if already exists
-                if variant_path.exists():
-                    continue
-
-                # Resize maintaining aspect ratio
-                img_copy = main_img.copy()
-                img_copy.thumbnail((size, size), Image.Resampling.LANCZOS)
-
-                # Save with appropriate quality
-                quality = 85 if size >= 256 else 80
-                img_copy.save(variant_path, 'JPEG', quality=quality, optimize=True)
-
-                self._logger.debug(f"Generated {size}x{size} variant for {slug}")
-
-        return True
-    except Exception as e:
-        self._logger.warning(f"Failed to generate cover variants: {e}")
-        return False
-```
+::: src.musiclib.covers.CoverCache._variant
 
 **File naming convention:**
 
@@ -103,54 +58,11 @@ def _generate_cover_variants(self, release_dir: str, slug: str) -> bool:
 
 ### 2. Size URL Retrieval
 
-**Method:** `get_cover_sizes(release_dir)`
+**Method:** `CoverCache.get_cover_sizes(release_dir)`
 
-**Location:** `src/musiclib/reader.py` (added after `get_cover`)
+**Location:** `src/musiclib/covers.py`
 
-```python
-def get_cover_sizes(self, release_dir: str) -> dict[str, str]:
-    """Returns URLs for multiple size variants of a cover image.
-
-    Generates size variants on-demand if not already cached.
-
-    Args:
-        release_dir: The release directory identifier.
-
-    Returns:
-        dict[str, str]: Dictionary mapping size strings (e.g., "96x96") to URLs.
-    """
-    if not release_dir:
-        sizes = [96, 128, 192, 256, 384, 512]
-        return {f"{s}x{s}": "covers/_fallback.jpg" for s in sizes}
-
-    slug = self._sanitize_release_dir(release_dir)
-    sizes = [96, 128, 192, 256, 384, 512]
-
-    # Ensure main cover exists first
-    main_path = self.covers_dir / f"{slug}.jpg"
-    if not main_path.exists():
-        if not self._extract_cover(release_dir, main_path):
-            return {f"{s}x{s}": "covers/_fallback.jpg" for s in sizes}
-
-    # Check if variants exist, generate if needed
-    variants_exist = all(
-        (self.covers_dir / f"{slug}_{s}x{s}.jpg").exists() for s in sizes
-    )
-
-    if not variants_exist:
-        self._generate_cover_variants(release_dir, slug)
-
-    # Build URL dictionary
-    result = {}
-    for size in sizes:
-        variant_path = self.covers_dir / f"{slug}_{size}x{size}.jpg"
-        if variant_path.exists():
-            result[f"{size}x{size}"] = f"covers/{slug}_{size}x{size}.jpg"
-        else:
-            result[f"{size}x{size}"] = f"covers/{slug}.jpg"  # Fallback to main
-
-    return result
-```
+::: src.musiclib.covers.CoverCache.get_cover_sizes
 
 **Return value example:**
 
@@ -174,49 +86,37 @@ def get_cover_sizes(self, release_dir: str) -> dict[str, str]:
 **Location:** `src/routes/covers.py` (the `covers` blueprint)
 
 ```python
+# routes/covers.py
+from musiclib.covers import FALLBACK, VALID_SIZES
+
 @covers.route("/api/covers/<path:release_dir_encoded>")
 def serve_cover_by_size(release_dir_encoded):
-    """Serves cover art with optional size parameter.
-
-    Supports ?size=WxH query parameter (e.g., ?size=256x256).
-    Generates size variants on-demand and caches them.
-
-    Args:
-        release_dir_encoded: URL-encoded release directory path
-
-    Query Parameters:
-        size: Optional size in format WxH (e.g., 256x256)
-              Valid: 96x96, 128x128, 192x192, 256x256, 384x384, 512x512
-
-    Returns:
-        Image file from cache directory
-    """
+    """Serves cover art with optional size parameter."""
+    cache = collection.covers
     release_dir = unquote(release_dir_encoded)
-    requested_size = request.args.get('size', '').lower()
+    requested_size = request.args.get("size", "").lower()
 
     if not requested_size:
         # No size specified, return main cover
-        cover_path = collection.get_or_create_cover(release_dir)
+        cover_path = cache.get_or_create_cover(release_dir)
         if cover_path:
-            return send_from_directory(covers_dir, cover_path.name)
+            return send_from_directory(cache.directory, cover_path.name)
         abort(404)
 
-    # Validate size parameter
     if requested_size not in VALID_SIZES:
         return jsonify({
             "error": "Invalid size parameter",
-            "valid_sizes": VALID_SIZES
+            "valid_sizes": list(VALID_SIZES)
         }), 400
 
-    # get_or_create_cover generates the variant on demand — the
-    # slugging/extraction/variant-generation internals below are
-    # no longer the route's concern.
-    cover_path = collection.get_or_create_cover(release_dir, size=requested_size)
+    # get_or_create_cover makes the size on demand if it is not in the cache yet;
+    # finding, optimising and sizing covers is all CoverCache's work.
+    cover_path = cache.get_or_create_cover(release_dir, size=requested_size)
     if cover_path:
-        return send_from_directory(covers_dir, cover_path.name)
+        return send_from_directory(cache.directory, cover_path.name)
 
     # Final fallback
-    return send_from_directory(covers_dir, "_fallback.jpg")
+    return send_from_directory(cache.directory, FALLBACK)
 ```
 
 **Usage examples:**
@@ -246,7 +146,7 @@ sequenceDiagram
 
     Client->>API: GET /api/covers/Artist%2FAlbum<br/>?size=256x256
     API->>API: Decode path, validate size
-    API->>Collection: get_or_create_cover()
+    API->>Collection: covers.get_or_create_cover()
     alt Variant exists
         Collection->>FS: Look up variant
         FS-->>Collection: File found
@@ -290,28 +190,10 @@ sequenceDiagram
 
 ### Unit Tests
 
-```python
-def test_generate_cover_variants():
-    """Test variant generation creates all sizes."""
-    collection = MusicCollection(music_root, db_path)
-    slug = "test_album"
-
-    result = collection._generate_cover_variants("Artist/Album", slug)
-
-    assert result == True
-    assert (covers_dir / f"{slug}_96x96.jpg").exists()
-    assert (covers_dir / f"{slug}_256x256.jpg").exists()
-    assert (covers_dir / f"{slug}_512x512.jpg").exists()
-
-def test_get_cover_sizes():
-    """Test URL dictionary returns all sizes."""
-    collection = MusicCollection(music_root, db_path)
-
-    sizes = collection.get_cover_sizes("Artist/Album")
-
-    assert "96x96" in sizes
-    assert "256x256" in sizes
-    assert sizes["256x256"].endswith("_256x256.jpg")
+```text
+tests/test_cover_cache.py   CoverCache on its own: finding a cover in the folder or in a track,
+                            optimising it, the fallback, each size, find() and slugs
+tests/test_covers.py        The /covers/ route, including the sizes the player asks for
 ```
 
 ### Integration Tests
@@ -340,12 +222,12 @@ curl "http://localhost:5000/api/covers/NonExistent%2FAlbum?size=256x256"
 
 **Symptoms:** 404 on size-specific requests
 **Check:** Main cover exists? PIL/Pillow installed?
-**Solution:** Ensure `_extract_cover()` succeeds first
+**Solution:** Ensure `CoverCache.get_cover()` finds a cover first: an image file in the album folder, or one in a track
 
 ### Issue: Large file sizes
 
 **Symptoms:** Variants larger than expected
-**Adjust:** Quality setting in `_generate_cover_variants()`:
+**Adjust:** Quality setting in `CoverCache._variant()` (`src/musiclib/covers.py`):
 
 ```python
 quality = 90 if size >= 256 else 85  # Increase quality
@@ -360,26 +242,9 @@ quality = 90 if size >= 256 else 85  # Increase quality
 
 ## 📝 API Documentation Update
 
-Add to your API docs (`src/musiclib/reader.py` docstrings):
+The docstring in `src/musiclib/covers.py`:
 
-```python
-def get_cover_sizes(self, release_dir: str) -> dict[str, str]:
-    """Returns URLs for multiple size variants of a cover image.
-
-    Generates size variants on-demand if not already cached.
-
-    Args:
-        release_dir: The release directory identifier for which to retrieve cover variants.
-
-    Returns:
-        dict[str, str]: Dictionary mapping size strings (e.g., "96x96") to relative URL paths.
-
-    Example:
-        >>> sizes = collection.get_cover_sizes("Prince/Purple Rain")
-        >>> print(sizes["256x256"])
-        'covers/prince_purplerain_256x256.jpg'
-    """
-```
+::: src.musiclib.covers.CoverCache.get_cover_sizes
 
 ---
 

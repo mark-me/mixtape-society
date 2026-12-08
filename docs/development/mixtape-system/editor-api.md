@@ -297,7 +297,7 @@ def save_mixtape():
     collection = current_app.music_collection
     for track in tracks:
         release_dir = Path(track['path']).parent
-        track['cover'] = collection.get_cover(release_dir)
+        track['cover'] = collection.covers.get_cover(release_dir)
 
     # Process cover image
     cover_filename = None
