@@ -68,12 +68,12 @@ AUDIO_CACHE_DIR = DATA_ROOT / "cache" / "audio"
 
 ### Local Development Setup
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root. Git ignores it, so each developer makes their own; `MUSIC_ROOT` is required:
 
 ```bash
 # .env (used only in development mode)
 MUSIC_ROOT=/home/youruser/Music
-DATA_ROOT=/home/youruser/mixtape-data  # Optional, defaults to ../collection-data
+DATA_ROOT=/home/youruser/mixtape-data  # Optional, defaults to collection-data/ in the repository
 PASSWORD=my-dev-password               # Optional, defaults to dev-password
 LOG_LEVEL=DEBUG                        # Optional, defaults to INFO
 ```

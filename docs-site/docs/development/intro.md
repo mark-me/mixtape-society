@@ -64,11 +64,10 @@ Welcome to the **Mixtape Society** development guide. This section explains how 
 ## 🚀 Local Development Workflow (uv)
 
 ```bash
-# 1️⃣ Install runtime dependencies
+# 1️⃣ Install the dependencies, with the tools for tests, linting and the docs
 uv sync
 
-# 2️⃣ Install development‑only dependencies (testing, linting, docs)
-uv sync --extra dev
+# 2️⃣ Create a .env in the repository root (see below)
 
 # 3️⃣ Run the Flask development server
 uv run python -m app
@@ -78,6 +77,20 @@ uv add <package-name>
 ```
 
 *All commands are executed from the repository root.*
+
+### The `.env` file {#env}
+
+In development the app reads its settings from a `.env` file in the repository root. Git ignores this file, so each developer makes their own; at least `MUSIC_ROOT` is needed, as without it the app looks for the music in `/music`:
+
+```bash
+# .env (read only when APP_ENV is not "production")
+MUSIC_ROOT=/home/youruser/Music        # Required: the music library to index
+PASSWORD=my-dev-password               # Optional, defaults to dev-password
+DATA_ROOT=/home/youruser/mixtape-data  # Optional, defaults to collection-data/ in the repository
+LOG_LEVEL=DEBUG                        # Optional, defaults to INFO
+```
+
+Never commit it: it holds your password. Every setting is described in [Configuration](configuration.md).
 
 The development server automatically reloads when you edit files (Flask’s built‑in reloader is enabled because `APP_ENV=development`).
 
@@ -184,7 +197,7 @@ flowchart TD
 ## 🛡️ Contributing Guidelines
 
 1. Fork the repository and create a feature branch (`git checkout -b feature/awesome-feature`).
-2. Install dev dependencies (`uv sync --extra dev`).
+2. Install the dependencies (`uv sync`) and create your [`.env`](#env).
 3. Lint & format (`uv run ruff check . && uv run ruff format .`).
 4. Commit with a clear, conventional‑commit‑style message.
 5. Open a Pull Request targeting `master`. Include:

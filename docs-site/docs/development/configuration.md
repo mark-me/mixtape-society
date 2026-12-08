@@ -123,14 +123,14 @@ For more information look at the [Docker Deployment](deployment.md) documentatio
 
 | Scenario | APP_ENV | MUSIC_ROOT | DATA_ROOT | Resulting layout (host side) |
 | -------- | ------- | ---------- | --------- | ----------------------------- |
-| Local dev, no `.env` | development | /home/mark/Music (hard-coded default) | ../collection-data (next to the repo) | `collection-data/collection.db`, `collection-data/mixtapes/…`, `collection-data/cache/audio/…` |
+| Local dev, no `.env` | development | /music (the default; usually missing outside Docker, so create a `.env`) | collection-data/ in the repository | `collection-data/collection.db`, `collection-data/mixtapes/…`, `collection-data/cache/audio/…` |
 | Local dev + `.env` | development | Whatever you set in `.env` | Whatever you set in `.env` | Same as above, but paths reflect the values you placed in `.env`. |
 | Docker prod | production | /music (mounted read-only) | /app/collection-data (mounted read-write) | Inside the container the same layout as above; on the host you’ll see the folder you bound to `/app/collection-data`. |
 | Automated tests | test | /tmp/test-music (created by the test harness) | /tmp/mixtape-test-data | Temporary directories that are cleaned up after the test suite finishes. |
 
 ## 💡 Best‑Practice Recommendations
 
-1. **Never commit a `.env`** containing secrets. Keep passwords out of source control.
+1. **Never commit a `.env`** containing secrets. Keep passwords out of source control; git ignores `.env`, so each developer creates their own.
 2. **In production**, set `PASSWORD` (or any other secret) via the orchestration platform (Docker‑Compose `env_file`, Kubernetes secret, etc.). The app will refuse to start without it.
 3. **Mount `DATA_ROOT` on persistent storage** (a volume, bind‑mount, or cloud‑disk) so that the SQLite DB and cached audio survive container restarts.
 4. **Keep `MUSIC_ROOT` read‑only** – the scanner only needs to read files; mounting it as ro prevents accidental modifications from the container.

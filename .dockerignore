@@ -12,6 +12,5 @@ __pycache__
 *.py[cod]
 collection-data
 docker
-node_modules
 docs-site/site
 tests

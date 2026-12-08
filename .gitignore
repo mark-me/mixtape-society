@@ -13,14 +13,12 @@ wheels/
 # Virtual environments
 .venv
 
-# Local secrets
-docker/.env
+# Local settings and secrets: the .env the app reads in development, and Claude Code's own
+.env
+.claude/settings.local.json
 
 # Index files
 music_index
 covers
 mixtapes
 collection-data
-
-# npm
-node_modules
