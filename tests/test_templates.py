@@ -1,11 +1,14 @@
 """Tests for the templates: every URL they ask for exists, and the pages render."""
 
+import json
 import re
 import subprocess
 from pathlib import Path
 
 import pytest
 from flask import render_template
+
+from mixtape_manager import MixtapeManager
 
 SRC = Path(__file__).parent.parent / "src"
 
@@ -123,3 +126,41 @@ def test_each_element_a_static_page_script_looks_up_is_on_its_page(page_name):
 def test_the_mixtapes_page_links_to_the_editor(owner):
     page = owner.get("/mixtapes/").get_data(as_text=True)
     assert 'href="/editor/"' in page
+
+
+def _preloaded(page: str) -> dict:
+    block = re.search(r'<script type="application/json" id="preloaded-mixtape">(.*?)</script>', page, re.S)
+    assert block, "No preloaded mixtape on the page"
+    return json.loads(block.group(1))
+
+
+def test_the_editor_gets_a_new_mixtape_as_data_not_as_a_script(owner):
+    page = owner.get("/editor/").get_data(as_text=True)
+
+    assert "window.PRELOADED_MIXTAPE" not in page
+    mixtape = _preloaded(page)
+    assert mixtape["title"] == ""
+    assert mixtape["cover"] is None
+    assert mixtape["tracks"] == []
+
+
+def test_a_title_cannot_end_the_editors_data_block(owner, monkeypatch):
+    # tojson writes <, > and & as \\u escapes, so "</script>" in a title stays inside the block
+    title = '</script><script>alert(1)</script>'
+    stored = {"title": title, "cover": "covers/data-block.jpg", "tracks": [], "slug": "data-block"}
+    monkeypatch.setattr(MixtapeManager, "get", lambda self, slug: stored)
+
+    page = owner.get("/editor/data-block").get_data(as_text=True)
+
+    mixtape = _preloaded(page)
+    assert mixtape["title"] == title
+    assert mixtape["cover"] == "/mixtapes/files/covers/data-block.jpg"
+    assert "<script>alert(1)" not in page
+
+
+def test_the_editor_opens_empty_for_a_mixtape_that_is_not_there(owner):
+    page = owner.get("/editor/not-there").get_data(as_text=True)
+
+    mixtape = _preloaded(page)
+    assert mixtape["title"] == ""
+    assert mixtape["tracks"] == []
