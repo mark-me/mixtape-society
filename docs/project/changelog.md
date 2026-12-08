@@ -6,6 +6,16 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### 🐛 Fixed
+
+- The covers the player shows on the lock screen and in the car (such as Android Auto) were not found, as their smaller sizes were never made; they are now made from the album's cover when they are first asked for
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...master)
+
+---
+
 ## 📦 v0.9.4
 
 <span class="md-tag">Release</span>
