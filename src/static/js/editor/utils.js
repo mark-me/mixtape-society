@@ -115,43 +115,6 @@ export function showConfirm({
 }
 
 /**
- * Renders track references in markdown text.
- * Expands shorthand references like #1, #2-4 into full track information.
- *
- * @param {string} text - The text containing track references
- * @param {Array} tracks - Array of track objects
- * @returns {string} The text with expanded track references
- */
-export function renderTrackReferences(text, tracks) {
-    if (typeof text !== 'string') return '';
-    if (!Array.isArray(tracks) || tracks.length === 0) return text;
-
-    // Range: #3-7
-    text = text.replace(/#(\d+)-(\d+)/g, (match, start, end) => {
-        start = parseInt(start);
-        end = parseInt(end);
-        if (start > end || start < 1 || end > tracks.length) return match;
-
-        const parts = [];
-        for (let i = start; i <= end; i++) {
-            const t = tracks[i - 1];
-            parts.push(`${i}. ${t.track} — ${t.artist}`);
-        }
-        return parts.join(" → ");
-    });
-
-    // Single: #4
-    text = text.replace(/#(\d+)/g, (match, num) => {
-        const i = parseInt(num);
-        if (i < 1 || i > tracks.length) return match;
-        const t = tracks[i - 1];
-        return `**${i}. ${t.track} — ${t.artist}**`;
-    });
-
-    return text;
-}
-
-/**
  * Safely encodes JSON for embedding in HTML attributes
  *
  * @param {*} json - Any JSON-serializable value

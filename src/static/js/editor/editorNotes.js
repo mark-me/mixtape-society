@@ -1,8 +1,8 @@
 // static/js/editor/editorNotes.js
 import { playlist } from "./playlist.js";
-import { renderTrackReferences } from "./utils.js";
+import { renderLinerNotes } from "../common/linerNotes.js";
 
-const { EasyMDE, DOMPurify, marked } = window;
+const { EasyMDE } = window;
 
 export let easyMDE;
 
@@ -17,6 +17,17 @@ export let easyMDE;
  */
 function tool(name, action, icon, title, noDisable = false) {
     return { name, action, className: `bi bi-${icon}`, title, noDisable };
+}
+
+/**
+ * The liner notes as the player will show them, with the track references (#1, #2-4) taken
+ * from the playlist as it is now. Every preview in the editor uses this.
+ *
+ * @param {string} notes – The liner notes as written.
+ * @returns {string} Safe HTML.
+ */
+function renderNotes(notes) {
+    return renderLinerNotes(notes, playlist);
 }
 
 
@@ -66,7 +77,7 @@ export function initEditorNotes(preloadNotes = null) {
             "|",
             tool("guide", "https://www.markdownguide.org/basic-syntax/", "question-circle", "Markdown Guide", true),
         ],
-        previewRender: plain => DOMPurify.sanitize(marked.parse(plain))
+        previewRender: renderNotes
     });
 
     // -----------------------------------------------------------------
@@ -75,25 +86,15 @@ export function initEditorNotes(preloadNotes = null) {
     const previewPane = document.getElementById("markdown-preview");
     const previewTab = document.getElementById("preview-tab");
     previewTab.addEventListener("shown.bs.tab", () => {
-        previewPane.innerHTML = DOMPurify.sanitize(marked.parse(easyMDE.value()));
+        previewPane.innerHTML = renderNotes(easyMDE.value());
     });
 
     // Keep the preview live while the user types (if the preview tab is active).
     easyMDE.codemirror.on("change", () => {
         if (document.querySelector('#preview-tab.active')) {
-            const html = marked.parse(easyMDE.value());
-            previewPane.innerHTML = DOMPurify.sanitize(html);
+            previewPane.innerHTML = renderNotes(easyMDE.value());
         }
     });
-
-    // -----------------------------------------------------------------
-    // Custom renderer – expands #1, #2‑4, etc. using the current playlist.
-    // -----------------------------------------------------------------
-    easyMDE.options.previewRender = (plain, preview) => {
-        const processed = renderTrackReferences(plain, playlist);
-        preview.innerHTML = DOMPurify.sanitize(marked.parse(processed));
-        return preview;
-    };
 
     // -----------------------------------------------------------------
     // If the caller supplied notes *after* construction, inject them now.
