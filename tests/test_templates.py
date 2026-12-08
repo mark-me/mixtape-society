@@ -99,19 +99,22 @@ def test_no_page_has_an_inline_event_handler():
 
 def test_no_static_page_has_an_inline_script():
     # Templates still have some, which keeps the policy at report-only; static pages have none.
-    # Except the custom Cast receiver: it runs on the Chromecast, not in the app, and is unused
-    # while the player casts to Google's default receiver.
     inline = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
-    pages = [page for page in (SRC / "static").rglob("*.html") if page.name != "cast_receiver.html"]
+    pages = (SRC / "static").rglob("*.html")
     found = [str(page.relative_to(SRC)) for page in pages if inline.search(page.read_text())]
     assert not found, f"Inline scripts: {found}"
 
 
-@pytest.mark.parametrize("style", ["elegant", "playful"])
-def test_each_element_a_gift_demo_script_looks_up_is_on_its_page(style):
-    page = (SRC / "static" / "mockups" / f"mockup-{style}.html").read_text()
-    script = (SRC / "static" / "mockups" / f"mockup-{style}.js").read_text()
-    assert f'<script src="mockup-{style}.js"></script>' in page
+@pytest.mark.parametrize(
+    "page_name", ["mockups/mockup-elegant.html", "mockups/mockup-playful.html", "cast_receiver.html"]
+)
+def test_each_element_a_static_page_script_looks_up_is_on_its_page(page_name):
+    # The scripts that were inline in these pages, now in a file of their own next to them
+    page_path = SRC / "static" / page_name
+    script_path = page_path.with_suffix(".js")
+    page = page_path.read_text()
+    script = script_path.read_text()
+    assert f'<script src="{script_path.name}"></script>' in page
     looked_up = set(re.findall(r"getElementById\('([^']+)'\)", script))
     missing = sorted(i for i in looked_up if f'id="{i}"' not in page)
     assert looked_up and not missing, f"Not on the page: {missing}"
