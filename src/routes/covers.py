@@ -1,12 +1,57 @@
+import os
+import re
 from pathlib import Path
 from urllib.parse import unquote
 
 from flask import Blueprint, abort, jsonify, request, send_from_directory
+from PIL import Image
 
 from common.logging import Logger, NullLogger
 from musiclib import MusicCollectionUI
 
 VALID_SIZES = ["96x96", "128x128", "192x192", "256x256", "384x384", "512x512"]
+
+# A size variant of a cached cover, as the player asks for them: <slug>_512x512.jpg
+_VARIANT = re.compile(r"^(?P<slug>.+)_(?P<size>(?P<side>\d+)x(?P=side))\.jpg$")
+
+
+def _inside(folder: Path, name: str) -> Path | None:
+    """The path of a file name in a folder, or None if it would lead out of that folder."""
+    root = os.path.realpath(folder)
+    path = os.path.realpath(os.path.join(root, name))
+    return Path(path) if path.startswith(root + os.sep) else None
+
+
+def _create_variant(covers_dir: Path, filename: str, logger: Logger) -> bool:
+    """Makes a size variant such as <slug>_512x512.jpg from the cached cover <slug>.jpg.
+
+    The player asks for these for the lock screen and car systems, but they were only made
+    when /api/covers was asked for a size, so the player's requests got a 404.
+
+    Returns:
+        bool: True if the variant is there now.
+    """
+    match = _VARIANT.match(filename)
+    if not match or match["size"] not in VALID_SIZES:
+        return False
+    variant = _inside(covers_dir, filename)
+    cover = _inside(covers_dir, f"{match['slug']}.jpg")
+    if variant is None or cover is None or not cover.is_file():
+        return False
+
+    side = int(match["side"])
+    # Written under another name first, so a request at the same time never gets half a file
+    partial = variant.with_name(f".{variant.name}.{os.getpid()}.partial")
+    try:
+        with Image.open(cover) as image:
+            image.thumbnail((side, side), Image.Resampling.LANCZOS)
+            image.convert("RGB").save(partial, "JPEG", quality=85 if side >= 256 else 80, optimize=True)
+        os.replace(partial, variant)
+    except OSError as e:
+        logger.warning(f"Could not make the {match['size']} variant of {cover.name}: {e}")
+        partial.unlink(missing_ok=True)
+        return False
+    return True
 
 
 def create_covers_blueprint(
@@ -42,6 +87,10 @@ def create_covers_blueprint(
         # Security: restrict to .jpg (or .jpeg/.png if you extend extraction)
         if not filename.lower().endswith((".jpg", ".jpeg", ".png")):
             abort(404)
+
+        cached = _inside(covers_dir, filename)
+        if cached is not None and not cached.is_file():
+            _create_variant(covers_dir, filename, logger)
 
         response = send_from_directory(covers_dir, filename)
 
