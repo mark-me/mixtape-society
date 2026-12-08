@@ -28,6 +28,7 @@ const STATIC_ASSETS = [
     '/static/js/base/databaseCorruption.js',
     '/static/js/base/index.js',
     '/static/js/base/themeSwitcher.js',
+    '/static/js/common/linerNotes.js',
     '/static/js/common/qrShare.js',
     '/static/js/common/toastSystem.js',
     '/static/js/player/adaptiveTheming.js',
