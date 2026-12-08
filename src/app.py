@@ -317,9 +317,7 @@ def create_app() -> Flask:
         )
     )
     app.register_blueprint(
-        create_covers_blueprint(
-            collection=collection, data_root=config_cls.DATA_ROOT, logger=logger
-        )
+        create_covers_blueprint(collection=collection)
     )
 
     app.register_blueprint(

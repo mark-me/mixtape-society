@@ -1,6 +1,4 @@
 from contextlib import contextmanager
-import hashlib
-import io
 import re
 from collections import defaultdict
 from dataclasses import dataclass
@@ -9,12 +7,10 @@ import sqlite3
 from threading import Thread
 from time import time
 
-from tinytag import TinyTag
-from PIL import Image
-
 from common.logging import Logger, NullLogger
 
 from ._extractor import CollectionExtractor
+from .covers import CoverCache
 from .indexing_status import clear_indexing_status, get_indexing_status
 
 
@@ -103,9 +99,7 @@ class MusicCollection:
 
         self._last_search_session: SearchSession | None = None
 
-        self.covers_dir = self.db_path.parent / "cache" / "covers"
-        self.covers_dir.mkdir(parents=True, exist_ok=True)
-        self._setup_fallback_cover()
+        self.covers = CoverCache(self.music_root, self.db_path.parent / "cache" / "covers", logger=self._logger)
 
     def reload(self, music_root: Path | str | None = None, db_path: Path | str | None = None) -> None:
         """Closes and re-opens the collection in place, keeping this object's identity.
@@ -344,7 +338,7 @@ class MusicCollection:
             "filename": row["filename"],
             "duration": self._format_duration(row["duration"]),
             "album": album or row["album"],
-            "cover": self.get_cover(release_dir),
+            "cover": self.covers.get_cover(release_dir),
         }
 
     def _relative_path(self, path: str) -> str:
@@ -959,7 +953,7 @@ class MusicCollection:
                         "album": album["album"],
                         "release_dir": album["release_dir"],
                         "is_compilation": is_compilation,
-                        "cover": self.get_cover(album["release_dir"])
+                        "cover": self.covers.get_cover(album["release_dir"])
                     }
                 )
                 covered_albums.add(album["release_dir"])
@@ -1192,7 +1186,7 @@ class MusicCollection:
                     if tracks
                     else "Unknown Album"
                 )
-                album_cover = self.get_cover(release_dir)
+                album_cover = self.covers.get_cover(release_dir)
 
                 # Check if this is a compilation album
                 is_compilation = self._is_compilation_album(release_dir)
@@ -1327,378 +1321,11 @@ class MusicCollection:
                     "disc_number": track["disc_number"],
                     "duration": self._format_duration(track["duration"]),
                     "time_added": track["mtime"],
-                    "cover": self.get_cover(release_dir),
+                    "cover": self.covers.get_cover(release_dir),
                 }
             else:
                 return None
 
-
-    def get_cover(self, release_dir: str) -> str | None:
-        """Retrieves or generates the cover image path for a given album release directory.
-        Returns a relative path to a cached or newly extracted cover image if available,
-        or a fallback image path if no cover is found.
-
-        Args:
-            release_dir: The release directory identifier used to locate or derive the cover image.
-
-        Returns:
-            str | None: Relative path to the cover image within the covers directory, or fallback image path if not found.
-        """
-        if not release_dir:
-            return "covers/_fallback.jpg"
-
-        # Sanitize to a safe filename slug
-        slug = self._sanitize_release_dir(release_dir)
-        cover_path = self.covers_dir / f"{slug}.jpg"
-
-        if cover_path.exists():
-            return f"covers/{slug}.jpg"
-
-        # Extract on demand
-        if self._extract_cover(release_dir, cover_path):
-            return f"covers/{slug}.jpg"
-
-        return "covers/_fallback.jpg"
-
-    def get_cover_sizes(self, release_dir: str) -> dict[str, str]:
-        """Returns URLs for multiple size variants of a cover image.
-        Generates size variants on-demand if not already cached.
-
-        Args:
-            release_dir: The release directory identifier for which to retrieve cover variants.
-
-        Returns:
-            dict[str, str]: Dictionary mapping size strings (e.g., "96x96") to relative URL paths.
-        """
-        if not release_dir:
-            sizes = [96, 128, 192, 256, 384, 512]
-            return {f"{s}x{s}": "covers/_fallback.jpg" for s in sizes}
-
-        slug = self._sanitize_release_dir(release_dir)
-        sizes = [96, 128, 192, 256, 384, 512]
-
-        # Ensure main cover exists first
-        main_path = self.covers_dir / f"{slug}.jpg"
-        if not main_path.exists() and not self._extract_cover(release_dir, main_path):
-            return {f"{s}x{s}": "covers/_fallback.jpg" for s in sizes}
-
-        # Check if variants exist, generate if needed
-        variants_exist = all(
-            (self.covers_dir / f"{slug}_{s}x{s}.jpg").exists() for s in sizes
-        )
-
-        if not variants_exist:
-            self._generate_cover_variants(release_dir, slug)
-
-        # Build URL dictionary
-        result = {}
-        for size in sizes:
-            variant_path = self.covers_dir / f"{slug}_{size}x{size}.jpg"
-            if variant_path.exists():
-                result[f"{size}x{size}"] = f"covers/{slug}_{size}x{size}.jpg"
-            else:
-                # Fallback to main cover if variant doesn't exist
-                result[f"{size}x{size}"] = f"covers/{slug}.jpg"
-
-        return result
-
-    def get_or_create_cover(self, release_dir: str, size: str | None = None) -> Path | None:
-        """Resolves the on-disk path of a cover image, generating it on demand if needed.
-
-        Public entry point for callers (e.g. cover-serving routes) that only need
-        a file to hand off — they should not need to know about slugging,
-        extraction, or variant-generation internals.
-
-        Args:
-            release_dir: The release directory identifier for the album.
-            size: Optional "WxH" size string for a variant; the original cover if omitted.
-
-        Returns:
-            Path | None: Path to the resolved cover file within `covers_dir`, or None if unresolvable.
-        """
-        if not release_dir:
-            return None
-
-        if size is None:
-            relative = self.get_cover(release_dir)
-        else:
-            relative = self.get_cover_sizes(release_dir).get(size)
-
-        if not relative:
-            return None
-
-        return self.covers_dir / Path(relative).name
-
-    def _setup_fallback_cover(self) -> None:
-        """Ensures the fallback cover image exists in the covers directory.
-        Copies the fallback image from static directory if it doesn't already exist.
-
-        Returns:
-            None
-        """
-        fallback_path = self.covers_dir / "_fallback.jpg"
-
-        # If fallback already exists, we're done
-        if fallback_path.exists():
-            return
-
-        if (
-            source_path := Path(__file__).parent.parent
-            / "static"
-            / "images"
-            / "default_cover.jpg"
-        ):
-            try:
-                # Copy the fallback image to covers directory
-                import shutil
-                shutil.copy2(source_path, fallback_path)
-                self._logger.debug(f"Copied fallback cover from {source_path} to {fallback_path}")
-            except Exception as e:
-                self._logger.warning(f"Failed to copy fallback cover: {e}")
-        else:
-            self._logger.warning(
-                "Fallback cover image 'default_cover.jpg' not found in static directory. "
-                "Tracks without covers will not display properly."
-            )
-
-    def _sanitize_release_dir(self, release_dir: str) -> str:
-        """Normalizes a release directory string into a safe filename slug.
-        Produces a stable, filesystem-friendly identifier suitable for use in cover cache filenames.
-
-        Args:
-            release_dir: The release directory identifier to sanitize.
-
-        Returns:
-            str: A normalized slug representation of the release directory.
-        """
-        clean = (
-            "".join(c if c.isalnum() or c in "-_ /" else "_" for c in release_dir)
-            .strip("/")
-            .replace("/", "_")
-        )
-        if len(clean) > 200:  # Truncate long paths
-            clean = f"{clean[:100]}_{hashlib.md5(release_dir.encode()).hexdigest()[:8]}"
-        return clean
-
-    def _generate_cover_variants(self, release_dir: str, slug: str) -> bool:
-        """Generates multiple size variants of a cover image for responsive serving.
-        Creates optimized versions at standard sizes for efficient bandwidth usage.
-
-        Args:
-            release_dir: The release directory relative to the music root.
-            slug: The sanitized slug identifier for the cover files.
-
-        Returns:
-            bool: True if at least one size variant was successfully generated, otherwise False.
-        """
-        # Standard sizes for responsive cover art (Android Auto, web, etc.)
-        sizes = [96, 128, 192, 256, 384, 512]
-
-        # First generate the main cover at 800px (existing behavior)
-        main_path = self.covers_dir / f"{slug}.jpg"
-        if not self._extract_cover(release_dir, main_path):
-            return False
-
-        # Now generate size variants from the main cover
-        try:
-            with Image.open(main_path) as main_img:
-                for size in sizes:
-                    variant_path = self.covers_dir / f"{slug}_{size}x{size}.jpg"
-
-                    # Skip if variant already exists
-                    if variant_path.exists():
-                        continue
-
-                    # Create a copy for this size
-                    img_copy = main_img.copy()
-
-                    # Resize maintaining aspect ratio
-                    img_copy.thumbnail((size, size), Image.Resampling.LANCZOS)
-
-                    # Save with appropriate quality
-                    quality = 85 if size >= 256 else 80
-                    img_copy.save(variant_path, 'JPEG', quality=quality, optimize=True)
-
-                    self._logger.debug(f"Generated {size}x{size} variant for {slug}")
-
-            return True
-        except Exception as e:
-            self._logger.warning(f"Failed to generate cover variants for {release_dir}: {e}")
-            return False
-
-    def _extract_cover(self, release_dir: str, target_path: Path) -> bool:
-        """Attempts to locate or extract a cover image for a given release directory.
-        Searches for existing image files or embedded artwork, resizes them to a reasonable size,
-        and writes an optimized copy to the target path.
-
-        Args:
-            release_dir: The release directory relative to the music root where audio and image files are stored.
-            target_path: The filesystem path where the discovered or extracted cover image should be written.
-
-        Returns:
-            bool: True if a cover image was successfully found and written, otherwise False.
-        """
-        abs_dir = self.music_root / release_dir.rstrip("/")
-        if not abs_dir.is_dir():
-            self._logger.warning(f"Release directory not found: {abs_dir}")
-            return False
-
-        # Configuration for cover optimization
-        MAX_SIZE = 800  # Maximum width/height in pixels
-        JPEG_QUALITY = 85  # JPEG quality (1-100)
-        MAX_FILE_SIZE = 500 * 1024  # 500KB max file size
-
-        # Step 1: Check for common image files in the folder
-        common_cover_names = [
-            "cover.jpg",
-            "folder.jpg",
-            "album.jpg",
-            "front.jpg",
-            "cover.png",
-            "folder.png",
-        ]
-
-        for name in common_cover_names:
-            img_path = abs_dir / name
-            if img_path.exists():
-                try:
-                    if self._resize_and_save_cover(img_path, target_path, MAX_SIZE, JPEG_QUALITY, MAX_FILE_SIZE):
-                        self._logger.debug(f"Processed cover from {img_path} for {release_dir}")
-                        return True
-                except Exception as e:
-                    self._logger.error(f"Failed to process cover {img_path}: {e}")
-                    continue
-
-        # Step 2: Extract embedded art from audio files
-        for file in abs_dir.iterdir():
-            if file.suffix.lower() in CollectionExtractor.SUPPORTED_EXTS:
-                try:
-                    tag = TinyTag.get(str(file), image=True)
-                    if img_data := tag.get_image():
-                        if self._resize_and_save_cover_from_bytes(img_data, target_path, MAX_SIZE, JPEG_QUALITY, MAX_FILE_SIZE):
-                            self._logger.debug(
-                                f"Extracted and processed embedded cover from {file} for {release_dir}"
-                            )
-                            return True
-                except Exception as e:
-                    self._logger.warning(f"Failed to extract from {file}: {e}")
-                    continue
-
-        self._logger.info(f"No cover found for {release_dir}")
-        return False
-
-    def _resize_and_save_cover(
-        self,
-        source_path: Path,
-        target_path: Path,
-        max_size: int,
-        quality: int,
-        max_file_size: int
-    ) -> bool:
-        """Resize and optimize a cover image from a file path.
-
-        Args:
-            source_path: Path to the source image file.
-            target_path: Path where the optimized image should be saved.
-            max_size: Maximum dimension (width or height) in pixels.
-            quality: JPEG quality (1-100).
-            max_file_size: Maximum file size in bytes.
-
-        Returns:
-            bool: True if successful, False otherwise.
-        """
-        try:
-            with Image.open(source_path) as img:
-                return self._process_and_save_image(img, target_path, max_size, quality, max_file_size)
-        except Exception as e:
-            self._logger.error(f"Failed to resize cover from {source_path}: {e}")
-            return False
-
-    def _resize_and_save_cover_from_bytes(
-        self,
-        img_data: bytes,
-        target_path: Path,
-        max_size: int,
-        quality: int,
-        max_file_size: int
-    ) -> bool:
-        """Resize and optimize a cover image from raw bytes.
-
-        Args:
-            img_data: Raw image data bytes.
-            target_path: Path where the optimized image should be saved.
-            max_size: Maximum dimension (width or height) in pixels.
-            quality: JPEG quality (1-100).
-            max_file_size: Maximum file size in bytes.
-
-        Returns:
-            bool: True if successful, False otherwise.
-        """
-        try:
-            with Image.open(io.BytesIO(img_data)) as img:
-                return self._process_and_save_image(img, target_path, max_size, quality, max_file_size)
-        except Exception as e:
-            self._logger.error(f"Failed to resize cover from bytes: {e}")
-            return False
-
-    def _process_and_save_image(
-        self,
-        img: Image.Image,
-        target_path: Path,
-        max_size: int,
-        quality: int,
-        max_file_size: int
-    ) -> bool:
-        """Process and save an image with resizing and optimization.
-
-        Args:
-            img: PIL Image object to process.
-            target_path: Path where the optimized image should be saved.
-            max_size: Maximum dimension (width or height) in pixels.
-            quality: JPEG quality (1-100).
-            max_file_size: Maximum file size in bytes.
-
-        Returns:
-            bool: True if successful, False otherwise.
-        """
-        try:
-            # Convert to RGB if necessary (handles RGBA, P mode, etc.)
-            if img.mode not in ('RGB', 'L'):
-                # Handle transparency by compositing on white background
-                if img.mode == 'RGBA':
-                    background = Image.new('RGB', img.size, (255, 255, 255))
-                    background.paste(img, mask=img.split()[3])  # Use alpha channel as mask
-                    img = background
-                else:
-                    img = img.convert('RGB')
-
-            # Resize if needed
-            original_size = img.size
-            if max(img.size) > max_size:
-                img.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
-                self._logger.debug(f"Resized cover from {original_size} to {img.size}")
-
-            # Save with optimization
-            # Try with the specified quality first
-            img.save(target_path, 'JPEG', quality=quality, optimize=True)
-
-            # If still too large, reduce quality iteratively
-            current_quality = quality
-            while target_path.stat().st_size > max_file_size and current_quality > 50:
-                current_quality -= 10
-                img.save(target_path, 'JPEG', quality=current_quality, optimize=True)
-                self._logger.debug(f"Reduced quality to {current_quality} to meet size limit")
-
-            final_size = target_path.stat().st_size
-            self._logger.debug(
-                f"Saved cover: {img.size[0]}x{img.size[1]}, "
-                f"{final_size / 1024:.1f}KB, quality={current_quality}"
-            )
-
-            return True
-        except Exception as e:
-            self._logger.error(f"Failed to process and save image: {e}")
-            return False
 
     def get_collection_stats(self) -> dict:
         """Returns high-level statistics about the music collection.

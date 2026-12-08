@@ -358,7 +358,7 @@ class MusicCollectionUI(MusicCollection):
             if is_compilation
             else f"artist:{self._escape_for_query(display_artist)}",
             "release_dir": release_dir,
-            "cover": self.get_cover(release_dir),
+            "cover": self.covers.get_cover(release_dir),
         }
 
     def _process_track_result(self, track: dict, all_terms: list[str]) -> dict:
@@ -376,7 +376,7 @@ class MusicCollectionUI(MusicCollection):
         highlighted_artist = self._highlight_text(track["artist"], all_terms)
         highlighted_album = self._highlight_text(track["album"], all_terms)
         release_dir = self._get_release_dir(track["path"])
-        track["cover"] = self.get_cover(release_dir)
+        track["cover"] = self.covers.get_cover(release_dir)
 
         return {
             "type": "track",

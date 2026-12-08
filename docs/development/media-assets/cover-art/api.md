@@ -204,9 +204,9 @@ url = f"/api/covers/{encoded}?size=256x256"
 
 ## Python API
 
-### ::: src.musiclib.reader.MusicCollection.get_cover
+### ::: src.musiclib.covers.CoverCache.get_cover
 
-### ::: src.musiclib.reader.MusicCollection.get_cover_sizes
+### ::: src.musiclib.covers.CoverCache.get_cover_sizes
 
 ---
 
@@ -306,10 +306,36 @@ Currently no rate limiting on cover art endpoints.
 
 ```python
 # routes/covers.py
-@covers.route("/api/covers/<path:release_dir>")
-@limiter.limit("100 per minute")  # Adjust as needed
-def serve_cover_by_size(release_dir):
-    # ...
+from musiclib.covers import FALLBACK, VALID_SIZES
+
+@covers.route("/api/covers/<path:release_dir_encoded>")
+def serve_cover_by_size(release_dir_encoded):
+    """Serves cover art with optional size parameter."""
+    cache = collection.covers
+    release_dir = unquote(release_dir_encoded)
+    requested_size = request.args.get("size", "").lower()
+
+    if not requested_size:
+        # No size specified, return main cover
+        cover_path = cache.get_or_create_cover(release_dir)
+        if cover_path:
+            return send_from_directory(cache.directory, cover_path.name)
+        abort(404)
+
+    if requested_size not in VALID_SIZES:
+        return jsonify({
+            "error": "Invalid size parameter",
+            "valid_sizes": list(VALID_SIZES)
+        }), 400
+
+    # get_or_create_cover makes the size on demand if it is not in the cache yet;
+    # finding, optimising and sizing covers is all CoverCache's work.
+    cover_path = cache.get_or_create_cover(release_dir, size=requested_size)
+    if cover_path:
+        return send_from_directory(cache.directory, cover_path.name)
+
+    # Final fallback
+    return send_from_directory(cache.directory, FALLBACK)
 ```
 
 ---

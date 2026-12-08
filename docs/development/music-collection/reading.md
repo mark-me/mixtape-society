@@ -244,7 +244,7 @@ The music collection provides automatic cover art extraction, caching, and servi
 
 ```python
 # Get cover URL for a release directory
-cover_url = mc.get_cover("Artist/Album")
+cover_url = mc.covers.get_cover("Artist/Album")
 # Returns: "covers/artist_album.jpg" or "covers/_fallback.jpg"
 ```
 
@@ -262,7 +262,7 @@ For bandwidth-conscious applications (mobile, Android Auto), request specific si
 
 ```python
 # Get multiple size variants
-cover_sizes = mc.get_cover_sizes("Artist/Album")
+cover_sizes = mc.covers.get_cover_sizes("Artist/Album")
 # Returns:
 # {
 #   "96x96": "covers/artist_album_96x96.jpg",
@@ -458,8 +458,10 @@ This design allows the UI to deliver a fast, expressive, and navigable search ex
 ## 🔌 API
 
 Only the following methods are considered stable public APIs:
-`MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, `MusicCollection.get_cover`, `MusicCollection.get_cover_sizes`.
+`MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes`, `CoverCache.get_or_create_cover` and `CoverCache.find`.
 
 ### ::: src.musiclib.reader.MusicCollection
 
 ### ::: src.musiclib.ui.MusicCollectionUI
+
+### ::: src.musiclib.covers.CoverCache

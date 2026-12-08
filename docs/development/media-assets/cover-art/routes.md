@@ -67,12 +67,19 @@ HTTP/1.1 404 Not Found
 # routes/covers.py
 @covers.route("/covers/<filename>")
 def serve_album_cover(filename):
-    """Serves extracted album cover images from the cached covers directory."""
+    """Serves a cached cover, or a size of one the player asks for (made on first request)."""
     # Security: restrict to image extensions
     if not filename.lower().endswith((".jpg", ".jpeg", ".png")):
         abort(404)
 
-    return send_from_directory(covers_dir, filename)
+    # find() keeps the name inside the cache, and makes <slug>_512x512.jpg and the other
+    # sizes in VALID_SIZES from the cached <slug>.jpg when they are not there yet
+    cache = collection.covers
+    path = cache.find(filename)
+    if path is None:
+        abort(404)
+
+    return send_from_directory(cache.directory, path.name)
 ```
 
 #### Usage
@@ -175,36 +182,36 @@ HTTP/1.1 404 Not Found
 
 ```python
 # routes/covers.py
-VALID_SIZES = ["96x96", "128x128", "192x192", "256x256", "384x384", "512x512"]
+from musiclib.covers import FALLBACK, VALID_SIZES
 
 @covers.route("/api/covers/<path:release_dir_encoded>")
 def serve_cover_by_size(release_dir_encoded):
     """Serves cover art with optional size parameter."""
+    cache = collection.covers
     release_dir = unquote(release_dir_encoded)
-    requested_size = request.args.get('size', '').lower()
+    requested_size = request.args.get("size", "").lower()
 
     if not requested_size:
         # No size specified, return main cover
-        cover_path = collection.get_or_create_cover(release_dir)
+        cover_path = cache.get_or_create_cover(release_dir)
         if cover_path:
-            return send_from_directory(covers_dir, cover_path.name)
+            return send_from_directory(cache.directory, cover_path.name)
         abort(404)
 
     if requested_size not in VALID_SIZES:
         return jsonify({
             "error": "Invalid size parameter",
-            "valid_sizes": VALID_SIZES
+            "valid_sizes": list(VALID_SIZES)
         }), 400
 
-    # get_or_create_cover generates the variant on demand if it
-    # doesn't already exist in the cache, and hides the slugging/
-    # extraction/variant-generation internals from this route.
-    cover_path = collection.get_or_create_cover(release_dir, size=requested_size)
+    # get_or_create_cover makes the size on demand if it is not in the cache yet;
+    # finding, optimising and sizing covers is all CoverCache's work.
+    cover_path = cache.get_or_create_cover(release_dir, size=requested_size)
     if cover_path:
-        return send_from_directory(covers_dir, cover_path.name)
+        return send_from_directory(cache.directory, cover_path.name)
 
     # Final fallback
-    return send_from_directory(covers_dir, "_fallback.jpg")
+    return send_from_directory(cache.directory, FALLBACK)
 ```
 
 #### Usage
@@ -217,7 +224,7 @@ def get_metadata(mixtape_id):
     release_dir = get_release_dir(mixtape_id)
 
     # Get size variants
-    cover_sizes = collection.get_cover_sizes(release_dir)
+    cover_sizes = collection.covers.get_cover_sizes(release_dir)
 
     # Build URLs
     base_url = request.host_url.rstrip('/')

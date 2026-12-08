@@ -280,7 +280,7 @@ def create_editor_blueprint(
                 release_dir = collection._get_release_dir(
                     track.get("path", "")
                 )  # Reuse existing helper
-                track["cover"] = collection.get_cover(release_dir)
+                track["cover"] = collection.covers.get_cover(release_dir)
 
             # Prepare clean data for the manager
             mixtape_data = {
@@ -568,7 +568,7 @@ def create_editor_blueprint(
             return jsonify({"error": "No covers provided"}), 400
 
         try:
-            compositor = CoverCompositor(collection.covers_dir)
+            compositor = CoverCompositor(collection.covers.directory)
             data_url = compositor.generate_grid_composite(covers)
             return jsonify({"data_url": data_url})
         except ValueError as e:
