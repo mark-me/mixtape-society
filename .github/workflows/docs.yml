@@ -1,17 +1,13 @@
 name: Docs
 
-# Every pull request that touches the documentation builds it, so a broken page shows before it
-# is merged. A push to master also publishes it to GitHub Pages; the repository's Pages source has
-# to be set to GitHub Actions for that. The site is in docs-site/; its API pages are read from the
+# Every pull request builds the documentation, so a broken page shows before it is merged. Its
+# build job is a required check, so it runs on every pull request, not only those that touch the
+# docs: one that never runs leaves a pull request waiting for its status. A push to master that
+# changes the docs also publishes them to GitHub Pages; the repository's Pages source has to be
+# set to GitHub Actions for that. The site is in docs-site/; its API pages are read from the
 # docstrings in src/, so a change there counts too.
 on:
   pull_request:
-    paths:
-      - "docs-site/**"
-      - "src/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/docs.yml"
   push:
     branches:
       - master
