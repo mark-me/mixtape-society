@@ -4,7 +4,7 @@
 
 No accounts, no telemetry, no Spotify – just your music, your server, your rules.
 
-![Mixtape Society screenshot](docs/images/collage.png)
+![Mixtape Society screenshot](docs-site/docs/images/collage.png)
 
 ## ✨ Features
 

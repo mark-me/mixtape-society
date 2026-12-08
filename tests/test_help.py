@@ -69,7 +69,7 @@ def test_every_help_link_in_the_menu_has_a_page():
 
     assert pages
     for page in pages:
-        assert (ROOT / "docs" / f"{page}.md").is_file(), page
+        assert (ROOT / "docs-site" / "docs" / f"{page}.md").is_file(), page
 
 
 def test_the_menu_links_to_the_help_within_the_app(client):

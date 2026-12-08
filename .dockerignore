@@ -1,5 +1,5 @@
 # Keep the build context to what the image needs: pyproject.toml, uv.lock, README.md, src/, and
-# zensical.toml with docs/, which the image carries as its help.
+# docs-site/, which the image builds and carries as its help.
 .git
 .github
 .venv
@@ -13,5 +13,5 @@ __pycache__
 collection-data
 docker
 node_modules
-site
+docs-site/site
 tests

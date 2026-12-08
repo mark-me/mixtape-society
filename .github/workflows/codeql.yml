@@ -42,7 +42,7 @@ jobs:
           # The vendored and generated files are not ours to fix.
           config: |
             paths-ignore:
-              - docs/javascripts/vendor
+              - docs-site/docs/javascripts/vendor
               - site
               - node_modules
 
