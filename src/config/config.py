@@ -49,7 +49,7 @@ class BaseConfig:
     SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE") == "1"
 
     # The built documentation site, served as the help under /help/
-    HELP_DIR = Path(os.getenv("HELP_DIR", BASE_DIR.parent / "site"))
+    HELP_DIR = Path(os.getenv("HELP_DIR", BASE_DIR.parent / "docs-site" / "site"))
 
     # Audio caching settings
     AUDIO_CACHE_ENABLED = True

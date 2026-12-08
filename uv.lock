@@ -370,6 +370,7 @@ wheels = [
 name = "mixtape-society"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "docs"]
 dependencies = [
     { name = "cairosvg" },
     { name = "flask" },
@@ -387,9 +388,11 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "mkdocstrings-python" },
     { name = "pytest" },
     { name = "ruff" },
+]
+docs = [
+    { name = "mkdocstrings-python" },
     { name = "zensical" },
 ]
 
@@ -411,9 +414,11 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mkdocstrings-python", specifier = ">=2.0.10" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "ruff", specifier = ">=0.9" },
+]
+docs = [
+    { name = "mkdocstrings-python", specifier = ">=2.0.10" },
     { name = "zensical", specifier = ">=0.0.74" },
 ]
 

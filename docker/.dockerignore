@@ -16,6 +16,5 @@
 ../.git
 
 # Ignore documentation and build artifacts in project root
-../site/
-../docs/
+../docs-site/
 ../.env

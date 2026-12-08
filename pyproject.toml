@@ -26,6 +26,8 @@ dependencies = [
 
 [tool.uv]
 package = true
+# Both are there for local work; CI and the image each take only the group they need.
+default-groups = ["dev", "docs"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]  # Include alles in src/ (je app.py, routes/, etc.)
@@ -33,12 +35,13 @@ sources = { "src" = "src" }  # Map src/ naar zichzelf in de wheel
 
 [dependency-groups]
 dev = [
-    # Documentation tooling
-    "zensical>=0.0.74",
-    "mkdocstrings-python>=2.0.10",
-    # Checks
     "pytest>=9.1.1",
     "ruff>=0.9",
+]
+# The documentation site in docs-site/, built apart from the app
+docs = [
+    "zensical>=0.0.74",
+    "mkdocstrings-python>=2.0.10",
 ]
 
 [project.scripts]

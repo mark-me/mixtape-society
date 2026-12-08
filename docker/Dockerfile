@@ -37,15 +37,14 @@ ENV UV_LINK_MODE=copy \
 
 WORKDIR /app
 
-# Only the tools the documentation needs (the dev group), not the app itself.
+# Only the tools the documentation needs (the docs group), not the app itself.
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --locked --no-cache --only-group dev --no-install-project
+RUN uv sync --locked --no-cache --only-group docs --no-install-project
 
-# The API pages are read from the docstrings in the source.
-COPY zensical.toml ./
-COPY docs ./docs
+# The site and its config are in docs-site/; the API pages are read from the docstrings in src/.
+COPY docs-site ./docs-site
 COPY src ./src
-RUN uv run --no-sync python -m zensical build --strict
+RUN cd docs-site && uv run --no-sync python -m zensical build --strict
 
 
 # Runtime stage: Python, the virtual environment, the source, the built help, and what the
@@ -78,7 +77,7 @@ RUN mkdir /music \
 
 COPY --from=build /app/.venv /app/.venv
 COPY src ./src
-COPY --from=docs /app/site /app/help
+COPY --from=docs /app/docs-site/site /app/help
 
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONPATH=/app/src \

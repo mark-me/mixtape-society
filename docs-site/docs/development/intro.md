@@ -18,7 +18,10 @@ Welcome to the **Mixtape Society** development guide. This section explains how 
             - `docker-image.yml` – Build Docker images on GHCR
             - `docs.yml` – Publish GitHub Pages
     - 🐳 **docker/** – Dockerfiles & Compose configs
-    - 📚 **docs/** – Zensical source (this folder)
+    - 📚 **docs-site/** – The documentation site, apart from the app
+        - 📂 `docs/` – Zensical source (this folder)
+        - 📄 `zensical.toml` – Zensical site configuration
+        - 📂 `site/` – The built site (not in Git)
     - 📂 **src/**
         - `app.py` – Flask entry point
         - 📂 `audio_cache/` – Audio transcoding & caching
@@ -36,7 +39,6 @@ Welcome to the **Mixtape Society** development guide. This section explains how 
         - 📂 `utilities/` – Miscellaneous helper functions
     - 📄 `.gitignore` – Ignored files for Git
     - 📄 `LICENSE` – Project license
-    - 📄 `zensical.toml` – Zensical site configuration
     - 📄 `pyproject.toml` – Poetry‑style project metadata
     - 📄 `.python-version` – Python version pinning (3.13+)
     - 📄 `README.md` – Repository overview

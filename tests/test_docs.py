@@ -5,7 +5,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
-DOCS = ROOT / "docs"
+SITE = ROOT / "docs-site"
+DOCS = SITE / "docs"
 
 
 def _pages(entries) -> list[str]:
@@ -20,7 +21,7 @@ def _pages(entries) -> list[str]:
 
 
 def test_the_navigation_names_every_page_and_only_pages_that_exist():
-    config = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))
+    config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))
 
     on_disk = sorted(page.relative_to(DOCS).as_posix() for page in DOCS.rglob("*.md"))
 
@@ -40,7 +41,7 @@ def test_every_image_on_a_page_exists():
 
 
 def test_the_help_needs_nothing_from_the_internet():
-    config = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))["project"]
+    config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))["project"]
     stylesheet = DOCS / "stylesheets" / "extra.css"
 
     assert config["theme"]["font"] is False

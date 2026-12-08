@@ -12,7 +12,7 @@ copyright = "Mark Zwart"
 
 repo_url = "https://github.com/mark-me/mixtape-society"
 repo_name = "mark-me/mixtape-society"
-edit_uri = "edit/master/docs/"
+edit_uri = "edit/master/docs-site/docs/"
 
 extra_css = ["stylesheets/extra.css"]
 # With mermaid already loaded, the theme doesn't fetch it from unpkg, so diagrams in the app's
@@ -220,8 +220,9 @@ pymdownx.tasklist.custom_checkbox = true
 pymdownx.tilde = {}
 
 # The API pages are read from the docstrings: parsed, so the app is not installed for it.
+# The paths are from this folder, so ".." is the repository, where src/ is.
 [project.plugins.mkdocstrings.handlers.python]
-paths = ["."]
+paths = [".."]
 inventories = []
 
 [project.plugins.mkdocstrings.handlers.python.options]
