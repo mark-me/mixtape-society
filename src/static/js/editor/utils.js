@@ -135,7 +135,7 @@ export function renderTrackReferences(text, tracks) {
         const parts = [];
         for (let i = start; i <= end; i++) {
             const t = tracks[i - 1];
-            parts.push(`${i}. ${t.title} — ${t.artist}`);
+            parts.push(`${i}. ${t.track} — ${t.artist}`);
         }
         return parts.join(" → ");
     });
@@ -145,7 +145,7 @@ export function renderTrackReferences(text, tracks) {
         const i = parseInt(num);
         if (i < 1 || i > tracks.length) return match;
         const t = tracks[i - 1];
-        return `**${i}. ${t.title} — ${t.artist}**`;
+        return `**${i}. ${t.track} — ${t.artist}**`;
     });
 
     return text;
