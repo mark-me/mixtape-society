@@ -8,6 +8,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ## 📦 Unreleased
 
+### ✨ Added
+
+- What the browser's security policy would block is now reported to the app and logged as a warning, so pages that still break it show up in the log, from any visitor, before the policy is enforced
+
 ### 🔒 Security
 
 - The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
