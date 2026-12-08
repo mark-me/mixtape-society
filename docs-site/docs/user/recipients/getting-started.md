@@ -321,7 +321,7 @@ Want to play on your TV or better speakers?
 
 - Look for the cast icon (📡)
 - Tap to select your device
-- [Full Chromecast guide →](streaming.md#-chromecast)
+- [Full Chromecast guide →](streaming.md#chromecast)
 
 **AirPlay** (iPhone/iPad/Mac)
 

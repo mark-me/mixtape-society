@@ -25,7 +25,7 @@ To access collection management:
 !!! note
     You must be logged in to access collection management features.
 
-## 📊 Collection Statistics
+## 📊 Collection Statistics {#statistics}
 
 When you open the Collection Management modal, you'll see current statistics about your music library.
 
@@ -64,7 +64,7 @@ Shows the age of the most recently added track in your collection:
 !!! tip
     The statistics automatically refresh each time you open the modal, ensuring you always see up-to-date information.
 
-## 🔄 Resyncing Your Library
+## 🔄 Resyncing Your Library {#resync}
 
 Resyncing is essential for keeping your music database in sync with your actual music files. You should resync whenever you make changes to your music directory.
 
@@ -114,7 +114,7 @@ Once the resync completes:
 
 ## 🧠 Understanding the Resync Process
 
-### Initial Indexing vs. Resync
+### Initial Indexing vs. Resync {#indexing}
 
 - **Initial Indexing** - Happens automatically the first time you start the application, building the complete database from scratch
 - **Resync** - Updates an existing database by comparing file system changes with the current database

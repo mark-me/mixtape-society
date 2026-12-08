@@ -496,3 +496,25 @@ footer {
 .bg-album .album-title {
     color: white !important;
 }
+
+/* ===== Help links (templates/_help.html): open the user guide on a topic ===== */
+.help-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1rem;
+    font-weight: normal;
+    line-height: 1;
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+    vertical-align: middle;
+    opacity: 0.75;
+    transition: opacity 0.15s;
+}
+
+.help-link:hover,
+.help-link:focus-visible {
+    opacity: 1;
+    text-decoration: underline;
+}
+

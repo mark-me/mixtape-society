@@ -273,7 +273,7 @@ The player defaults to **Medium (192k)** for balanced quality and data usage.
 - Playback keeps buffering
 - On cellular in remote areas
 
-[Detailed quality guide →](player.md#-audio-quality-settings)
+[Detailed quality guide →](player.md#quality)
 
 ---
 

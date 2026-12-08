@@ -1,0 +1,15 @@
+{#- A small help link that opens the user guide on a topic, in a new tab.
+    The topics are in routes/help.py (HELP_TOPICS); help_url is a global, so this works imported.
+
+    topic: The topic, such as "editor.liner-notes".
+    label: What it is help for; the tooltip and what a screen reader says.
+    text: Shown next to the icon, where the icon alone would say too little. -#}
+{% macro help_button(topic, label, text=None) -%}
+<a class="help-link"
+   href="{{ help_url(topic) }}"
+   target="_blank"
+   rel="noopener noreferrer"
+   title="{{ label }}"
+   {%- if not text %} aria-label="{{ label }}"{% endif %}><i class="bi bi-question-circle" aria-hidden="true"></i>
+   {%- if text %}<span>{{ text }}</span>{% endif %}</a>
+{%- endmacro %}

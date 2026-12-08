@@ -88,6 +88,7 @@
 
 
 {% block content %}
+{% from "_help.html" import help_button %}
     <div class="container py-5">
 
         <!-- Offline indicator for PWA -->
@@ -206,8 +207,10 @@
                                                 <span>Original<span class="quality-badge">~8-10MB/min</span></span>
                                                 <i class="bi bi-check2" style="display:none;"></i>
                                             </a>
+                                            {{ help_button('player.quality', 'Help with audio quality', text='Which quality to choose?') }}
                                         </div>
                                     </div>
+                                    {{ help_button('player', 'Help with the player') }}
                                 </div>
 
                                 <audio id="main-player" controls class="w-100 flex-grow-1 mx-md-3" style="height: 38px;" crossorigin="anonymous"></audio>

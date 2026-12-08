@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from "_help.html" import help_button %}
 <html lang="nl" data-bs-theme="auto">
   <head>
     <meta charset="UTF-8" />
@@ -68,9 +69,9 @@
             </div>
             <div>
             {% if is_authenticated %}
-              <a class="btn btn-outline-light d-flex align-items-center gap-2" href="{{ url_for('help.page', path='user/creators/index.html') }}" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help for Mixtape creation">
+              <a class="btn btn-outline-light d-flex align-items-center gap-2" href="{{ help_url('creators') }}" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help for Mixtape creation">
             {% else %}
-              <a class="btn btn-outline-light d-flex align-items-center gap-2" href="{{ url_for('help.page', path='user/recipients/index.html') }}" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help for Mixtape listening">
+              <a class="btn btn-outline-light d-flex align-items-center gap-2" href="{{ help_url('recipients') }}" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help for Mixtape listening">
             {% endif %}
                 <i class="bi bi-question-circle fs-5"></i>
                 <span class="d-md-none">Help</span>
@@ -128,6 +129,7 @@
           <div class="modal-header">
             <h5 class="modal-title">
               <i class="bi bi-music-note-list me-2"></i>Collection Statistics
+              {{ help_button('collection.statistics', 'Help with the collection statistics') }}
             </h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
@@ -216,7 +218,7 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Resync Music Library</h5>
+            <h5 class="modal-title">Resync Music Library {{ help_button('collection.resync', 'Help with resyncing') }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
@@ -303,6 +305,7 @@
           <div class="modal-header">
             <h5 class="modal-title" id="qrShareModalLabel">
               <i class="bi bi-share me-2"></i>Share Mixtape
+              {{ help_button('share', 'Help with sharing') }}
             </h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
@@ -361,6 +364,7 @@
 
               <!-- Gift Share Tab -->
               <div class="tab-pane fade" id="gift-share-pane" role="tabpanel">
+                <p class="small mb-3">{{ help_button('share.gift', 'Help with gifts', text='How a gift works') }}</p>
 
                 <!-- Gift Configuration Form (shown when needed) -->
                 <div id="gift-config-form">

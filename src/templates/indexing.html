@@ -7,6 +7,7 @@
 {% endblock %}
 
 {% block content %}
+{% from "_help.html" import help_button %}
 <div class="container">
     <div class="indexing-container bg-light-subtle rounded-4 shadow">
         <img src="{{ url_for('static', filename='images/logo.svg') }}"
@@ -19,6 +20,7 @@
         <p class="lead text-muted mb-4">
             We are scanning your collection and reading metadata from all tracks. This only happens the first time or after major changes.
         </p>
+        <p>{{ help_button('indexing', 'Help with indexing', text='What happens while indexing?') }}</p>
 
         <div id="progress-container">
             <!-- Initial fallback content (shown before JS loads) -->

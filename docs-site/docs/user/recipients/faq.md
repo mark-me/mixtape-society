@@ -348,7 +348,7 @@ Just:
 
 - Use cast button in player
 - Select your speaker
-- [Chromecast guide →](streaming.md#-chromecast)
+- [Chromecast guide →](streaming.md#chromecast)
 
 **AirPlay speakers:**
 
@@ -373,7 +373,7 @@ Just:
 1. Open mixtape in Chrome
 2. Look for cast icon (📡)
 3. Tap and select your TV
-4. [Full guide →](streaming.md#-chromecast)
+4. [Full guide →](streaming.md#chromecast)
 
 **AirPlay (iPhone/iPad):**
 
@@ -415,7 +415,7 @@ Just:
 - Look for cast icon (📡)
 - Tap to select device
 - Start streaming
-- [Chromecast guide →](streaming.md#-chromecast)
+- [Chromecast guide →](streaming.md#chromecast)
 
 ### Why isn't AirPlay working?
 
@@ -503,7 +503,7 @@ Just:
 - **Medium** - Default, balanced
 - **Low** - Mobile data, slow connections
 
-[Quality guide →](player.md#-audio-quality-settings)
+[Quality guide →](player.md#quality)
 
 ### Can I see the lyrics?
 
