@@ -1,6 +1,8 @@
 """Tests for the security headers, for refusing changes sent from other sites, and for what
 reaches a page or the audio cache without a login."""
 
+import json
+import logging
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -186,3 +188,104 @@ def test_bootstrap_is_loaded_once():
     loads = [url for _, _, url in _external_resources() if url.endswith("bootstrap.bundle.min.js")]
 
     assert len(loads) == 1
+
+
+# What the policy would block is reported to /csp-report and logged, so pages that still break it
+# show up in the log before it is enforced. Each test sends from its own address, as the limit on
+# reports counts per address in the app all tests share.
+
+FIREFOX_REPORT = {
+    "csp-report": {
+        "document-uri": "https://mixtape.example/mixtapes/?q=secret",
+        "violated-directive": "script-src-attr",
+        "effective-directive": "script-src-attr",
+        "blocked-uri": "inline",
+        "source-file": "https://mixtape.example/mixtapes/",
+        "line-number": 12,
+        "script-sample": "window.location.href='/editor'",
+    }
+}
+
+CHROME_REPORT = [
+    {
+        "type": "csp-violation",
+        "url": "https://mixtape.example/mixtapes/",
+        "body": {
+            "documentURL": "https://mixtape.example/mixtapes/",
+            "effectiveDirective": "img-src",
+            "blockedURL": "https://via.placeholder.com/400",
+            "sourceFile": None,
+            "lineNumber": None,
+            "sample": "",
+        },
+    }
+]
+
+
+def _report(client, body, address, **headers):
+    data = body if isinstance(body, (str, bytes)) else json.dumps(body)
+    return client.post(
+        "/csp-report",
+        data=data,
+        content_type=headers.pop("content_type", "application/csp-report"),
+        headers=headers,
+        environ_base={"REMOTE_ADDR": address},
+    )
+
+
+def test_the_policy_says_where_to_report(client):
+    headers = client.get("/").headers
+
+    assert "report-uri /csp-report" in headers["Content-Security-Policy-Report-Only"]
+    assert "report-to csp" in headers["Content-Security-Policy-Report-Only"]
+    assert headers["Reporting-Endpoints"] == 'csp="/csp-report"'
+
+
+def test_a_report_from_firefox_is_logged(client, caplog):
+    with caplog.at_level(logging.WARNING, logger="security"):
+        assert _report(client, FIREFOX_REPORT, "198.51.100.1").status_code == 204
+
+    logged = caplog.messages[-1]
+    assert "script-src-attr" in logged
+    assert "window.location.href='/editor'" in logged
+    assert "/mixtapes/" in logged
+    assert "secret" not in logged  # a page by its path only: a query can hold a search
+
+
+def test_a_report_from_chrome_is_logged(client, caplog):
+    with caplog.at_level(logging.WARNING, logger="security"):
+        response = _report(client, CHROME_REPORT, "198.51.100.2", content_type="application/reports+json")
+
+    assert response.status_code == 204
+    assert "img-src" in caplog.messages[-1]
+    assert "(https://via.placeholder.com/400)" in caplog.messages[-1]
+
+
+def test_a_report_is_taken_without_a_login_and_whatever_site_the_browser_names(client):
+    # The browser sends reports itself; they change nothing, so the check on other sites is off
+    response = _report(client, FIREFOX_REPORT, "198.51.100.3", **{"Sec-Fetch-Site": "cross-site"})
+    assert response.status_code == 204
+
+
+def test_a_report_is_logged_on_one_line(client, caplog):
+    report = {"csp-report": {**FIREFOX_REPORT["csp-report"], "script-sample": "x\nFAKE LOG LINE"}}
+    with caplog.at_level(logging.WARNING, logger="security"):
+        _report(client, report, "198.51.100.4")
+
+    assert "\n" not in caplog.messages[-1]
+
+
+@pytest.mark.parametrize("body", ["not json", {"something": "else"}, [{"type": "deprecation", "body": {}}]])
+def test_what_is_not_a_report_is_refused(client, body):
+    assert _report(client, body, "198.51.100.5").status_code == 400
+
+
+def test_a_report_too_large_to_be_one_is_refused(client):
+    report = {"csp-report": {**FIREFOX_REPORT["csp-report"], "script-sample": "x" * 20_000}}
+    assert _report(client, report, "198.51.100.6").status_code == 413
+
+
+def test_one_address_can_send_a_limited_number_of_reports(client):
+    codes = [_report(client, FIREFOX_REPORT, "198.51.100.7").status_code for _ in range(31)]
+    assert codes[:30] == [204] * 30
+    assert codes[30] == 429

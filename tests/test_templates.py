@@ -1,11 +1,14 @@
 """Tests for the templates: every URL they ask for exists, and the pages render."""
 
+import json
 import re
 import subprocess
 from pathlib import Path
 
 import pytest
 from flask import render_template
+
+from mixtape_manager import MixtapeManager
 
 SRC = Path(__file__).parent.parent / "src"
 
@@ -69,7 +72,21 @@ def test_the_indexing_page_renders(app):
     with app.test_request_context("/"):
         page = render_template("indexing.html", status=status)
 
-    assert '"/indexing-status"' in page
+    assert 'data-status-url="/indexing-status"' in page
+    assert 'data-landing-url="/"' in page
+
+
+def test_liner_notes_cannot_end_the_players_data_block(app, mixtape):
+    mixtape["liner_notes"] = "</script><script>alert(1)</script>"
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    block = re.search(r'<script type="application/json" id="mixtape-data">(.*?)</script>', page, re.S)
+    assert block, "No mixtape data on the page"
+    data = json.loads(block.group(1))
+    assert data["rawMarkdown"] == mixtape["liner_notes"]
+    assert data["tracks"] == mixtape["tracks"]
+    assert "<script>alert(1)" not in page
 
 
 def test_the_owners_play_link_goes_to_the_public_player(owner):
@@ -77,3 +94,94 @@ def test_the_owners_play_link_goes_to_the_public_player(owner):
 
     assert response.status_code == 302
     assert response.headers["Location"] == "/play/share/test-tape"
+
+
+# The pages the app serves itself: its templates, and the HTML among its static files (the gift
+# reveal demos). The help is left out: it is the documentation site, with a policy of its own.
+PAGES = [*(SRC / "templates").rglob("*.html"), *(SRC / "static").rglob("*.html")]
+
+
+def test_no_page_has_an_inline_event_handler():
+    # The Content-Security-Policy allows no inline scripts, onclick and the like included: once
+    # it is enforced, such a handler does nothing.
+    handler = re.compile(r"""<[^>]*\son[a-z]+\s*=\s*["']""", re.IGNORECASE)
+    found = [
+        f"{page.relative_to(SRC)}:{number}"
+        for page in PAGES
+        for number, line in enumerate(page.read_text().splitlines(), start=1)
+        if handler.search(line)
+    ]
+    assert not found, f"Inline event handlers: {found}"
+
+
+def test_no_page_has_an_inline_script():
+    # The Content-Security-Policy blocks them. A JSON data block is not run, so it may stay.
+    inline = re.compile(r"<script(?![^>]*\bsrc=)(?![^>]*type=\"application/json\")[^>]*>", re.IGNORECASE)
+    found = [str(page.relative_to(SRC)) for page in PAGES if inline.search(page.read_text())]
+    assert not found, f"Inline scripts: {found}"
+
+
+@pytest.mark.parametrize(
+    "page_name", ["mockups/mockup-elegant.html", "mockups/mockup-playful.html", "cast_receiver.html"]
+)
+def test_each_element_a_static_page_script_looks_up_is_on_its_page(page_name):
+    # The scripts that were inline in these pages, now in a file of their own next to them
+    page_path = SRC / "static" / page_name
+    script_path = page_path.with_suffix(".js")
+    page = page_path.read_text()
+    script = script_path.read_text()
+    assert f'<script src="{script_path.name}"></script>' in page
+    looked_up = set(re.findall(r"getElementById\('([^']+)'\)", script))
+    missing = sorted(i for i in looked_up if f'id="{i}"' not in page)
+    assert looked_up and not missing, f"Not on the page: {missing}"
+
+
+def test_the_mixtapes_page_links_to_the_editor(owner):
+    page = owner.get("/mixtapes/").get_data(as_text=True)
+    assert 'href="/editor/"' in page
+
+
+def _preloaded(page: str) -> dict:
+    block = re.search(r'<script type="application/json" id="preloaded-mixtape">(.*?)</script>', page, re.S)
+    assert block, "No preloaded mixtape on the page"
+    return json.loads(block.group(1))
+
+
+def test_the_editor_gets_a_new_mixtape_as_data_not_as_a_script(owner):
+    page = owner.get("/editor/").get_data(as_text=True)
+
+    assert "window.PRELOADED_MIXTAPE" not in page
+    mixtape = _preloaded(page)
+    assert mixtape["title"] == ""
+    assert mixtape["cover"] is None
+    assert mixtape["tracks"] == []
+
+
+def test_a_title_cannot_end_the_editors_data_block(owner, monkeypatch):
+    # tojson writes <, > and & as \\u escapes, so "</script>" in a title stays inside the block
+    title = '</script><script>alert(1)</script>'
+    stored = {"title": title, "cover": "covers/data-block.jpg", "tracks": [], "slug": "data-block"}
+    monkeypatch.setattr(MixtapeManager, "get", lambda self, slug: stored)
+
+    page = owner.get("/editor/data-block").get_data(as_text=True)
+
+    mixtape = _preloaded(page)
+    assert mixtape["title"] == title
+    assert mixtape["cover"] == "/mixtapes/files/covers/data-block.jpg"
+    assert "<script>alert(1)" not in page
+
+
+def test_the_editor_opens_empty_for_a_mixtape_that_is_not_there(owner):
+    page = owner.get("/editor/not-there").get_data(as_text=True)
+
+    mixtape = _preloaded(page)
+    assert mixtape["title"] == ""
+    assert mixtape["tracks"] == []
+
+
+def test_the_database_error_page_has_the_marker_that_opens_the_recovery_modal():
+    # No script of its own: databaseCorruption.js, on every page, opens the modal when it finds this
+    script = (SRC / "static" / "js" / "base" / "databaseCorruption.js").read_text()
+    page = (SRC / "templates" / "database_error.html").read_text()
+    assert "getElementById('database-corruption-detected')" in script
+    assert 'id="database-corruption-detected"' in page

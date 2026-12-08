@@ -6,6 +6,30 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### ✨ Added
+
+- What the browser's security policy would block is now reported to the app and logged as a warning, so pages that still break it show up in the log, from any visitor, before the policy is enforced
+
+### 🔒 Security
+
+- The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
+- The editor no longer runs an inline script, and its liner notes toolbar no longer loads Font Awesome from an outside site: its buttons use the app's own Bootstrap icons
+- The player, the indexing page and the database error page no longer run inline scripts either, so no page of the app does. The policy now also lets the service worker fetch the files it keeps from the CDN for offline play, which it would otherwise block once enforced
+
+### 🔧 Changed
+
+- The New, Clear Search and Show All Mixtapes buttons on the mixtapes page are links now, so you can also open them in a new tab
+
+### 🐛 Fixed
+
+- The elegant gift preview in the share dialog showed an empty polaroid, as its cover came from a site that no longer exists; it now shows the cassette cover. In the playful preview, the "Tap to unwrap" hint no longer hides behind the Reset and Next Step buttons
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...master)
+
+---
+
 ## 📦 v0.9.3
 
 <span class="md-tag">Release</span>

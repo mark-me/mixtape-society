@@ -1,4 +1,5 @@
 // static/js/player/index.js
+import "./mixtapeData.js";  // First: sets window.__mixtapeData for the others
 import { initPlayerControls } from './playerControls.js';
 import { initLinerNotes } from './linerNotes.js';
 import { initAdaptiveTheming } from './adaptiveTheming.js';

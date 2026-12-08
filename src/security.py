@@ -1,10 +1,24 @@
+import json
+import logging
+import re
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, request
+from flask import Flask, Response, abort, request
+from flask_limiter import Limiter
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-# What a page may load, besides itself. Only reported for now, in the browser's console: the
-# templates still use inline scripts, which an enforced policy would stop.
+logger = logging.getLogger(__name__)
+
+# Where browsers send what the policy would block: Firefox and others to report-uri, Chrome to
+# the endpoint report-to names, which the Reporting-Endpoints header defines.
+CSP_REPORT_PATH = "/csp-report"
+
+# A report is a few hundred bytes; anything this large is not one.
+_MAX_REPORT_BYTES = 16 * 1024
+
+# What a page may load, besides itself. Only reported for now, in the browser's console and to
+# the app's log: the pages no longer have inline scripts, but until the log stays quiet in use,
+# an enforced policy could still stop something that was missed.
 _REPORTED_POLICY = "; ".join(
     [
         "default-src 'self'",
@@ -13,11 +27,14 @@ _REPORTED_POLICY = "; ".join(
         "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
         "img-src 'self' data: blob:",
         "media-src 'self' blob:",
-        "connect-src 'self'",
+        # The service worker fetches the CDN files the player needs, to keep them for offline use
+        "connect-src 'self' https://cdn.jsdelivr.net",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
         "frame-ancestors 'none'",
+        f"report-uri {CSP_REPORT_PATH}",
+        "report-to csp",
     ]
 )
 
@@ -71,6 +88,9 @@ def reject_other_sites() -> None:
     """
     if request.method in _SAFE_METHODS:
         return
+    # Reports are sent by the browser itself, not by a page, and change nothing
+    if request.path == CSP_REPORT_PATH:
+        return
     site = request.headers.get("Sec-Fetch-Site")
     if site is not None:
         if site not in ("same-origin", "none"):
@@ -98,4 +118,108 @@ def add_security_headers(response):
         response.headers.setdefault(name, value)
     if request.blueprint != "help":
         response.headers["Content-Security-Policy-Report-Only"] = _REPORTED_POLICY
+        response.headers["Reporting-Endpoints"] = f'csp="{CSP_REPORT_PATH}"'
     return response
+
+
+def register_csp_reports(app: Flask, limiter: Limiter) -> None:
+    """
+    Adds the endpoint where browsers report what the Content-Security-Policy would block.
+
+    Each report becomes a warning in the app's log, so pages that still break the policy show
+    up there, from any visitor, before it is enforced. Anyone can send one, without logging in:
+    the endpoint takes one small report at a time, a limited number a minute, and logs only
+    short, single-line fields of it.
+
+    Args:
+        app: The Flask application.
+        limiter: Limits how many reports one address can send.
+    """
+
+    @limiter.limit("30 per minute")
+    def csp_report() -> Response:
+        if (request.content_length or 0) > _MAX_REPORT_BYTES:
+            abort(413)
+        try:
+            data = json.loads(request.get_data(cache=False) or b"null")
+        except ValueError:
+            abort(400)
+        violations = _violations(data)
+        if not violations:
+            abort(400)
+        for violation in violations:
+            logger.warning(
+                "Content-Security-Policy would block %s on %s (%s), from %s line %s: %s",
+                violation["directive"],
+                violation["page"],
+                violation["blocked"],
+                violation["source"],
+                violation["line"],
+                violation["sample"],
+            )
+        return Response(status=204)
+
+    app.add_url_rule(CSP_REPORT_PATH, "csp_report", csp_report, methods=["POST"])
+
+
+def _violations(data: object) -> list[dict[str, str]]:
+    """
+    Reads the violations from a report in either format browsers send.
+
+    report-uri sends {"csp-report": {...}} with dashed names; the Reporting API sends a list
+    of reports, each {"type": "csp-violation", "body": {...}} with camelCase names.
+
+    Args:
+        data: The parsed JSON of the request.
+
+    Returns:
+        list[dict[str, str]]: The violations, with their fields made safe to log.
+    """
+    if isinstance(data, dict) and isinstance(data.get("csp-report"), dict):
+        report = data["csp-report"]
+        return [
+            _loggable(
+                directive=report.get("effective-directive") or report.get("violated-directive"),
+                page=report.get("document-uri"),
+                blocked=report.get("blocked-uri"),
+                source=report.get("source-file"),
+                line=report.get("line-number"),
+                sample=report.get("script-sample"),
+            )
+        ]
+    if isinstance(data, list):
+        return [
+            _loggable(
+                directive=body.get("effectiveDirective"),
+                page=body.get("documentURL"),
+                blocked=body.get("blockedURL"),
+                source=body.get("sourceFile"),
+                line=body.get("lineNumber"),
+                sample=body.get("sample"),
+            )
+            for item in data[:10]
+            if isinstance(item, dict)
+            and item.get("type") == "csp-violation"
+            and isinstance(body := item.get("body"), dict)
+        ]
+    return []
+
+
+def _loggable(**fields: object) -> dict[str, str]:
+    """
+    Makes report fields safe to log: one line each, short, and a page only by its path.
+
+    Args:
+        **fields: The fields of one violation, as the browser sent them.
+
+    Returns:
+        dict[str, str]: The same fields as short, single-line text.
+    """
+    safe = {}
+    for name, value in fields.items():
+        text = "" if value is None else str(value)
+        if name == "page":
+            # The path is enough to find the page; a query could hold a search or a token
+            text = urlsplit(text).path
+        safe[name] = re.sub(r"[\x00-\x1f\x7f]", " ", text)[:200] or "-"
+    return safe

@@ -73,3 +73,12 @@ def test_cdn_assets_are_the_urls_the_player_page_loads():
     templates = "".join(t.read_text() for t in PLAYER_TEMPLATES)
     loaded = set(re.findall(r"""(?:src|href)="(https://cdn\.jsdelivr\.net/[^"]+)\"""", templates))
     assert set(_listed("CDN_ASSETS")) == loaded
+
+
+def test_the_security_policy_lets_the_service_worker_fetch_the_cdn_files():
+    # It fetches them with fetch(), which the service worker's own policy checks against connect-src
+    from security import _REPORTED_POLICY
+
+    connect = next(d for d in _REPORTED_POLICY.split("; ") if d.startswith("connect-src "))
+    hosts = {re.match(r"https://[^/]+", url).group(0) for url in _listed("CDN_ASSETS")}
+    assert hosts <= set(connect.split()[1:]), connect

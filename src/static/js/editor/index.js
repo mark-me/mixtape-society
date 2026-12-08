@@ -1,4 +1,5 @@
 // static/js/editor/index.js
+import "./preloadedMixtape.js";  // First: sets window.PRELOADED_MIXTAPE for the others
 import { initSearch } from "./search.js";
 import { initEditorNotes } from "./editorNotes.js";
 import { initUI, activateInitialNotesTab } from "./ui.js";

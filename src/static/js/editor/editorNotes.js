@@ -6,6 +6,19 @@ const { EasyMDE, DOMPurify, marked } = window;
 
 export let easyMDE;
 
+/**
+ * A toolbar button of EasyMDE with a Bootstrap icon, in place of its Font Awesome one.
+ *
+ * @param {string} name – EasyMDE's name for the button.
+ * @param {Function|string} action – What it does, or the page it opens.
+ * @param {string} icon – The Bootstrap icon, without "bi-".
+ * @param {string} title – Its tooltip.
+ * @param {boolean} noDisable – Stays usable in preview, as EasyMDE's own button does.
+ */
+function tool(name, action, icon, title, noDisable = false) {
+    return { name, action, className: `bi bi-${icon}`, title, noDisable };
+}
+
 
 /**
  * Initialise the EasyMDE markdown editor.
@@ -32,9 +45,26 @@ export function initEditorNotes(preloadNotes = null) {
         element: textarea,
         initialValue,
         spellChecker: false,
+        // EasyMDE would load Font Awesome from maxcdn.bootstrapcdn.com for its toolbar, which the
+        // Content-Security-Policy does not allow; the buttons use the app's Bootstrap Icons.
+        autoDownloadFontAwesome: false,
         toolbar: [
-            "bold", "italic", "heading", "|", "quote", "unordered-list", "ordered-list",
-            "|", "link", "image", "|", "preview", "side-by-side", "fullscreen", "|", "guide"
+            tool("bold", EasyMDE.toggleBold, "type-bold", "Bold"),
+            tool("italic", EasyMDE.toggleItalic, "type-italic", "Italic"),
+            tool("heading", EasyMDE.toggleHeadingSmaller, "type-h1", "Heading"),
+            "|",
+            tool("quote", EasyMDE.toggleBlockquote, "quote", "Quote"),
+            tool("unordered-list", EasyMDE.toggleUnorderedList, "list-ul", "Generic List"),
+            tool("ordered-list", EasyMDE.toggleOrderedList, "list-ol", "Numbered List"),
+            "|",
+            tool("link", EasyMDE.drawLink, "link-45deg", "Create Link"),
+            tool("image", EasyMDE.drawImage, "image", "Insert Image"),
+            "|",
+            tool("preview", EasyMDE.togglePreview, "eye", "Toggle Preview", true),
+            tool("side-by-side", EasyMDE.toggleSideBySide, "layout-split", "Toggle Side by Side", true),
+            tool("fullscreen", EasyMDE.toggleFullScreen, "arrows-fullscreen", "Toggle Fullscreen", true),
+            "|",
+            tool("guide", "https://www.markdownguide.org/basic-syntax/", "question-circle", "Markdown Guide", true),
         ],
         previewRender: plain => DOMPurify.sanitize(marked.parse(plain))
     });

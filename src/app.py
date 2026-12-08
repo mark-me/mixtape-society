@@ -27,7 +27,7 @@ from routes import (
     create_qr_blueprint,
     create_system_blueprint,
 )
-from security import register_security, trust_proxies
+from security import register_csp_reports, register_security, trust_proxies
 from utils import get_version
 
 
@@ -79,6 +79,7 @@ def create_app() -> Flask:
         storage_uri="memory://",
     )
     limiter.init_app(app=app)
+    register_csp_reports(app, limiter)
 
     logger_setup(config=config_cls)
     # Setup Flask logging
@@ -157,6 +158,7 @@ def create_app() -> Flask:
             "/play",
             "/indexing-status",
             "/check-database-health",
+            "/csp-report",
             "/help",
         ]
 
