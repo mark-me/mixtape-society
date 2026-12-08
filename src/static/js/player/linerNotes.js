@@ -1,9 +1,10 @@
 // static/js/player/linerNotes.js
 
 /**
- * Replaces track reference shorthand (#1, #2-4) with formatted track information
+ * Replaces track reference shorthand (#1, #2-4) with formatted track information.
+ * A saved track has its title under `track`, as editor/ui.js saves it.
  */
-function renderTrackReferences(text, tracks) {
+export function renderTrackReferences(text, tracks) {
     if (!tracks || tracks.length === 0) return text;
 
     // Range: #3-7
@@ -15,7 +16,7 @@ function renderTrackReferences(text, tracks) {
         const parts = [];
         for (let i = start; i <= end; i++) {
             const t = tracks[i - 1];
-            parts.push(`${i}. ${t.title} — ${t.artist}`);
+            parts.push(`${i}. ${t.track} — ${t.artist}`);
         }
         return parts.join(' → ');
     });
@@ -25,7 +26,7 @@ function renderTrackReferences(text, tracks) {
         const i = Number(num);
         if (i < 1 || i > tracks.length) return match;
         const t = tracks[i - 1];
-        return `**${i}. ${t.title} — ${t.artist}**`;
+        return `**${i}. ${t.track} — ${t.artist}**`;
     });
 
     return text;
