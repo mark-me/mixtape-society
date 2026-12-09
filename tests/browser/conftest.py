@@ -189,7 +189,12 @@ def settle(page: Page) -> None:
         except Error:
             # Another navigation came in between; the next try waits for it to end
             page.wait_for_timeout(500)
-    page.wait_for_load_state("networkidle")
+    wait_until_ready(page)
+
+
+def wait_until_ready(page: Page) -> None:
+    """Waits until the player can play: its scripts enable the play button once they are set up."""
+    page.wait_for_selector("#big-play-btn:not([disabled])", timeout=15_000)
 
 
 def open_player(page: Page, url: str) -> Page:
