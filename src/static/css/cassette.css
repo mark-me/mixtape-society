@@ -8,7 +8,7 @@
     position: fixed;
     top: 80px;
     right: 20px;
-    z-index: 2000;
+    z-index: 1045; /* above the fixed bars (1030), below dialogs and their backdrop (1050) */
     background: rgba(var(--bs-body-bg-rgb), 0.95);
     backdrop-filter: blur(10px);
     border-radius: 50px;

@@ -36,6 +36,7 @@ const STATIC_ASSETS = [
     '/static/js/player/autoAdvanceManager.js',
     '/static/js/player/cassettePlayer.js',
     '/static/js/player/chromecast.js',
+    '/static/js/player/coverLightbox.js',
     '/static/js/player/index.js',
     '/static/js/player/linerNotes.js',
     '/static/js/player/mixtapeData.js',

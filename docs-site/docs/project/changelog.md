@@ -14,6 +14,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### ✨ Added
 
+- Covers open large in the player: click the mixtape's cover at the top, or the cover of the track that plays, which now shows in the player bar next to its title
 - One volume for the whole mixtape: at High, Medium and Low quality and in cassette mode, every track is brought to the same loudness (-16 LUFS), so you don't reach for the volume between songs from different albums. Each track is only made louder or quieter as a whole, so its dynamics stay as they are, and a quiet track is never raised so far that it clips. Original plays the file as it is. At startup the server makes the versions of saved mixtapes again in the background
 
 ### 🔧 Changed
@@ -25,6 +26,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The player page reloaded when its service worker took over: on a first visit, and after every new version of the app, also while music was playing, which stopped it. A new version now shows a message with a button to reload when you choose
 - A click on Play or on a track before the player had loaded did nothing; the play buttons are now disabled until the player is ready
+- The switch between the modern and the cassette view lay on top of every dialog, such as the share dialog
 - A check for a new version of the app that failed, without a connection for instance, left an error in the page; the next check now simply tries again
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.10.0...master)

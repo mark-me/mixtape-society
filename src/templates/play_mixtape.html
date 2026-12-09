@@ -110,10 +110,13 @@
                 <!-- Cover + title -->
                 <div class="col-lg-4 text-center">
                     {% if mixtape.cover %}
-                    <img src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) }}"
-                        class="img-fluid rounded shadow mb-4"
-                        style="max-height: 400px; object-fit: cover;"
-                        alt="Cover for {{ mixtape.title }}">
+                    <button type="button" class="cover-zoom-btn mb-4" data-caption="{{ mixtape.title }}"
+                            aria-label="Show the cover large">
+                        <img src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) }}"
+                            class="img-fluid rounded shadow"
+                            style="max-height: 400px; object-fit: cover;"
+                            alt="Cover for {{ mixtape.title }}">
+                    </button>
                     {% endif %}
 
                     <h1 class="display-6 mb-2">{{ mixtape.title }}</h1>
@@ -165,6 +168,11 @@
                             <div class="d-flex align-items-center flex-wrap justify-content-between">
                                 <div class="d-flex align-items-center mb-2 mb-md-0">
                                     <button id="close-bottom-player" class="btn btn-sm btn-outline-light me-2"><i class="bi bi-x-lg"></i></button>
+                                    {# The cover of the track that plays, shown once a track with a cover plays #}
+                                    <button type="button" class="cover-zoom-btn me-2"
+                                            aria-label="Show the cover large" hidden>
+                                        <img id="bottom-now-cover" class="rounded" width="40" height="40" alt="">
+                                    </button>
                                     <div class="me-2" style="max-width: 140px;">
                                         <div class="fw-bold text-truncate" id="bottom-now-title">–</div>
                                         <div class="small opacity-75 text-truncate" id="bottom-now-artist-album">–</div>
@@ -302,6 +310,18 @@
         </div>
     </div>
 
+    <!-- A cover, large -->
+    <div class="modal fade" id="coverModal" tabindex="-1" aria-label="Cover" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-transparent border-0">
+                <button type="button" class="btn-close btn-close-white ms-auto mb-2"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+                <img id="cover-modal-img" class="cover-modal-img img-fluid rounded shadow mx-auto d-block"
+                     data-bs-dismiss="modal" alt="">
+                <p id="cover-modal-caption" class="text-center text-white mt-3 mb-0"></p>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block extra_js %}
