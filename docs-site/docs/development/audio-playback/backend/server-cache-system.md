@@ -6,7 +6,7 @@ icon: lucide/hard-drive
 
 # Audio Caching System
 
-The audio‑caching subsystem automatically converts large lossless audio files (FLAC, WAV, AIFF, …) into smaller MP3 streams, dramatically reducing bandwidth while preserving a pleasant listening experience.
+The audio‑caching subsystem makes an MP3 version of each track in a mixtape, at the quality asked for and at an even volume (see [Even Volume](quality-caching.md#even-volume)). Large lossless files (FLAC, WAV, AIFF, …) become far smaller streams, dramatically reducing bandwidth while preserving a pleasant listening experience.
 
 > **TL;DR** – The cache turns a 40 MB FLAC track into a ~5 MB MP3 (≈ 87 % bandwidth saving) and serves the MP3 via HTTP range requests.
 
@@ -54,9 +54,9 @@ graph TD
 
 | Feature | Description |
 | ------- | ----------- |
-| **Automatic transcoding** | FLAC, WAV, AIFF, APE, ALAC → MP3 (high/medium/low). |
+| **Automatic transcoding** | Every format (FLAC, WAV, MP3, M4A, OGG, …) → MP3 (high/medium/low/cassette), brought to an even volume (-16 LUFS). |
 | **Multiple quality levels** | `high` (256 kbps), `medium` (192 kbps), `low` (128 kbps). |
-| **Smart caching** | Only creates a cached file when the source is lossless and the cache is missing/out-of-date. |
+| **Smart caching** | Creates a cached file when the cache is missing or older than the source; a lossy source keeps its own bitrate when that is lower. |
 | **Pre-caching on upload** | When a mixtape is saved, the system can generate caches automatically. |
 | **Parallel batch processing** | Thread-pool (configurable workers) for fast bulk transcoding. |
 | **Progress tracking** | Real-time SSE updates displayed in a Bootstrap modal. |
@@ -113,9 +113,7 @@ sequenceDiagram
 graph TD
     A[User clicks Play] --> B{Quality selected?}
     B -->|Original| C[Serve original FLAC]
-    B -->|High/Med/Low| D{Is source lossless?}
-    D -->|No| C
-    D -->|Yes| E{Cache exists?}
+    B -->|High/Med/Low| E{Cache exists?}
     E -->|Yes| F[Serve cached MP3]
     E -->|No| G[Log warning, fall back to original]
     G --> C
@@ -192,7 +190,7 @@ The modal updates the progress bar, logs messages, and shows a final summary whe
 
 | Symptom | Check | Fix |
 | ------- | ----- | --- |
-| Cache miss warning in logs | `grep -i "cache miss" app.log` | Verify `AUDIO_CACHE_ENABLED=True` and that the file’s suffix is in `should_transcode` (FLAC, WAV, AIFF, APE, ALAC). |
+| Cache miss warning in logs | `grep -i "cache miss" app.log` | Verify `AUDIO_CACHE_ENABLED=True` and that the track is in a saved mixtape: versions are made when a mixtape is saved, and at startup for mixtapes saved before. |
 | Cache file exists but not found | `ls collection-data/cache/audio/` | Ensure the hash matches the current absolute path. If you moved the music folder, run `python debug_cache.py <MUSIC_ROOT> <REL_PATH> <CACHE_DIR>` (see debug_cache.py). |
 | Cache never generated | `AUDIO_CACHE_PRECACHE_ON_UPLOAD=False` | Enable pre-caching or trigger it manually via `schedule_mixtape_caching`. |
 | ffmpeg not found | `ffmpeg -version` | Install ffmpeg on the host (Ubuntu: `apt install ffmpeg`; Alpine: `apk add ffmpeg`). |
@@ -205,7 +203,7 @@ The modal updates the progress bar, logs messages, and shows a final summary whe
 1. **Inspect the ffmpeg stderr** – it is logged by `AudioCache.transcode_file`.
 2. Common culprits:
    * **Corrupt source file** – try re‑encoding the source with `ffmpeg -i inut.flac -c copy output.flac`.
-   * **Unsupported codec** – ensure the source is a supported lossless format.
+   * **Unsupported codec** – ensure ffmpeg can read the source (`ffmpeg -i <file>`).
    * **Insufficient** disk space – check free space on the cache volume.
 3. Manual test:
 

@@ -7,12 +7,16 @@ requirements during playback.
 """
 
 import hashlib
+import math
 import os
+import re
 import subprocess
 import tempfile
 import time
 from pathlib import Path
 from typing import Literal
+
+from tinytag import TinyTag
 
 from common.logging import Logger, NullLogger
 
@@ -36,6 +40,20 @@ TDK_D90_FILTER = (
 # clear_cache once it is older than PARTIAL_MAX_AGE seconds.
 PARTIAL_SUFFIX = ".part"
 PARTIAL_MAX_AGE = 3600
+
+# Every cached version is made as loud as the others: tracks from many albums differ in loudness,
+# and a mixtape should not make you reach for the volume. The level is measured (EBU R128) and the
+# whole track moved up or down by one amount, so its own dynamics stay as they are. A quiet track
+# is raised no further than leaves its loudest peak at PEAK_CEILING, so it never clips.
+TARGET_LOUDNESS = -16.0  # LUFS
+PEAK_CEILING = -1.0  # dBTP
+
+# Marks a cached file as made at the even level; one without it was made before and is made again.
+EVEN_SUFFIX = "_even"
+
+# Lossless formats keep the bitrate of the quality asked for. A lossy file is never given more
+# than it has: that would make it larger without making it sound better.
+LOSSLESS_FORMATS = {".flac", ".wav", ".aiff", ".aif", ".ape", ".alac"}
 
 QUALITY_SETTINGS = {
     "high": {"bitrate": "256k", "format": "mp3"},
@@ -65,6 +83,8 @@ class AudioCache:
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.logger = logger or NullLogger()
+        # Loudness measured per file and modification time, see measure_loudness
+        self._measured: dict[tuple[str, int], tuple[float, float] | None] = {}
 
     def _normalize_path(self, path: Path) -> str:
         """
@@ -113,7 +133,7 @@ class AudioCache:
         bitrate = settings["bitrate"]
         ext = settings["format"]
 
-        cache_filename = f"{path_hash}_{quality}_{bitrate}.{ext}"
+        cache_filename = f"{path_hash}_{quality}_{bitrate}{EVEN_SUFFIX}.{ext}"
 
         # Log for debugging
         self.logger.debug(
@@ -125,21 +145,88 @@ class AudioCache:
 
     def should_transcode(self, file_path: Path, quality: QualityLevel = "medium") -> bool:
         """
-        Determine if a file should be transcoded based on its format.
+        Determine if a file is played from a version made for it.
+
+        Every quality but the original is made, whatever the format: it is how each track gets
+        the same loudness, and a lossless file gets smaller.
 
         Args:
             file_path: Path to the audio file.
-            quality: Quality level asked for; the cassette sound is made for every format.
+            quality: Quality level asked for.
 
         Returns:
-            True if the file should be transcoded, False otherwise.
+            True unless the original is asked for.
         """
-        if quality == "cassette":
-            return True
+        return quality != "original"
 
-        # Transcode lossless formats that are bandwidth-heavy
-        transcode_formats = {".flac", ".wav", ".aiff", ".ape", ".alac"}
-        return file_path.suffix.lower() in transcode_formats
+    def measure_loudness(self, file_path: Path) -> tuple[float, float] | None:
+        """
+        Measures how loud a track is, as EBU R128 does.
+
+        A measurement is kept for as long as the file stays the same, so the versions of one
+        track at several qualities are measured once.
+
+        Args:
+            file_path: Path to the audio file.
+
+        Returns:
+            The integrated loudness in LUFS and the true peak in dBTP, or None when it can't be
+            measured, such as for silence or a file ffmpeg can't read.
+        """
+        try:
+            key = (str(file_path), file_path.stat().st_mtime_ns)
+        except OSError:
+            key = None
+        if key in self._measured:
+            return self._measured[key]
+
+        cmd = [
+            "ffmpeg", "-hide_banner", "-nostats", "-i", str(file_path),
+            "-map", "0:a:0", "-af", "ebur128=framelog=quiet:peak=true", "-f", "null", "-",
+        ]  # fmt: skip
+        try:
+            found = subprocess.run(cmd, capture_output=True, check=True, text=True).stderr
+            summary = found[found.rindex("Summary:"):]
+            loudness = float(re.search(r"I:\s+(-?[\d.]+|-inf) LUFS", summary).group(1))
+            peak = float(re.search(r"Peak:\s+(-?[\d.]+|-inf) dBFS", summary).group(1))
+        except (OSError, subprocess.CalledProcessError, AttributeError, ValueError) as e:
+            self.logger.warning(f"Could not measure the loudness of {file_path.name}: {e}")
+            return None
+
+        # Silence measures at the bottom of the scale, where a gain would mean nothing
+        measured = (loudness, peak) if math.isfinite(peak) and loudness > -70 else None
+        if key is not None:
+            self._measured[key] = measured
+        return measured
+
+    @staticmethod
+    def level_gain(measured: tuple[float, float] | None) -> float:
+        """
+        The change in dB that brings a track to TARGET_LOUDNESS, without its peak passing PEAK_CEILING.
+
+        Args:
+            measured: The loudness and true peak from measure_loudness, or None.
+
+        Returns:
+            The gain in dB, rounded to a tenth; 0 when the loudness is not known.
+        """
+        if measured is None:
+            return 0.0
+        loudness, peak = measured
+        return round(min(TARGET_LOUDNESS - loudness, PEAK_CEILING - peak), 1)
+
+    def _bitrate(self, file_path: Path, quality: QualityLevel) -> str:
+        """The bitrate to make a version at: that of the quality, or less for a lossy file that has less."""
+        wanted = QUALITY_SETTINGS[quality]["bitrate"]
+        if quality == "cassette" or file_path.suffix.lower() in LOSSLESS_FORMATS:
+            return wanted
+        try:
+            has = TinyTag.get(file_path).bitrate
+        except Exception:
+            return wanted
+        if has and has < int(wanted.rstrip("k")):
+            return f"{max(round(has), 32)}k"
+        return wanted
 
     def is_cached(self, original_path: Path, quality: QualityLevel = "medium") -> bool:
         """
@@ -217,9 +304,12 @@ class AudioCache:
 
         # Get transcoding settings
         settings = QUALITY_SETTINGS[quality]
-        bitrate = settings["bitrate"]
+        bitrate = self._bitrate(original_path, quality)
+        gain = self.level_gain(self.measure_loudness(original_path))
 
-        self.logger.debug(f"Transcoding {original_path.name} to {quality} quality ({bitrate})")
+        self.logger.debug(
+            f"Transcoding {original_path.name} to {quality} quality ({bitrate}, {gain:+.1f} dB)"
+        )
 
         # Written under a temporary name of its own and moved into place when complete, so a file
         # still being written is never served as cached, and two jobs making the same file at
@@ -233,14 +323,17 @@ class AudioCache:
 
         # Build ffmpeg command
         cmd = ["ffmpeg", "-y", "-i", str(original_path)]  # Overwrite output file
+        level = f"volume={gain}dB"
         if audio_filter := settings.get("filter"):
-            cmd += ["-filter_complex", audio_filter, "-map", "[out]"]
+            # The level first, so the tape sound comes on top of a track as loud as the others
+            cmd += ["-filter_complex", f"[0:a:0]{level},{audio_filter}", "-map", "[out]"]
         else:
             cmd += [
-                "-vn",  # No video
+                "-map", "0:a:0",
+                "-af", level,
                 "-ar", "44100",  # Sample rate
                 "-ac", "2",  # Stereo
-            ]
+            ]  # fmt: skip
         cmd += [
             "-b:a", bitrate,  # Target bitrate
             "-map_metadata", "0",  # Copy metadata
@@ -258,6 +351,8 @@ class AudioCache:
             )
             os.replace(partial_path, cache_path)
             self.logger.debug(f"Successfully cached: {cache_path}")
+            # The version made before the level was even is not played any more
+            cache_path.with_name(cache_path.name.replace(EVEN_SUFFIX, "")).unlink(missing_ok=True)
             return cache_path
 
         except subprocess.CalledProcessError as e:

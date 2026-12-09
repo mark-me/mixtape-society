@@ -255,6 +255,7 @@ class CacheWorker:
             self.logger.info("All caches are up-to-date")
             return {}
 
+        self.logger.info(f"Making {len(files_to_regenerate)} cached versions of mixtape tracks in the background")
         results = {}
 
         for path, quality in files_to_regenerate:

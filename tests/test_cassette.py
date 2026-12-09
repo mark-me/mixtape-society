@@ -43,7 +43,6 @@ def cache(tmp_path):
 def test_the_cassette_version_is_made_for_mp3_too(tmp_path, cache):
     source = _make_audio(tmp_path / "song.mp3", "sine=frequency=440:duration=2")
 
-    assert cache.transcode_file(source, "medium") == source
     cassette = cache.transcode_file(source, "cassette")
     assert cassette != source
     assert cassette.is_file()
@@ -98,6 +97,7 @@ def test_a_file_being_written_is_not_served_as_cached(tmp_path, cache, monkeypat
         return subprocess.CompletedProcess(cmd, 0)
 
     monkeypatch.setattr(audio_cache_module.subprocess, "run", ffmpeg)
+    monkeypatch.setattr(cache, "measure_loudness", lambda path: None)
     cache.transcode_file(source, "cassette")
 
     assert seen == {"cached while writing": False, "final file while writing": False}
@@ -117,6 +117,7 @@ def test_two_jobs_making_the_same_file_do_not_write_into_each_other(tmp_path, ca
         return subprocess.CompletedProcess(cmd, 0)
 
     monkeypatch.setattr(audio_cache_module.subprocess, "run", ffmpeg)
+    monkeypatch.setattr(cache, "measure_loudness", lambda path: None)
     jobs = [threading.Thread(target=cache.transcode_file, args=(source, "cassette", True)) for _ in range(2)]
     for job in jobs:
         job.start()
@@ -129,8 +130,8 @@ def test_two_jobs_making_the_same_file_do_not_write_into_each_other(tmp_path, ca
 
 
 def test_clearing_removes_files_left_by_interrupted_jobs(cache):
-    left = cache.cache_dir / "abc_cassette_192k.mp3.x1.part"
-    writing = cache.cache_dir / "abc_cassette_192k.mp3.x2.part"
+    left = cache.cache_dir / "abc_cassette_192k_even.mp3.x1.part"
+    writing = cache.cache_dir / "abc_cassette_192k_even.mp3.x2.part"
     for path in (left, writing):
         path.write_bytes(b"half")
     two_hours_ago = time.time() - 7200
