@@ -27,7 +27,6 @@ Your mixtapes should never be locked in.
 - ✅ Backup of all mixtapes, their covers and preferences as a `.zip`, and restoring it on this server or another
 - ✅ M3U export of a mixtape, for use in other players
 - ✅ Keyboard shortcuts in the player
-- Import of an M3U playlist as a new mixtape
 - ✅ Refuse oversized uploads early (`MAX_CONTENT_LENGTH`), before a cover or a backup is read
 
 ### 🔊 v0.11.0 · Sound
