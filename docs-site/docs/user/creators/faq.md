@@ -214,7 +214,7 @@ New files won't appear until you resync your library.
 
 ### Can I have multiple music libraries?
 
-**Currently:** Only one music library path is supported per server instance.
+Mixtape Society has one music library per server.
 
 **Workaround:**
 
