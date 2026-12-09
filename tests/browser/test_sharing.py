@@ -1,0 +1,90 @@
+"""The owner shares a mixtape, as a link or as a gift, and a listener opens it."""
+
+import pytest
+from playwright.sync_api import Page, expect
+
+from conftest import PASSWORD, SLUG, open_player, settle, wait_until_playing
+
+# Keeps what the page copies, as the clipboard can't be read in every browser
+RECORD_COPIES = """
+Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text) => { window.__copied = text; } },
+    configurable: true,
+});
+"""
+
+
+@pytest.fixture
+def owner(context, page: Page, app_url: str) -> Page:
+    context.add_init_script(RECORD_COPIES)
+    page.goto(f"{app_url}/")
+    page.fill("input[name=password]", PASSWORD)
+    page.press("input[name=password]", "Enter")
+    page.wait_for_url("**/mixtapes/**")
+    return page
+
+
+def open_share_dialog(owner: Page) -> None:
+    owner.click(f'.qr-share-btn[data-slug="{SLUG}"]')
+    expect(owner.locator("#qrShareModal")).to_be_visible()
+
+
+def copied_link(owner: Page) -> str:
+    owner.click("#qr-copy-link-btn")
+    owner.wait_for_function("() => window.__copied")
+    return owner.evaluate("() => window.__copied")
+
+
+def test_the_share_dialog_shows_a_qr_code(owner: Page):
+    open_share_dialog(owner)
+
+    qr = owner.locator("#qr-code-img")
+    expect(qr).to_be_visible()
+    owner.wait_for_function("() => document.getElementById('qr-code-img').naturalWidth > 0")
+
+
+def test_a_listener_plays_the_shared_link(owner: Page, browser, app_url: str):
+    open_share_dialog(owner)
+    link = copied_link(owner)
+    assert link == f"{app_url}/play/share/{SLUG}"
+
+    # Someone else, who has never logged in
+    listener_context = browser.new_context()
+    try:
+        listener = listener_context.new_page()
+        open_player(listener, link)
+        listener.click("#big-play-btn")
+        wait_until_playing(listener, "First")
+    finally:
+        listener_context.close()
+
+
+def test_a_gift_is_unwrapped_and_played(owner: Page, browser):
+    open_share_dialog(owner)
+    owner.click("#gift-share-tab")
+    owner.fill("#gift-receiver-name-modal", "Sam")
+    owner.fill("#gift-note-modal", "For the long drive")
+    link = copied_link(owner)
+    assert "/play/gift-playful/" in link and "to=Sam" in link
+
+    listener_context = browser.new_context()
+    try:
+        listener = listener_context.new_page()
+        errors = []
+        listener.on("pageerror", lambda error: errors.append(str(error)))
+        listener.goto(link)
+        expect(listener.locator(".receiver")).to_have_text("For Sam")
+
+        # The box keeps bouncing, so it is never still enough for an ordinary click
+        listener.click("#gift-image", force=True)
+        listener.locator("#cover-reveal").click()
+        expect(listener.locator("#message-screen")).to_contain_text("For the long drive")
+        listener.click("#play-btn")
+
+        listener.wait_for_url(f"**/play/share/{SLUG}**")
+        settle(listener)
+        listener.click("#big-play-btn")
+        wait_until_playing(listener, "First")
+        assert not errors, f"Errors in the page: {errors}"
+    finally:
+        listener_context.close()

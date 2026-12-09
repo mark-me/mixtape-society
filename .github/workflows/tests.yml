@@ -40,3 +40,42 @@ jobs:
 
       - name: Run tests
         run: uv run --locked python -m pytest
+
+  # Drives a real browser through the main flows: playing, seeking, playing offline and sharing.
+  # Some faults in the player only show in a browser, and they differ between browsers.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # As in the tests job; ffmpeg also makes the tracks of the test mixtape.
+      - name: Install system packages
+        timeout-minutes: 5
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get $APT update
+          sudo apt-get $APT install -y --no-install-recommends libcairo2 ffmpeg
+
+      # The browser and the system libraries it needs, which Playwright installs with apt.
+      - name: Install the browser
+        timeout-minutes: 8
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: uv run --locked --group browser python -m playwright install --with-deps "$BROWSER"
+
+      - name: Run the browser tests
+        env:
+          MIXTAPE_BROWSER: ${{ matrix.browser }}
+        run: uv run --locked --group browser python -m pytest tests/browser

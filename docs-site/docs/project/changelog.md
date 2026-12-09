@@ -10,6 +10,16 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### 🔧 Changed
+
+- Pull requests run browser tests in Chromium and Firefox: a listener plays a mixtape, skips, seeks and plays on to the next track, plays it again offline, and opens a shared link and a gift
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.10.0...master)
+
+---
+
 ## 📦 v0.10.0
 
 <span class="md-tag">Release</span>
