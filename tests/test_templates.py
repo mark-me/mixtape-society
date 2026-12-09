@@ -185,3 +185,43 @@ def test_the_database_error_page_has_the_marker_that_opens_the_recovery_modal():
     page = (SRC / "templates" / "database_error.html").read_text()
     assert "getElementById('database-corruption-detected')" in script
     assert 'id="database-corruption-detected"' in page
+
+
+
+_CLICK = r"""\s*\??\.\s*(?:addEventListener\(\s*['"]click|onclick\s*=)"""
+
+
+def _has_a_click_handler(button: str, scripts: list[str]) -> bool:
+    quoted = rf"""['"`]#?{re.escape(button)}['"`]"""
+    for text in scripts:
+        # Looked up and given a handler in one statement
+        if re.search(quoted + r"\s*\)" + _CLICK, text):
+            return True
+        # Looked up into a name that gets a handler
+        for name in re.findall(r"(?:const|let|var)\s+(\w+)\s*=[^;\n]*?" + quoted, text):
+            if re.search(rf"\b{name}" + _CLICK, text):
+                return True
+        # Handed to the share code, which gives each button it selects a handler (qrShare.js)
+        if re.search(r"shareButtonSelector:\s*" + quoted, text):
+            return True
+    return False
+
+
+def _buttons_without_a_click_handler() -> list[str]:
+    # The pages have no inline scripts (the security policy forbids them), so a button with an id
+    # and no Bootstrap or form behaviour of its own does something only if a script handles its click
+    scripts = [p.read_text() for p in (SRC / "static" / "js").rglob("*.js") if "vendor" not in p.parts]
+    dead = []
+    for template in sorted((SRC / "templates").glob("*.html")):
+        for tag in re.findall(r"<button\b[^>]*>", template.read_text(), re.S):
+            found = re.search(r'\bid="([^"{}]+)"', tag)
+            if not found or re.search(r'data-bs-(?:toggle|dismiss|target)=|type="submit"', tag):
+                continue
+            if not _has_a_click_handler(found.group(1), scripts):
+                dead.append(f"{template.name}: {found.group(1)}")
+    return dead
+
+
+def test_every_button_has_a_click_handler():
+    # "Play mixtape" lost its handler in a refactor and did nothing for months, unnoticed
+    assert _buttons_without_a_click_handler() == []

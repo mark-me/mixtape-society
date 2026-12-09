@@ -363,6 +363,8 @@ export function initPlayerControls() {
         playbackManager.stop();
         uiManager.hidePlayer();
         uiManager.setActiveTrack(null);
+        // A paused player sends no pause event when it stops, so the play buttons are reset here
+        syncPlayIcons();
         
         if (isAndroidAutoConnected()) {
             clearAndroidAutoMediaSession();
