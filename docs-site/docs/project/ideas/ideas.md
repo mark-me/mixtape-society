@@ -47,16 +47,6 @@ Image validation improvements:
 
 - Async I/O with aiofiles
 
-## 👥 Multi-Library & Users
-
-- Support multiple MUSIC_ROOT paths
-
-## 📦 Backup & Portability
-
-- One-click export (all mixtapes + covers as .zip)
-- M3U export for other players
-- Import from M3U playlists
-
 ## 🛠️ Developer Experience
 
 - Healthcheck endpoint for Docker/Kubernetes
