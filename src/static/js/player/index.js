@@ -8,6 +8,7 @@ import { initQRShare } from '../common/qrShare.js';
 import { initializeCast, loadPlaylistAndCast, extractTracksFromDOM, stopCasting } from './chromecast.js';
 import { initSleepTimer } from './sleepTimer.js';
 import { initKeyboardShortcuts } from './keyboardShortcuts.js';
+import { initCoverLightbox } from './coverLightbox.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize adaptive theming first (before other UI elements render)
@@ -25,6 +26,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Keyboard shortcuts: space, arrows, J/K/L, M, S, R, T and 0-9
     initKeyboardShortcuts();
+
+    // A click on a cover shows it large
+    initCoverLightbox();
 
     // Initialize QR share for player page
     // Share button is the big play button companion

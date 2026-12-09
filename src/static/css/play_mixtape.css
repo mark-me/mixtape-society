@@ -715,3 +715,35 @@ html[data-bs-theme="dark"] .quality-menu {
     border-top: 1px solid var(--bs-border-color);
     font-size: 0.85rem;
 }
+
+/* --- A cover that opens large --- */
+.cover-zoom-btn {
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    line-height: 0;
+}
+
+.cover-zoom-btn:focus-visible {
+    outline: 3px solid var(--bs-focus-ring-color, rgba(13, 110, 253, 0.5));
+    outline-offset: 3px;
+    border-radius: var(--bs-border-radius);
+}
+
+#bottom-now-cover {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+}
+
+.cover-modal-img {
+    max-height: 80vh;
+    cursor: zoom-out;
+}
+
+/* Darker than other dialogs, so the cover stands out and the white close button and caption show */
+#coverModal {
+    background: rgba(0, 0, 0, 0.6);
+}

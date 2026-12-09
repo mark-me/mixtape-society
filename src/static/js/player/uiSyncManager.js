@@ -33,9 +33,19 @@ export class UISyncManager {
         }
         
         const coverImg = track.querySelector('.track-cover');
-        if (coverImg && this.bottomCover) {
-            this.bottomCover.src = coverImg.src;
-            this.bottomCover.alt = track.dataset.title || 'Album Cover';
+        if (this.bottomCover) {
+            const coverBtn = this.bottomCover.closest('.cover-zoom-btn');
+            if (coverImg) {
+                this.bottomCover.src = coverImg.src;
+                this.bottomCover.alt = `Cover of ${track.dataset.album || track.dataset.title || 'the album'}`;
+            }
+            if (coverBtn) {
+                // The large cover shows what plays: the track, by its artist, from its album
+                const artist = track.dataset.artist || '';
+                const album = track.dataset.album || '';
+                coverBtn.dataset.caption = [track.dataset.title, artist, album].filter(Boolean).join(' · ');
+                coverBtn.hidden = !coverImg;
+            }
         }
     }
     

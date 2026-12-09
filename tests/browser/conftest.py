@@ -21,6 +21,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from playwright.sync_api import Error, Page, sync_playwright
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,11 +29,14 @@ PASSWORD = "browser-test-password"
 SLUG = "browser-test"
 SECONDS = 5
 TRACKS = ["First", "Second", "Third"]
+# The album's cover as the collection keeps it: its folder, with "/" as "_"
+ALBUM_COVER = "covers/Tester_Browser Album.jpg"
 
 
 def _make_tracks(folder: Path) -> list[dict]:
     """Writes the tracks as FLAC files, each a tone of its own, and returns them as a mixtape has them."""
     folder.mkdir(parents=True)
+    Image.new("RGB", (600, 600), "crimson").save(folder / "cover.jpg")
     tracks = []
     for number, title in enumerate(TRACKS, start=1):
         name = f"{number:02d} {title}.flac"
@@ -53,7 +57,7 @@ def _make_tracks(folder: Path) -> list[dict]:
             "duration": f"0:{SECONDS:02d}",
             "path": f"Tester/Browser Album/{name}",
             "filename": name,
-            "cover": None,
+            "cover": ALBUM_COVER,
         })  # fmt: skip
     return tracks
 
@@ -90,14 +94,15 @@ def app_url(tmp_path_factory) -> str:
     root = tmp_path_factory.mktemp("browser")
     music, data = root / "music", root / "data"
     tracks = _make_tracks(music / "Tester" / "Browser Album")
-    (data / "mixtapes").mkdir(parents=True)
+    (data / "mixtapes" / "covers").mkdir(parents=True)
+    Image.new("RGB", (800, 800), "teal").save(data / "mixtapes" / "covers" / f"{SLUG}.jpg")
     (data / "mixtapes" / f"{SLUG}.json").write_text(
         json.dumps({
             "title": "Browser test",
             "liner_notes": "Made by the browser tests",
             "created_at": "2026-01-01T12:00:00",
             "updated_at": "2026-01-01T12:00:00",
-            "cover": None,
+            "cover": f"covers/{SLUG}.jpg",
             "tracks": tracks,
         })  # fmt: skip
     )

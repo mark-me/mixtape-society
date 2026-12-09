@@ -27,7 +27,7 @@ How a mixtape sounds from start to finish.
 - ✅ Browser tests in CI for the main flows: playing, seeking, playing offline, sharing. Two faults in the player were only found by testing in a browser, the features below change the player, and they are needed before 1.0 can promise that an update is safe
 - ✅ Even volume across a mixtape: tracks from many albums differ in loudness. Even them out, either when the audio cache makes a version (ffmpeg's `loudnorm`) or in the player from ReplayGain tags
 - Smooth transitions between tracks: gapless, or a short crossfade for a cassette feel
-- Click on the cover in the player to see it large
+- ✅ Click on the cover in the player to see it large
 
 ### 🎉 v1.0.0 · Sharing, and a promise
 

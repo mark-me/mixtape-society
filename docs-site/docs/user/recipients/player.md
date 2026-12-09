@@ -410,19 +410,12 @@ Minimize the browser and controls work from background:
 
 ## 🎨 Visual Features
 
-### Album Art Display
+### Album Art Display {#covers}
 
-**Desktop:**
-
-- Large, prominent display
-- Click to expand (if supported)
-- Shows during playback
-
-**Mobile:**
-
-- Optimized for screen size
-- Visible on lock screen
-- Shows in notifications
+- **The mixtape's cover** sits at the top of the page. Click or tap it to see it large.
+- **The cover of the track that plays** shows in the player bar at the bottom, next to the title. Click or tap it to see the album's cover large, with the track, artist and album under it.
+- **Close the large cover** by clicking it, with the ✕, or with Escape.
+- **On a phone**, the cover of the track that plays also shows on the lock screen and in the notifications.
 
 ### Track Listing
 
