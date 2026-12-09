@@ -71,7 +71,7 @@ class PWAManager {
             console.log('✅ Service Worker registered:', registration.scope);
 
             // Check for updates on page load
-            registration.update();
+            this.checkForUpdate();
 
         } catch (error) {
             console.error('❌ Service Worker registration failed:', error);
@@ -195,13 +195,23 @@ class PWAManager {
     }
 
     /**
+     * Asks the server for a new version of the service worker. Without a connection, or when
+     * the registration changed meanwhile, the check fails; the next one tries again.
+     */
+    checkForUpdate() {
+        this.swRegistration?.update().catch(error => {
+            console.warn('Could not check for a new version of the app:', error.message);
+        });
+    }
+
+    /**
      * Setup periodic update checks
      */
     setupUpdateChecks() {
         // Check for updates every hour
         setInterval(() => {
             if (this.swRegistration) {
-                this.swRegistration.update();
+                this.checkForUpdate();
             }
         }, 60 * 60 * 1000); // 1 hour
     }

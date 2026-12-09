@@ -25,6 +25,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The player page reloaded when its service worker took over: on a first visit, and after every new version of the app, also while music was playing, which stopped it. A new version now shows a message with a button to reload when you choose
 - A click on Play or on a track before the player had loaded did nothing; the play buttons are now disabled until the player is ready
+- A check for a new version of the app that failed, without a connection for instance, left an error in the page; the next check now simply tries again
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.10.0...master)
 
