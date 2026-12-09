@@ -18,11 +18,14 @@ from flask import (
     url_for,
 )
 
+from werkzeug.exceptions import RequestEntityTooLarge
+
 from auth import check_auth, require_auth
 from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
 from mixtape_manager.portability import BackupError, restore_backup, write_backup
 from preferences import PreferencesManager
+from security import allow_upload, upload_too_large
 from utils import get_version
 
 # A backup larger than this is refused before it is read
@@ -177,6 +180,7 @@ def create_browser_blueprint(
         )
 
     @browser.route("/backup/restore", methods=["POST"])
+    @allow_upload(MAX_BACKUP_UPLOAD)
     @require_auth
     def restore() -> Response:
         """
@@ -188,12 +192,9 @@ def create_browser_blueprint(
         Returns:
             Response: A redirect to the browse page.
         """
-        # Checked before the upload is read, which reading request.files would do
-        too_large = (request.content_length or 0) > MAX_BACKUP_UPLOAD
-        upload = None if too_large else request.files.get("backup")
-        if too_large:
-            outcome = {"error": "This backup is larger than the app accepts"}
-        elif not upload or not upload.filename:
+        # A backup larger than allow_upload lets in never gets here: see restore_too_large
+        upload = request.files.get("backup")
+        if not upload or not upload.filename:
             outcome = {"error": "Choose a backup file to restore"}
         else:
             preferences = PreferencesManager(data_root=current_app.config["DATA_ROOT"], logger=logger)
@@ -221,6 +222,16 @@ def create_browser_blueprint(
                     f"{len(result.invalid)} invalid, {len(result.missing_tracks)} with missing tracks"
                 )
         flash(json.dumps(outcome), "restore")
+        return redirect(url_for("browse_mixtapes.browse"))
+
+    @browser.errorhandler(RequestEntityTooLarge)
+    def restore_too_large(error: RequestEntityTooLarge):
+        """
+        Shows a backup that is too large on the browse page, as the other restore outcomes are.
+        """
+        if request.endpoint != "browse_mixtapes.restore":
+            return upload_too_large(error)
+        flash(json.dumps({"error": "This backup is larger than the app accepts"}), "restore")
         return redirect(url_for("browse_mixtapes.browse"))
 
     def _track_lookup():

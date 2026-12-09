@@ -28,7 +28,7 @@ Your mixtapes should never be locked in.
 - ✅ M3U export of a mixtape, for use in other players
 - ✅ Keyboard shortcuts in the player
 - Import of an M3U playlist as a new mixtape
-- Refuse oversized uploads early (`MAX_CONTENT_LENGTH`), before a cover or a backup is read
+- ✅ Refuse oversized uploads early (`MAX_CONTENT_LENGTH`), before a cover or a backup is read
 
 ### 🔊 v0.11.0 · Sound
 

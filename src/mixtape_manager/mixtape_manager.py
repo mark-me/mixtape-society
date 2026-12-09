@@ -11,6 +11,10 @@ from PIL import Image
 from common.logging import Logger, NullLogger
 from musiclib import MusicCollection
 
+# A cover with more pixels than this is refused before it is decoded: a small file can unpack
+# into an image far too large for memory. 50 million is more than any camera photo.
+MAX_COVER_PIXELS = 50_000_000
+
 
 class MixtapeManager:
     """Manages mixtape files and their associated cover images.
@@ -346,6 +350,11 @@ class MixtapeManager:
         try:
             _, b64data = cover_data.split(",", 1)
             image = Image.open(BytesIO(b64decode(b64data)))
+            # Opening reads only the header, so the size is known before the pixels are decoded
+            width, height = image.size
+            if width * height > MAX_COVER_PIXELS:
+                self._logger.warning(f"Cover for {slug} refused: {width}x{height} pixels is too large")
+                return None
 
             # Convert to RGB mode for JPEG compatibility
             # Handle transparency by adding white background

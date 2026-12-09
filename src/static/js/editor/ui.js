@@ -8,6 +8,9 @@ export let hasUnsavedChanges = false;
 let isSaving = false;
 let coverDataUrl = null;
 
+// The largest cover image the editor sends: a save holds it as text, a third larger
+const MAX_COVER_BYTES = 32 * 1024 * 1024;
+
 /**
  * Helper: mark the UI as "unsaved" and update the Save button badge
  */
@@ -79,6 +82,16 @@ export function initUI() {
             showAlert({
                 title: "Invalid File",
                 message: "Please upload a valid image file (jpg, png, gif, webp)."
+            });
+            coverInput.value = "";
+            return;
+        }
+
+        // Refused here, rather than by the server after the whole image was sent
+        if (file.size > MAX_COVER_BYTES) {
+            showAlert({
+                title: "Image Too Large",
+                message: "Please choose an image of at most 32 MB."
             });
             coverInput.value = "";
             return;

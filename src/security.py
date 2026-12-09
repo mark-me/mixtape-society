@@ -3,8 +3,9 @@ import logging
 import re
 from urllib.parse import urlsplit
 
-from flask import Flask, Response, abort, request
+from flask import Flask, Response, abort, current_app, jsonify, request
 from flask_limiter import Limiter
+from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 logger = logging.getLogger(__name__)
@@ -58,7 +59,60 @@ def register_security(app: Flask) -> None:
         app: The Flask application.
     """
     app.before_request(reject_other_sites)
+    app.before_request(refuse_oversized_uploads)
     app.after_request(add_security_headers)
+    app.register_error_handler(RequestEntityTooLarge, upload_too_large)
+
+
+def allow_upload(max_bytes: int):
+    """
+    Lets a route take a larger request body than the app's MAX_CONTENT_LENGTH.
+
+    Put it right below the route decorator, so it marks the function the route calls.
+
+    Args:
+        max_bytes: The largest body the route takes.
+    """
+
+    def mark(view):
+        view.max_upload_bytes = max_bytes
+        return view
+
+    return mark
+
+
+def refuse_oversized_uploads() -> None:
+    """
+    Refuses a request whose body is larger than its route takes, before any of it is read.
+
+    The limit is the app's MAX_CONTENT_LENGTH, or what the route allows with allow_upload. A body
+    sent without a length is cut off at the same limit while it is read.
+    """
+    view = current_app.view_functions.get(request.endpoint)
+    limit = getattr(view, "max_upload_bytes", None)
+    if limit is not None:
+        request.max_content_length = limit
+    limit = request.max_content_length
+    if limit is not None and (request.content_length or 0) > limit:
+        abort(413)
+
+
+def upload_too_large(error: RequestEntityTooLarge):
+    """
+    Tells the sender the upload was too large, as JSON to the app's own scripts.
+    """
+    limit = request.max_content_length
+    message = "The upload is too large"
+    if limit:
+        message += f": the app takes at most {limit // (1024 * 1024)} MB"
+    wants_json = (
+        request.is_json
+        or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or request.accept_mimetypes.best == "application/json"
+    )
+    if wants_json:
+        return jsonify({"error": message}), 413
+    return Response(message, status=413, mimetype="text/plain")
 
 
 def trust_proxies(app: Flask, count: int) -> None:

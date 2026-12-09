@@ -43,6 +43,10 @@ class BaseConfig:
     # at 0 when the app is reached directly, or visitors could make up their own address.
     TRUSTED_PROXIES = int(os.getenv("TRUSTED_PROXIES") or 0)
 
+    # The largest request body the app reads, such as a mixtape with its cover. Larger ones are
+    # refused before they are read; a route can allow more with security.allow_upload.
+    MAX_CONTENT_LENGTH = 64 * 1024 * 1024
+
     # Session cookie. Secure is opt-in: many installs run on plain HTTP in a home network,
     # where a Secure cookie would make logging in impossible.
     SESSION_COOKIE_SAMESITE = "Lax"
