@@ -23,6 +23,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- Each time a track started, the server read the whole file into memory to send it, for every listener; it now sends it from the file in parts. Asking for the last part of a track (as some players do to read its tags) or for more than there is now gets that part too, rather than the wrong bytes or an error
 - The "Play mixtape" button on a shared mixtape did nothing; it starts the mixtape again, and pauses and resumes it, and says which it will do ("Play mixtape", "Pause" or "Resume")
 - Seeking or skipping in a track the player had not saved yet made the browser fetch the whole track again each time, and could report an unexpected error in the service worker; the player now gets that part of the track straight from the server, while the whole track is saved once in the background for offline play
 - A notice that was closed while another was showing caused an error, and a visitor's player asked for the gift settings of the mixtape's maker, which only the maker has

@@ -93,23 +93,20 @@ def create_play_blueprint(
         # Determine which file to serve (cached or original)
         serve_path = _get_serving_path(original_path, quality, audio_cache, logger)
 
-        mime_type = _guess_mime_type(serve_path)
-        file_size = serve_path.stat().st_size
-
-        if range_header := request.headers.get("Range"):
-            response = _handle_range_request(serve_path, mime_type, range_header, file_size)
-            if stand_in:
-                response.headers["Cache-Control"] = "no-store"
-            return response
-
-        # Full file request
+        # One answer for a whole file and a part of one (the Range the player asks for as it plays
+        # and seeks): Werkzeug streams the part from the file in chunks, rather than reading it into
+        # memory, and answers a range it cannot give with 416.
         response = send_file(
-            serve_path, mimetype=mime_type, download_name=serve_path.name
+            serve_path,
+            mimetype=_guess_mime_type(serve_path),
+            download_name=serve_path.name,
+            conditional=True,
+            etag=True,
         )
         response.headers["Accept-Ranges"] = "bytes"
         response.headers["Access-Control-Allow-Origin"] = "*"
         response.headers["Access-Control-Expose-Headers"] = (
-            "Content-Type, Accept-Encoding, Range"
+            "Content-Type, Accept-Encoding, Range, Content-Range"
         )
         response.headers["Cache-Control"] = "no-store" if stand_in else "public, max-age=3600"
         return response
@@ -218,51 +215,6 @@ def create_play_blueprint(
             ".opus": "audio/ogg",
             ".mp3": "audio/mpeg",
         }.get(suffix, "application/octet-stream")
-
-    def _handle_range_request(
-        full_path: Path, mime_type: str, range_header: str, file_size: int
-    ) -> Response:
-        """
-        Handle HTTP range requests for audio seeking.
-
-        Args:
-            full_path: Path to the audio file.
-            mime_type: MIME type of the file.
-            range_header: The Range header value from the request.
-            file_size: Total size of the file in bytes.
-
-        Returns:
-            Response with partial content (206) or error response.
-        """
-        try:
-            range_match = range_header.replace("bytes=", "")
-            byte1_str, byte2_str = (range_match.split("-") + [""])[:2]
-            byte1 = int(byte1_str) if byte1_str else 0
-            byte2 = int(byte2_str) if byte2_str else file_size - 1
-
-            if byte1 >= file_size or byte2 >= file_size or byte1 < 0 or byte2 < byte1:
-                return Response("Range Not Satisfiable", 416)
-
-            length = byte2 - byte1 + 1
-
-            with open(full_path, "rb") as f:
-                f.seek(byte1)
-                data = f.read(length)
-
-            rv = Response(data, 206, mimetype=mime_type, direct_passthrough=True)
-            rv.headers.update(
-                {
-                    "Content-Range": f"bytes {byte1}-{byte2}/{file_size}",
-                    "Accept-Ranges": "bytes",
-                    "Content-Length": str(length),
-                    "Access-Control-Allow-Origin": "*",
-                    "Access-Control-Expose-Headers": "Content-Type, Accept-Encoding, Range",
-                    "Cache-Control": "public, max-age=3600",
-                }
-            )
-            return rv
-        except (ValueError, OSError):
-            abort(500)
 
     @play.route("/share/<slug>")
     def public_play(slug: str) -> Response:
