@@ -33,18 +33,28 @@ Your mixtapes should never be locked in.
 
 How a mixtape sounds from start to finish.
 
-- Browser tests in CI for the main flows: playing, seeking, playing offline, sharing. Two faults in the player were only found by testing in a browser, and the features below change the player
+- Browser tests in CI for the main flows: playing, seeking, playing offline, sharing. Two faults in the player were only found by testing in a browser, the features below change the player, and they are needed before 1.0 can promise that an update is safe
 - Even volume across a mixtape: tracks from many albums differ in loudness. Even them out, either when the audio cache makes a version (ffmpeg's `loudnorm`) or in the player from ReplayGain tags
 - Smooth transitions between tracks: gapless, or a short crossfade for a cassette feel
 - Click on the cover in the player to see it large
 
-### 💬 v0.12.0 · Sharing
+### 🎉 v1.0.0 · Sharing, and a promise
 
+From 1.0 on, an update does not break what you have: a link you gave away keeps working, your mixtapes and backups keep opening, and an install keeps running with the same settings. Until then, anything may still change.
+
+Sharing:
+
+- Withdraw a share link, or let it expire after a time. Sharing is what the app is for, and a link once given away can't be taken back yet
 - The phone's own share sheet (Web Share API) on the share button
-- Withdraw a share link, or let it expire after a time
 - Embed a mixtape on another site (iframe)
 
-### 🖼️ v0.13.0 · Browsing & housekeeping
+The promise:
+
+- A test that upgrades the data of the previous release (mixtapes, covers, preferences) and checks that every mixtape still opens and plays; a change to how a mixtape is stored comes with a migration
+- The guides describe what the app does, and nothing it doesn't: every promised feature checked against the app
+- A page for developers and self-hosters on what stays stable: the share and play URLs, the mixtape and backup formats, the environment variables and the folders in `DATA_ROOT`. These change only in a new major version
+
+### 🖼️ v1.1.0 · Browsing & housekeeping
 
 - Smaller covers on the browse page, made by size as the cover cache already does for album covers
 - A "random mixtape" button on the browse page
