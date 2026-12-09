@@ -259,12 +259,27 @@ Prefer VLC, mpv, foobar2000 or another player? Under the buttons at the top of t
 
 ---
 
-## ⌨️ Keyboard Shortcuts (Desktop)
+## ⌨️ Keyboard Shortcuts (Desktop) {#shortcuts}
 
-Master these shortcuts for effortless control:
+On a computer you can control the player from the keyboard:
 
 | Key | Action |
 | --- | ------ |
+| **Space** or **K** | Play or pause |
+| **→** or **L** | Next track |
+| **←** or **J** | Previous track |
+| **M** | Mute or unmute |
+| **S** | Shuffle on or off |
+| **R** | Next repeat mode |
+| **T** | Open the sleep timer |
+| **0**–**9** | Jump within the track: 0 is the start, 5 halfway, 9 at 90% |
+
+The shortcuts wait while you type in a field or have a dialog open. When a button has the focus, Space presses that button, as it does everywhere on the web. While you cast to a Chromecast, **M** and **0**–**9** do nothing: use the volume and position on the cast device.
+
+!!! tip "Power User"
+    Once you learn the shortcuts, you can control playback without touching your mouse!
+
+--- | ------ |
 | **Space** | Play/Pause |
 | **→** | Next track |
 | **←** | Previous track |

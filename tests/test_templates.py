@@ -225,3 +225,15 @@ def _buttons_without_a_click_handler() -> list[str]:
 def test_every_button_has_a_click_handler():
     # "Play mixtape" lost its handler in a refactor and did nothing for months, unnoticed
     assert _buttons_without_a_click_handler() == []
+
+
+def test_each_button_a_keyboard_shortcut_presses_is_on_the_player(app, mixtape):
+    # A shortcut presses a button by its id; a renamed button would leave the key doing nothing
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+    script = (SRC / "static" / "js" / "player" / "keyboardShortcuts.js").read_text()
+    pressed = set(re.findall(r"""^\s+(?:'[^']+'|\w+): '([\w-]+)',$""", script, re.MULTILINE))
+    pressed |= set(re.findall(r"getElementById\('([^']+)'\)", script))
+    missing = sorted(i for i in pressed if f'id="{i}"' not in page)
+    assert pressed and not missing, f"Not on the player: {missing}"
+    assert "initKeyboardShortcuts();" in (SRC / "static" / "js" / "player" / "index.js").read_text()
