@@ -242,6 +242,11 @@
                             <span class="btn-text">Download for Offline</span>
                         </button>
                     </div>
+                    <p class="small mt-3 mb-0">
+                        <a href="{{ url_for('play.playlist', slug=mixtape.slug) }}" class="link-secondary" download>
+                            <i class="bi bi-music-note-list me-1"></i>Playlist for another player (.m3u8)</a>
+                        {{ help_button('player.playlist', 'Help with the playlist') }}
+                    </p>
                 </div>
 
                     <!-- Tracklist -->

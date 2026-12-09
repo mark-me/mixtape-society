@@ -10,6 +10,17 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### ✨ Added
+
+- Backup of your mixtapes: from the Backup menu on My Mixtapes you download all mixtapes, their covers and your gift preferences as one `.zip`, and restore it on this server or another. A restore never overwrites: mixtapes that are already there are left as they are, and it tells you which tracks of the restored mixtapes are not in this server's music library
+- A playlist (`.m3u8`) of a mixtape, from the player page or the mixtape's card, to play it in another player such as VLC; it links to the tracks on the server
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...master)
+
+---
+
 ## 📦 v0.9.5
 
 <span class="md-tag">Release</span>

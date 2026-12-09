@@ -253,6 +253,12 @@ In cassette mode, the mixtape also sounds like a cassette: a TDK D90, with soft 
 
 ---
 
+## 🎶 Play in Your Own Player {#playlist}
+
+Prefer VLC, mpv, foobar2000 or another player? Under the buttons at the top of the mixtape's page, **Playlist for another player (.m3u8)** downloads the mixtape as a playlist. Open it in your player: each track streams from the mixtape's server, just as it does here, so the server has to be reachable while you listen.
+
+---
+
 ## ⌨️ Keyboard Shortcuts (Desktop)
 
 Master these shortcuts for effortless control:

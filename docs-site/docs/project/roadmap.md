@@ -22,8 +22,6 @@ Where Mixtape Society is heading. What has been built is in the [changelog](chan
 
 Your mixtapes should never be locked in.
 
-- One-click export of all mixtapes with their cover art and liner notes as a `.zip`, and import of such a file
-- M3U export of a mixtape, for use in other players
 - Import of an M3U playlist as a new mixtape
 
 ### 🔊 Even volume across a mixtape

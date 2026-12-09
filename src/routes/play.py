@@ -1,6 +1,8 @@
 import json
 import mimetypes
 import os
+import re
+from io import BytesIO
 from pathlib import Path
 
 from flask import (
@@ -12,12 +14,14 @@ from flask import (
     request,
     send_file,
     send_from_directory,
+    url_for,
 )
 
 from audio_cache import AudioCache, QualityLevel
 from auth import check_auth, require_auth
 from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
+from mixtape_manager.portability import m3u_playlist
 
 
 def create_play_blueprint(
@@ -234,6 +238,37 @@ def create_play_blueprint(
         if not mixtape:
             abort(404)
         return render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    @play.route("/share/<slug>/playlist.m3u8")
+    def playlist(slug: str) -> Response:
+        """
+        Sends a mixtape as an M3U playlist, to play it in another player (VLC, mpv, foobar2000).
+
+        Each track is a link to its stream here, so the playlist plays on any device that can
+        reach this server, for the owner and for listeners alike: a mixtape's tracks may be
+        streamed without a login.
+
+        Args:
+            slug: The unique identifier for the mixtape.
+
+        Returns:
+            Response: The playlist as a UTF-8 .m3u8 download, or 404 if there is no such mixtape.
+        """
+        mixtape = mixtape_manager.get(slug)
+        if not mixtape:
+            abort(404)
+        text = m3u_playlist(
+            mixtape, lambda path: url_for("play.stream_audio", file_path=path, _external=True)
+        )
+        name = " ".join(re.sub(r"[^\w\s-]", "", mixtape.get("title") or "").split()) or slug
+        response = send_file(
+            BytesIO(text.encode("utf-8")),
+            mimetype="audio/x-mpegurl",
+            as_attachment=True,
+            download_name=f"{name}.m3u8",
+        )
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @play.route("/gift-playful/<slug>")
     def gift_playful(slug: str) -> Response:
