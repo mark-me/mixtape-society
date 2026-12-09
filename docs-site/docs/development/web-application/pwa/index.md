@@ -371,28 +371,22 @@ await pwaManager.clearCache('all');
 
 ### Service Worker Updates
 
-#### Automatic Detection
+The service worker activates as soon as it is installed (`skipWaiting` in its install step) and takes over the open player pages (`clients.claim`). `pwa-manager.js` never reloads a page for this, as a reload would stop the music:
+
+- **First visit:** the page had no service worker yet. It works the same once the worker takes over, so nothing happens.
+- **New version:** the page was already run by a service worker. It keeps running on what it loaded, and a toast says that a new version is ready, with a **Reload** button. The listener chooses when.
 
 ```javascript
-registration.addEventListener('updatefound', () => {
-    const newWorker = registration.installing;
-    newWorker.addEventListener('statechange', () => {
-        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            // New version available!
-            showUpdateNotification();
-        }
-    });
+let controlled = Boolean(navigator.serviceWorker.controller);
+navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (controlled) {
+        this.showUpdateNotification();  // a toast with a Reload button
+    }
+    controlled = true;
 });
 ```
 
-#### User Prompt
-
-```html
-<div class="update-notification">
-    Update available
-    <button onclick="updateServiceWorker()">Update Now</button>
-</div>
-```
+The browser tests in `tests/browser/test_updates.py` check both cases.
 
 ### Mixtape Content Updates
 

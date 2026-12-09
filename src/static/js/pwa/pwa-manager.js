@@ -49,6 +49,19 @@ class PWAManager {
      */
     async registerServiceWorker() {
         try {
+            // The service worker activates as soon as it is installed (skipWaiting in its install
+            // step) and takes over the open pages. On a first visit the page works the same with
+            // it, so nothing needs to happen. After an update the page keeps running on what it
+            // loaded: reloading by itself would stop the music, so the listener chooses when.
+            let controlled = Boolean(navigator.serviceWorker.controller);
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (controlled) {
+                    console.log('🔄 A new version of the app is active');
+                    this.showUpdateNotification();
+                }
+                controlled = true;
+            });
+
             const registration = await navigator.serviceWorker.register('/service-worker.js', {
                 scope: '/play/'  // Scope to /play/ only for public mixtapes
             });
@@ -59,24 +72,6 @@ class PWAManager {
 
             // Check for updates on page load
             registration.update();
-
-            // Listen for updates
-            registration.addEventListener('updatefound', () => {
-                const newWorker = registration.installing;
-
-                newWorker.addEventListener('statechange', () => {
-                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                        // New version available
-                        this.showUpdateNotification();
-                    }
-                });
-            });
-
-            // Listen for controller change (new SW took over)
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                console.log('🔄 New service worker activated, reloading page...');
-                window.location.reload();
-            });
 
         } catch (error) {
             console.error('❌ Service Worker registration failed:', error);
@@ -191,38 +186,11 @@ class PWAManager {
      * Show update notification
      */
     showUpdateNotification() {
-        const updateBtn = document.createElement('div');
-        updateBtn.className = 'update-notification';
-
-        // Create structure using DOM methods (XSS-safe)
-        const updateContent = document.createElement('div');
-        updateContent.className = 'update-content';
-
-        const icon = document.createElement('i');
-        icon.className = 'bi bi-arrow-clockwise me-2';
-
-        const span = document.createElement('span');
-        span.textContent = 'Update available';
-
-        updateContent.appendChild(icon);
-        updateContent.appendChild(span);
-
-        const button = document.createElement('button');
-        button.className = 'btn btn-sm btn-light';
-        button.id = 'update-now-btn';
-        button.textContent = 'Update';
-
-        updateBtn.appendChild(updateContent);
-        updateBtn.appendChild(button);
-
-        document.body.appendChild(updateBtn);
-
-        // Handle update button click
-        document.getElementById('update-now-btn').addEventListener('click', () => {
-            if (this.swRegistration && this.swRegistration.waiting) {
-                // Tell the waiting SW to activate
-                this.swRegistration.waiting.postMessage({ action: 'SKIP_WAITING' });
-            }
+        if (this.updateNotified) return;
+        this.updateNotified = true;
+        showPWAToast('A new version of Mixtape Society is ready. Reload the page to use it.', {
+            autohide: false,
+            actions: [{ label: 'Reload', handler: () => window.location.reload(), primary: true }]
         });
     }
 

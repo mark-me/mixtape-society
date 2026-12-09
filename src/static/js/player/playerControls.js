@@ -883,7 +883,8 @@ export function initPlayerControls() {
         
         // Button event listeners
         // "Play mixtape": starts the mixtape (or the track it was at), and pauses or resumes it
-        document.getElementById('big-play-btn')?.addEventListener('click', togglePlayPause);
+        const bigPlayBtn = document.getElementById('big-play-btn');
+        bigPlayBtn?.addEventListener('click', togglePlayPause);
 
         prevBtn?.addEventListener('click', createCastAwareHandler(
             castPrevious,
@@ -932,6 +933,14 @@ export function initPlayerControls() {
                     playTrack(i);
                 }
             });
+        });
+
+        // The page renders the play buttons disabled, so a click before this point isn't lost
+        // without a sign: now they can start the mixtape
+        if (bigPlayBtn) bigPlayBtn.disabled = false;
+        trackItems.forEach(item => {
+            const overlayBtn = item.querySelector('.play-overlay-btn');
+            if (overlayBtn) overlayBtn.disabled = false;
         });
     };
     
