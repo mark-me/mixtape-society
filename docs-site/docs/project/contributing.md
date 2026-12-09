@@ -104,6 +104,17 @@ uv run python -m pytest
 
 The tests start the app on empty temporary directories, so they never touch your own music or data.
 
+The browser tests in `tests/browser` drive a real browser through the main flows: playing, skipping and seeking, playing on to the next track, playing offline, and sharing a mixtape as a link or a gift. They start the app with a mixtape of three short tracks that ffmpeg makes, so ffmpeg must be installed. They don't run with the other tests; ask for them by name:
+
+```bash
+uv sync --group browser
+uv run python -m playwright install chromium firefox
+uv run python -m pytest tests/browser                          # in Chromium
+MIXTAPE_BROWSER=firefox uv run python -m pytest tests/browser  # in Firefox
+```
+
+Pull requests run them in both browsers.
+
 Pull requests are also checked for security:
 
 - **CodeQL** follows untrusted input through the Python and JavaScript code; findings appear under the repository's Security tab.

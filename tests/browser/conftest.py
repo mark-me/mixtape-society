@@ -1,0 +1,226 @@
+"""
+A running app with a mixtape of three short tracks, and a browser to open it in.
+
+These tests drive a real browser, as some faults in the player only show there. They need the
+browser dependency group and a browser for Playwright:
+
+    uv sync --group browser
+    uv run python -m playwright install chromium
+    uv run python -m pytest tests/browser
+
+MIXTAPE_BROWSER picks the browser: chromium (the default) or firefox.
+"""
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import Error, Page, sync_playwright
+
+REPO = Path(__file__).resolve().parents[2]
+PASSWORD = "browser-test-password"
+SLUG = "browser-test"
+SECONDS = 5
+TRACKS = ["First", "Second", "Third"]
+
+
+def _make_tracks(folder: Path) -> list[dict]:
+    """Writes the tracks as FLAC files, each a tone of its own, and returns them as a mixtape has them."""
+    folder.mkdir(parents=True)
+    tracks = []
+    for number, title in enumerate(TRACKS, start=1):
+        name = f"{number:02d} {title}.flac"
+        subprocess.run(
+            [
+                "ffmpeg", "-loglevel", "error", "-f", "lavfi",
+                "-i", f"sine=frequency={220 * number}:duration={SECONDS}",
+                "-metadata", f"title={title}", "-metadata", "artist=Tester",
+                "-metadata", "album=Browser Album", "-metadata", f"track={number}",
+                str(folder / name),
+            ],
+            check=True,
+        )  # fmt: skip
+        tracks.append({
+            "artist": "Tester",
+            "album": "Browser Album",
+            "track": title,
+            "duration": f"0:{SECONDS:02d}",
+            "path": f"Tester/Browser Album/{name}",
+            "filename": name,
+            "cover": None,
+        })  # fmt: skip
+    return tracks
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def _wait_for_mixtape(url: str, server: subprocess.Popen, log: Path) -> None:
+    """Waits until the player page lists the tracks: the app indexes the music first."""
+    # Straight to the app, not through a proxy the environment may name
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    deadline = time.monotonic() + 60
+    last = None
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            pytest.fail(f"The app stopped:\n{log.read_text()}")
+        try:
+            with opener.open(url, timeout=5) as response:
+                page = response.read().decode()
+            if all(f'data-title="{title}"' in page for title in TRACKS):
+                return
+            last = "the page lists no tracks yet"
+        except OSError as error:
+            last = repr(error)
+        time.sleep(0.5)
+    pytest.fail(f"The mixtape did not show up in time ({last}):\n{log.read_text()}")
+
+
+@pytest.fixture(scope="session")
+def app_url(tmp_path_factory) -> str:
+    root = tmp_path_factory.mktemp("browser")
+    music, data = root / "music", root / "data"
+    tracks = _make_tracks(music / "Tester" / "Browser Album")
+    (data / "mixtapes").mkdir(parents=True)
+    (data / "mixtapes" / f"{SLUG}.json").write_text(
+        json.dumps({
+            "title": "Browser test",
+            "liner_notes": "Made by the browser tests",
+            "created_at": "2026-01-01T12:00:00",
+            "updated_at": "2026-01-01T12:00:00",
+            "cover": None,
+            "tracks": tracks,
+        })  # fmt: skip
+    )
+
+    port = _free_port()
+    env = {
+        **os.environ,
+        "APP_ENV": "production",
+        "PASSWORD": PASSWORD,
+        "MUSIC_ROOT": str(music),
+        "DATA_ROOT": str(data),
+        "PYTHONPATH": str(REPO / "src"),
+    }
+    log = root / "app.log"
+    with log.open("w") as out:
+        server = subprocess.Popen(
+            [sys.executable, "-m", "gunicorn", "--bind", f"127.0.0.1:{port}", "--threads", "8", "src.app:create_app()"],
+            cwd=REPO,
+            env=env,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+        )
+    url = f"http://127.0.0.1:{port}"
+    try:
+        _wait_for_mixtape(f"{url}/play/share/{SLUG}", server, log)
+        yield url
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as playwright:
+        kind = getattr(playwright, os.environ.get("MIXTAPE_BROWSER", "chromium"))
+        # Audio may play without a click first, as it would after the listener pressed play
+        launched = kind.launch(
+            **({"firefox_user_prefs": {"media.autoplay.default": 0}} if kind.name == "firefox" else {}),
+            **({"args": ["--autoplay-policy=no-user-gesture-required"]} if kind.name == "chromium" else {}),
+        )
+        yield launched
+        launched.close()
+
+
+@pytest.fixture
+def context(browser):
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    yield context
+    context.close()
+
+
+@pytest.fixture
+def page(context) -> Page:
+    """A page that fails the test when one of its scripts throws."""
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    yield page
+    assert not errors, f"Errors in the page: {errors}"
+
+
+def settle(page: Page) -> None:
+    """
+    Waits until the service worker runs the player page, and loads the page once more.
+
+    On a first visit the service worker installs, and the page reloads when it takes over. A
+    test that clicks before then clicks in a page that is about to go. Loaded again, the page
+    is run by the service worker from the start, as for a listener who has been there before.
+    """
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        try:
+            if page.evaluate("() => navigator.serviceWorker.controller !== null"):
+                break
+        except Error:
+            pass  # The page was reloading
+        page.wait_for_timeout(100)
+    else:
+        pytest.fail("The service worker did not take over the player page")
+    for attempt in range(3):
+        try:
+            page.reload()
+            break
+        except Error:
+            # The page's own reload came in between; the next try waits for it to end
+            page.wait_for_timeout(500)
+    page.wait_for_load_state("networkidle")
+
+
+def open_player(page: Page, url: str) -> Page:
+    page.goto(url)
+    settle(page)
+    return page
+
+
+def audio_state(page: Page) -> dict:
+    return page.evaluate(
+        """() => {
+            const audio = document.getElementById('main-player');
+            return {
+                src: decodeURIComponent((audio.getAttribute('src') || '').split('?')[0].split('/').pop()),
+                paused: audio.paused,
+                time: audio.currentTime,
+                active: document.querySelector('.track-item.active')?.dataset.title || null,
+            };
+        }"""
+    )
+
+
+def wait_until_playing(page: Page, title: str, after: float = 0.3) -> None:
+    """Waits until the track plays: its audio loaded and the time moving on past `after` seconds."""
+    page.wait_for_function(
+        """([title, after]) => {
+            const audio = document.getElementById('main-player');
+            return !audio.paused && audio.currentTime > after
+                && document.querySelector('.track-item.active')?.dataset.title === title;
+        }""",
+        arg=[title, after],
+        timeout=15_000,
+    )
+
+
+@pytest.fixture
+def player(page: Page, app_url: str) -> Page:
+    """The mixtape's player, opened by a listener with the link."""
+    return open_player(page, f"{app_url}/play/share/{SLUG}")

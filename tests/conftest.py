@@ -4,6 +4,7 @@ import itertools
 import os
 import tempfile
 import time
+from pathlib import Path
 
 import pytest
 
@@ -48,3 +49,14 @@ def client(app):
 def owner(client):
     client.post("/auth/login", data={"password": PASSWORD})
     return client
+
+
+_BROWSER_TESTS = Path(__file__).parent / "browser"
+
+
+def pytest_ignore_collect(collection_path, config):
+    # The browser tests need a browser and take a while: they run only when asked for by name
+    if collection_path == _BROWSER_TESTS:
+        asked = (Path(arg.split("::")[0]).resolve() for arg in config.args)
+        return not any(path == _BROWSER_TESTS or _BROWSER_TESTS in path.parents for path in asked)
+    return None

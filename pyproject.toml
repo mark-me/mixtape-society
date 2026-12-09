@@ -34,6 +34,10 @@ packages = ["src"]  # Include alles in src/ (je app.py, routes/, etc.)
 sources = { "src" = "src" }  # Map src/ naar zichzelf in de wheel
 
 [dependency-groups]
+# Drives a real browser in the tests of tests/browser
+browser = [
+    "playwright>=1.65.3",
+]
 dev = [
     "pytest>=9.1.1",
     "ruff>=0.9",
