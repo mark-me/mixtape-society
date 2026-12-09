@@ -44,7 +44,14 @@ RUN uv sync --locked --no-cache --only-group docs --no-install-project
 # The site and its config are in docs-site/; the API pages are read from the docstrings in src/.
 COPY docs-site ./docs-site
 COPY src ./src
-RUN cd docs-site && uv run --no-sync python -m zensical build --strict
+
+# The version the image is built as goes at the foot of each help page, after the copyright,
+# so the help shows it belongs to this version of the app (tests/test_docs.py checks the line).
+ARG APP_VERSION=dev
+RUN cd docs-site \
+    && sed -i 's|^copyright = "\(.*\)"$|copyright = "\1 · version '"${APP_VERSION}"'"|' zensical.toml \
+    && grep -q "version ${APP_VERSION}\"$" zensical.toml \
+    && uv run --no-sync python -m zensical build --strict
 
 
 # Runtime stage: Python, the virtual environment, the source, the built help, and what the

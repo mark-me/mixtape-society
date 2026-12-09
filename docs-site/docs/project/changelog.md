@@ -15,6 +15,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### ✨ Added
 
 - Help buttons in the app: a small question mark beside the editor's search, track list, cover and liner notes, the share and gift options, the collection's statistics and resync, the indexing page and the player's quality menu opens the user guide in a new tab, on the section about that part
+- The help that comes with the app shows at the foot of each page the version of the app it belongs to
 
 ### 🔧 Changed
 
