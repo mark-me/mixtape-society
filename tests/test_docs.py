@@ -1,8 +1,12 @@
 """Tests for what the documentation build does not check itself."""
 
 import re
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).parent.parent
 SITE = ROOT / "docs-site"
@@ -50,3 +54,21 @@ def test_the_help_needs_nothing_from_the_internet():
     fonts = re.findall(r'url\("([^"]+)"\)', stylesheet.read_text(encoding="utf-8"))
     assert fonts
     assert all((stylesheet.parent / font).is_file() for font in fonts)
+
+
+def test_the_image_puts_its_version_at_the_foot_of_the_help(tmp_path):
+    # The Dockerfile edits the copyright line of zensical.toml before it builds the help; this runs
+    # that same command on a copy, so a reworded line that it no longer matches fails here
+    bash = shutil.which("bash")
+    if not bash:
+        pytest.skip("bash is not installed")
+    dockerfile = (ROOT / "docker" / "Dockerfile").read_text()
+    edit = re.search(r"&& (sed -i .*? zensical\.toml) \\\n", dockerfile)
+    assert edit, "the sed command on zensical.toml was not found in the Dockerfile"
+    shutil.copy(SITE / "zensical.toml", tmp_path / "zensical.toml")
+
+    subprocess.run([bash, "-c", edit.group(1)], cwd=tmp_path, env={"APP_VERSION": "0.9.5+test.1"}, check=True)
+
+    copyright = tomllib.loads((tmp_path / "zensical.toml").read_text())["project"]["copyright"]
+    original = tomllib.loads((SITE / "zensical.toml").read_text())["project"]["copyright"]
+    assert copyright == f"{original} · version 0.9.5+test.1"
