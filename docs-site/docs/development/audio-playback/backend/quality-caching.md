@@ -178,33 +178,29 @@ def _get_serving_path(
 
 ### Transcoding Decision
 
-**Files that need transcoding:**
+Every quality but `original` is made, whatever the format of the source: FLAC, WAV, MP3, M4A, OGG and WMA alike. That is how each track gets the same loudness (see below), and a lossless file gets smaller. `original` is the file as it is, without the even volume.
 
-- FLAC → MP3
-- WAV → MP3
-- OGG → MP3
-- M4A → MP3
-
-**Files that don't need transcoding:**
-
-- MP3 → MP3 (already compressed)
-- AAC → AAC (already compressed, different use case)
-
-**Implementation:**
+A lossy source is never given a higher bitrate than it has: asked for `high` (256 kbps), a 128 kbps MP3 is made at 128 kbps, as more would make it larger without making it sound better. Lossless sources and the cassette sound always get the bitrate of their quality.
 
 ```python
-# In AudioCache class
-def should_transcode(self, file_path: Path) -> bool:
-    """Check if file should be transcoded"""
-    extension = file_path.suffix.lower()
-    return extension in {'.flac', '.wav', '.ogg', '.m4a'}
+def should_transcode(self, file_path: Path, quality: QualityLevel = "medium") -> bool:
+    return quality != "original"
 ```
+
+### 🔊 Even Volume {#even-volume}
+
+Tracks from many albums differ in loudness: a mastered-loud album from the 2000s sits around -8 LUFS, a quiet recording from the seventies near -20. Every version the cache makes is brought to the same loudness, so a mixtape plays at one volume.
+
+- **Measured, then moved as a whole.** Before ffmpeg makes a version, `measure_loudness` measures the track's integrated loudness and true peak (EBU R128, with ffmpeg's `ebur128` filter; a second or two per track, kept per file so its versions at several qualities are measured once). The version is then made with one gain for the whole track (`volume=…dB`), so its own dynamics stay as they are: no compression.
+- **The target is -16 LUFS** (`TARGET_LOUDNESS`). A loud track is turned down; a quiet one is turned up, but no further than leaves its true peak at -1 dBTP (`PEAK_CEILING`), so it never clips. Silence, or a file that can't be measured, gets no gain.
+- **Before the tape sound.** For the cassette version the gain comes first in the filter, so the tape hiss is as loud on every track.
+- **New file names.** A version made at the even level ends in `_even` (`<hash>_medium_192k_even.mp3`). One made before is no longer counted as cached: at startup, the app makes the versions of saved mixtapes again in the background, one file at a time, and removes each old version once its new one is made.
+- **Original stays original.** The `original` quality plays the file itself, at its own loudness.
 
 ### 📼 Cassette Sound
 
 The player's cassette mode asks for `quality=cassette`: the track with the sound of a TDK D90 tape from the mid-nineties. An ffmpeg filter adds tape hiss and wow and flutter, narrows the frequency range to 40 Hz–14.5 kHz, and colours the tone. It comes from [Audio Cassette Simulation](https://github.com/AARomanov1985/Audio-Cassette-Simulation) by Aleksandr Romanov (MIT licence, in `src/audio_cache/cassette-simulation-LICENSE.txt`).
 
-- **Every format gets it.** As it changes the sound, it is made for MP3 sources too, not only lossless ones.
 - **Made in advance.** It is in `AUDIO_CACHE_PRECACHE_QUALITIES`, so it is made when a mixtape is saved; at startup, the app makes it in the background for mixtapes saved before.
 - **A stand-in until then.** Without a cassette version, the route plays what `medium` would play — its cached version, or the original until that is made too — with `Cache-Control: no-store`, so neither the browser nor the service worker keeps it under the cassette address. A stand-in that an older service worker did keep is dropped the next time it is asked for.
 - **No half-written files.** ffmpeg writes to a temporary file of its own, which is moved into place when complete; `clear_cache` removes ones left by an interrupted job after an hour.

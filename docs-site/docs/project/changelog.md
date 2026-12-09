@@ -12,8 +12,13 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ## 📦 Unreleased
 
+### ✨ Added
+
+- One volume for the whole mixtape: at High, Medium and Low quality and in cassette mode, every track is brought to the same loudness (-16 LUFS), so you don't reach for the volume between songs from different albums. Each track is only made louder or quieter as a whole, so its dynamics stay as they are, and a quiet track is never raised so far that it clips. Original plays the file as it is. At startup the server makes the versions of saved mixtapes again in the background
+
 ### 🔧 Changed
 
+- MP3, M4A, OGG and WMA tracks are now made into a version at the quality asked for too, as FLAC tracks already were, which is how they get the even volume; a track is never given a higher bitrate than it has. Original still plays the file itself
 - Pull requests run browser tests in Chromium and Firefox: a listener plays a mixtape, skips, seeks and plays on to the next track, plays it again offline, and opens a shared link and a gift
 
 ### 🐛 Fixed

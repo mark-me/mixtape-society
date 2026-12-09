@@ -247,6 +247,10 @@ Adjust streaming quality to match your connection and data plan.
 !!! tip "Connection Issues?"
     If playback stutters or stops frequently, try switching to a lower quality setting. The difference is often imperceptible with standard headphones.
 
+### 🔊 One Volume for the Whole Mixtape {#even-volume}
+
+The tracks of a mixtape come from many albums, and some were made much louder than others. At High, Medium and Low quality, and in cassette mode, every track is brought to the same loudness, so you don't have to reach for the volume between songs. The music itself isn't squeezed: each track is only made louder or quieter as a whole. **Original** plays each file just as it is, at its own volume.
+
 ### 📼 The Sound of a Cassette
 
 In cassette mode, the mixtape also sounds like a cassette: a TDK D90, with soft tape hiss, a slight wobble, and a little less treble. Switch back to the modern view for the normal sound; the track carries on where it was. On a Chromecast, you always hear the normal sound.

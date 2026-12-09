@@ -33,7 +33,7 @@ def generate_cache_path(original_path: str, quality: str = "medium") -> str:
         "low": "128k"
     }.get(quality, "192k")
 
-    return f"{path_hash}_{quality}_{bitrate}.mp3"
+    return f"{path_hash}_{quality}_{bitrate}_even.mp3"
 
 
 def debug_cache_lookup(music_root: str, relative_path: str, cache_dir: str):
