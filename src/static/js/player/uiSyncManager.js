@@ -83,6 +83,26 @@ export class UISyncManager {
                 item.classList.remove('playing');
             }
         });
+
+        this.syncBigPlayButton(currentIndex, isPlaying);
+    }
+
+    /**
+     * The "Play mixtape" button says what a press does: start the mixtape, pause it, or resume it
+     */
+    syncBigPlayButton(currentIndex, isPlaying) {
+        const button = document.getElementById('big-play-btn');
+        if (!button) return;
+
+        const [iconClass, text] = isPlaying
+            ? ['bi-pause-fill', 'Pause']
+            : ['bi-play-fill', currentIndex >= 0 ? 'Resume' : 'Play mixtape'];
+        const icon = button.querySelector('i');
+        icon?.classList.remove('bi-play-fill', 'bi-pause-fill');
+        icon?.classList.add(iconClass);
+        const label = button.querySelector('.btn-text');
+        if (label) label.textContent = text;
+        button.setAttribute('aria-label', text);
     }
     
     /**
