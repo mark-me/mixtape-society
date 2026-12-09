@@ -10,7 +10,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦 v0.9.5
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-09
 
 ### ✨ Added
 
@@ -32,7 +36,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
 - The liner notes preview in the editor left track references such as `#1` as they were written, and its eye button showed `[object HTMLDivElement]`; both now show the notes as the player does
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...v0.9.5)
 
 ---
 
