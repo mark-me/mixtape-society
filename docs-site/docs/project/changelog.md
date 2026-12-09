@@ -10,7 +10,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦 v0.10.0
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-09
 
 ### ✨ Added
 
@@ -22,7 +26,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - An upload too large for the app is refused before it is read: at most 64 MB for a mixtape with its cover and 1 GB for a backup. A cover with more than 50 million pixels is no longer decoded, as a small file can unpack into an image too large for the server's memory, and the editor refuses a cover image over 32 MB straight away
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...v0.10.0)
 
 ---
 

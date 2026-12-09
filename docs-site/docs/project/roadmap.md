@@ -20,15 +20,6 @@ Where Mixtape Society is heading. What has been built is in the [changelog](chan
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense; what is released is in the [changelog](changelog.md).
 
-### 📦 v0.10.0 · Your mixtapes, portable
-
-Your mixtapes should never be locked in.
-
-- ✅ Backup of all mixtapes, their covers and preferences as a `.zip`, and restoring it on this server or another
-- ✅ M3U export of a mixtape, for use in other players
-- ✅ Keyboard shortcuts in the player
-- ✅ Refuse oversized uploads early (`MAX_CONTENT_LENGTH`), before a cover or a backup is read
-
 ### 🔊 v0.11.0 · Sound
 
 How a mixtape sounds from start to finish.
