@@ -16,6 +16,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Backup of your mixtapes: from the Backup menu on My Mixtapes you download all mixtapes, their covers and your gift preferences as one `.zip`, and restore it on this server or another. A restore never overwrites: mixtapes that are already there are left as they are, and it tells you which tracks of the restored mixtapes are not in this server's music library
 - A playlist (`.m3u8`) of a mixtape, from the player page or the mixtape's card, to play it in another player such as VLC; it links to the tracks on the server
+- Keyboard shortcuts in the player: Space or K to play or pause, the arrow keys or J and L for the previous and next track, M to mute, S for shuffle, R for repeat, T for the sleep timer and 0 to 9 to jump within the track. The user guide already listed shortcuts, but the player did not have them
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...master)
 

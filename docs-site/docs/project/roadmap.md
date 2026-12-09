@@ -32,7 +32,6 @@ A mixtape takes tracks from many albums, and their loudness differs. Even them o
 
 ### 🎧 Player
 
-- Keyboard shortcuts: space to play or pause, J/K for the next and previous track
 - Click on the cover in the player to see it large
 - Smooth transitions between tracks: gapless, or a short crossfade for a cassette feel
 - Background information on the artist, album or track in the liner notes

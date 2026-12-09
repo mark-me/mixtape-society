@@ -45,6 +45,7 @@ const STATIC_ASSETS = [
     '/static/js/player/qualityManager.js',
     '/static/js/player/queueManager.js',
     '/static/js/player/sleepTimer.js',
+    '/static/js/player/keyboardShortcuts.js',
     '/static/js/player/stateManager.js',
     '/static/js/player/uiSyncManager.js',
     '/static/js/player/wakeLockManager.js',
