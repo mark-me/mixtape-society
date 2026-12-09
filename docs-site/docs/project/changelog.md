@@ -18,6 +18,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - A playlist (`.m3u8`) of a mixtape, from the player page or the mixtape's card, to play it in another player such as VLC; it links to the tracks on the server
 - Keyboard shortcuts in the player: Space or K to play or pause, the arrow keys or J and L for the previous and next track, M to mute, S for shuffle, R for repeat, T for the sleep timer and 0 to 9 to jump within the track. The user guide already listed shortcuts, but the player did not have them
 
+### 🔒 Security
+
+- An upload too large for the app is refused before it is read: at most 64 MB for a mixtape with its cover and 1 GB for a backup. A cover with more than 50 million pixels is no longer decoded, as a small file can unpack into an image too large for the server's memory, and the editor refuses a cover image over 32 MB straight away
+
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...master)
 
 ---

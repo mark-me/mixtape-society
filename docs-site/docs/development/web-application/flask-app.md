@@ -47,7 +47,7 @@ The selected class is instantiated, its `ensure_dirs()` method creates required 
   app = Flask(__name__)
   app.secret_key = derive_session_key(config_cls.DATA_ROOT, config_cls.PASSWORD)
   app.config.from_object(config_cls)
-  register_security(app)  # security headers, refuses changes sent from other sites
+  register_security(app)  # security headers, refuses changes sent from other sites and uploads that are too large
   CORS(app, resources={r"/*": {"origins": "*", "supports_credentials": False, ...}})
   ```
 
@@ -103,6 +103,15 @@ def handle_database_corruption(e):
 **If the request is AJAX (or `Accept: application/json`), a JSON payload is returned; otherwise the user sees a friendly `database_error.html` page.**
 
 ## 🔗 Request‑Level Hooks
+
+### Upload Limit (`refuse_oversized_uploads`)
+
+*Runs before every request, before the login is checked.*
+
+* A request whose declared body is larger than `MAX_CONTENT_LENGTH` (64 MB, in `BaseConfig`) gets `413` before any of it is read. A body sent without a length is cut off at the same limit while it is read.
+* A route that takes more marks itself with `@allow_upload(max_bytes)` from `security.py`, right below its route decorator. Restoring a backup allows 1 GB this way.
+* The answer is JSON (`{"error": ...}`) for the app's own scripts and plain text otherwise. Restoring a backup that is too large shows the message on the browse page instead, as the other outcomes of a restore are.
+* A cover with more than 50 million pixels is not decoded when a mixtape is saved, and the editor refuses an image over 32 MB before sending it.
 
 ### Indexing Guard (`check_indexing_before_request`)
 

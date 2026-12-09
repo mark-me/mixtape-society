@@ -45,7 +45,7 @@ Drag and drop tracks in the playlist to perfect the flow (powered by Sortable.js
 
 The app auto-extracts cover art from the first track's album.
 
-Upload manually.
+Upload manually: a JPG, PNG, GIF or WebP image of at most 32 MB. The app makes it at most 1200 pixels wide.
 
 ### 5. Add Liner Notes {#liner-notes}
 
