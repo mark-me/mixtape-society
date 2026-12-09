@@ -163,9 +163,9 @@ def settle(page: Page) -> None:
     """
     Waits until the service worker runs the player page, and loads the page once more.
 
-    On a first visit the service worker installs, and the page reloads when it takes over. A
-    test that clicks before then clicks in a page that is about to go. Loaded again, the page
-    is run by the service worker from the start, as for a listener who has been there before.
+    On a first visit the service worker installs and takes over the page while it is open.
+    Loaded again, the page is run by the service worker from the start, as for a listener who
+    has been there before, and what a test does no longer races with the install.
     """
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
@@ -182,7 +182,7 @@ def settle(page: Page) -> None:
             page.reload()
             break
         except Error:
-            # The page's own reload came in between; the next try waits for it to end
+            # Another navigation came in between; the next try waits for it to end
             page.wait_for_timeout(500)
     page.wait_for_load_state("networkidle")
 

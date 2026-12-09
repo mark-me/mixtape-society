@@ -16,6 +16,11 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Pull requests run browser tests in Chromium and Firefox: a listener plays a mixtape, skips, seeks and plays on to the next track, plays it again offline, and opens a shared link and a gift
 
+### 🐛 Fixed
+
+- The player page reloaded when its service worker took over: on a first visit, and after every new version of the app, also while music was playing, which stopped it. A new version now shows a message with a button to reload when you choose
+- A click on Play or on a track before the player had loaded did nothing; the play buttons are now disabled until the player is ready
+
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.10.0...master)
 
 ---

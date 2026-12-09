@@ -223,7 +223,8 @@
                 <!-- Keep the big play button at the top -->
                 <div class="text-center my-5">
                     <div class="btn-group" role="group">
-                        <button id="big-play-btn"
+                        {# Disabled until the player's scripts have loaded and can start the mixtape #}
+                        <button id="big-play-btn" disabled
                                 class="btn btn-lg rounded-pill px-5 py-3 shadow theme-outline-btn"
                                 style="border-width: 2px; font-weight: 600;">
                             <i class="bi bi-play-fill me-2" style="font-size: 1.6rem; position:relative; top:2px;"></i>
@@ -266,7 +267,7 @@
                                     {% else %}
                                         <div class="track-cover-placeholder rounded"></div>
                                     {% endif %}
-                                    <button class="btn play-overlay-btn" data-path="{{ t.path | urlencode }}">
+                                    <button class="btn play-overlay-btn" data-path="{{ t.path | urlencode }}" disabled>
                                         <i class="bi bi-play-fill"></i>
                                     </button>
                                 </div>
