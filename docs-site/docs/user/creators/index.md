@@ -88,6 +88,18 @@ Share your creations:
 
 ---
 
+### 5. Backup & Export
+
+**[Backup & Export](backup.md)**
+
+Keep your mixtapes safe and take them anywhere:
+
+- **Backup** - All mixtapes and their covers in one file
+- **Restore** - Bring them back, here or on another server
+- **Playlists** - Play a mixtape in VLC or another player
+
+---
+
 ## 🎯 Common Tasks
 
 ### Creating Your First Mixtape
@@ -271,6 +283,7 @@ Ready to dive deeper? Check out:
 - **[Editor Guide](editor.md)** - Master the mixtape creation tools
 - **[Sharing Guide](sharing.md)** - Learn all sharing options
 - **[Collection Management](collection-management.md)** - Manage your music library
+- **[Backup & Export](backup.md)** - Back up, restore and export your mixtapes
 
 ---
 

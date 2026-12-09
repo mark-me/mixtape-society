@@ -23,6 +23,9 @@ HELP_TOPICS: dict[str, tuple[str, str | None]] = {
     "indexing": ("user/creators/collection-management", "indexing"),
     "player": ("user/recipients/player", None),
     "player.quality": ("user/recipients/player", "quality"),
+    "player.playlist": ("user/recipients/player", "playlist"),
+    "backup": ("user/creators/backup", "backup"),
+    "backup.restore": ("user/creators/backup", "restore"),
 }
 
 

@@ -29,6 +29,7 @@ nav = [
       { "Creating Mixtapes" = "user/creators/editor.md" },
       { "Collection Management" = "user/creators/collection-management.md" },
       { "Sharing Mixtapes" = "user/creators/sharing.md" },
+      { "Backup & Export" = "user/creators/backup.md" },
       { "Creator FAQ" = "user/creators/faq.md" },
     ] },
     { "For Recipients" = [

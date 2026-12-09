@@ -10,10 +10,50 @@
 <div class="container py-3 py-md-5">
     <div class="d-flex justify-content-between align-items-center mb-3 mb-md-4">
         <h1 class="display-6 fw-bold mb-0">My Mixtapes {{ help_button('mixtapes', 'Help with your mixtapes') }}</h1>
-        <a class="btn btn-success btn-sm btn-md-lg shadow" href="{{ url_for('editor.new_mixtape') }}">
-            <i class="bi bi-plus-circle-fill"></i> <span class="d-none d-sm-inline">New</span>
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm btn-md-lg" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Backup">
+                    <i class="bi bi-archive"></i> <span class="d-none d-sm-inline">Backup</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ url_for('browse_mixtapes.download_backup') }}"><i class="bi bi-download me-2"></i>Download backup</a></li>
+                    <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#restoreModal"><i class="bi bi-upload me-2"></i>Restore backup&hellip;</button></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li class="px-3 py-1 small">{{ help_button('backup', 'Help with backups', text='About backups') }}</li>
+                </ul>
+            </div>
+            <a class="btn btn-success btn-sm btn-md-lg shadow" href="{{ url_for('editor.new_mixtape') }}">
+                <i class="bi bi-plus-circle-fill"></i> <span class="d-none d-sm-inline">New</span>
+            </a>
+        </div>
     </div>
+    {% if restore_result %}
+    {% set r = restore_result %}
+    <div class="alert {{ 'alert-danger' if r.error else ('alert-warning' if r.missing_tracks or r.invalid else 'alert-success') }} alert-dismissible mb-3" role="status">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {% if r.error %}
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ r.error }}
+        {% else %}
+            <p class="mb-1"><i class="bi bi-archive me-1"></i>
+            {% if r.restored %}<strong>Restored {{ r.restored|length }} mixtape{{ 's' if r.restored|length != 1 }}:</strong> {{ r.restored|join(', ') }}.
+            {% elif not r.skipped %}This backup held no mixtapes.
+            {% else %}No mixtapes were added.{% endif %}</p>
+            {% if r.skipped %}<p class="mb-1">Already here, so left as they are: {{ r.skipped|join(', ') }}.</p>{% endif %}
+            {% if r.invalid %}<p class="mb-1">{{ r.invalid|length }} file{{ 's' if r.invalid|length != 1 }} in the backup could not be read as a mixtape and {{ 'were' if r.invalid|length != 1 else 'was' }} left out.</p>{% endif %}
+            {% if r.preferences_restored %}<p class="mb-1">The gift preferences were restored too.</p>{% endif %}
+            {% if r.missing_tracks %}
+                <p class="mb-1"><strong>Some tracks are not in this server's music library</strong>, so they will not play. Is the library organised in the same folders?</p>
+                {% for title, paths in r.missing_tracks.items() %}
+                <details class="mb-1"><summary>{{ title }}: {{ paths|length }} track{{ 's' if paths|length != 1 }} not found</summary>
+                    <ul class="small mb-0">{% for path in paths %}<li><code>{{ path }}</code></li>{% endfor %}</ul>
+                </details>
+                {% endfor %}
+            {% elif r.restored and not r.tracks_checked %}
+                <p class="mb-1">The library is being indexed, so the tracks could not be checked; open the mixtapes once it is done.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
 
     <!-- Compact Search & Sort Bar -->
     <div class="card mb-3 shadow-sm">
@@ -127,6 +167,10 @@
                 class="action-btn btn-play" title="Play">
                     <i class="bi bi-play-fill"></i>
                 </a>
+                <a href="{{ url_for('play.playlist', slug=m.slug) }}"
+                   class="action-btn btn-playlist" title="Download as a playlist for another player (M3U)" download>
+                    <i class="bi bi-music-note-list"></i>
+                </a>
                 <button class="action-btn btn-share qr-share-btn"
                         data-slug="{{ m.slug }}"
                         title="Share with QR code">
@@ -164,6 +208,27 @@
             <div class="toast-body"><i class="bi bi-check2-circle"></i> Public link copied!</div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
+    </div>
+</div>
+
+<!-- Restore Backup Modal -->
+<div class="modal fade" id="restoreModal" tabindex="-1" aria-labelledby="restoreModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="{{ url_for('browse_mixtapes.restore') }}" enctype="multipart/form-data">
+            <div class="modal-header">
+                <h5 class="modal-title" id="restoreModalLabel">Restore Backup {{ help_button('backup.restore', 'Help with restoring a backup') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="backupFile" class="form-label">A backup made with "Download backup" (.zip)</label>
+                <input class="form-control" type="file" id="backupFile" name="backup" accept=".zip,application/zip" required>
+                <p class="small text-muted mt-2 mb-0">Mixtapes that are already here are left as they are; only the others are added.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Restore</button>
+            </div>
+        </form>
     </div>
 </div>
 

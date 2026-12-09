@@ -11,6 +11,14 @@ class PreferencesManager:
     Handles creator settings like default name and gift flow preferences.
     """
 
+    # What a new installation starts with
+    DEFAULT_PREFERENCES = {
+        "creator_name": "",
+        "default_gift_flow_enabled": False,
+        "default_unwrap_style": "playful",
+        "default_show_tracklist": True,
+    }
+
     def __init__(self, data_root: Path, logger: Logger | None = None):
         """Initialize the PreferencesManager.
 
@@ -25,13 +33,7 @@ class PreferencesManager:
     def _ensure_preferences_file(self) -> None:
         """Create preferences file with defaults if it doesn't exist."""
         if not self.preferences_path.exists():
-            default_preferences = {
-                "creator_name": "",
-                "default_gift_flow_enabled": False,
-                "default_unwrap_style": "playful",  # NEW in Phase 2
-                "default_show_tracklist": True
-            }
-            self._save_preferences(default_preferences)
+            self._save_preferences(dict(self.DEFAULT_PREFERENCES))
             self._logger.info(f"Created default preferences at {self.preferences_path}")
 
     def _save_preferences(self, preferences: dict) -> None:

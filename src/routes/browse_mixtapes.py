@@ -1,10 +1,19 @@
+import json
+from datetime import date
+from pathlib import Path
+from tempfile import SpooledTemporaryFile
+
 from flask import (
     Blueprint,
     Response,
     current_app,
+    flash,
+    get_flashed_messages,
     jsonify,
     redirect,
     render_template,
+    request,
+    send_file,
     send_from_directory,
     url_for,
 )
@@ -12,6 +21,12 @@ from flask import (
 from auth import check_auth, require_auth
 from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
+from mixtape_manager.portability import BackupError, restore_backup, write_backup
+from preferences import PreferencesManager
+from utils import get_version
+
+# A backup larger than this is refused before it is read
+MAX_BACKUP_UPLOAD = 1024 * 1024 * 1024
 
 
 def create_browser_blueprint(
@@ -127,12 +142,108 @@ def create_browser_blueprint(
             mixtapes.sort(key=lambda x: len(x.get('tracks', [])), 
                          reverse=(sort_order == 'desc'))
         
+        restored = get_flashed_messages(category_filter=["restore"])
         return render_template("browse_mixtapes.html", 
                              mixtapes=mixtapes,
                              sort_by=sort_by,
                              sort_order=sort_order,
                              search_query=search_query,
-                             search_deep=search_deep)
+                             search_deep=search_deep,
+                             restore_result=json.loads(restored[-1]) if restored else None)
+
+    @browser.route("/backup")
+    @require_auth
+    def download_backup() -> Response:
+        """
+        Sends a backup of all mixtapes, their covers and the gift preferences as a .zip.
+
+        Returns:
+            Response: The .zip, as a download.
+        """
+        archive = SpooledTemporaryFile(max_size=32 * 1024 * 1024)
+        count = write_backup(
+            mixtape_manager,
+            Path(current_app.config["DATA_ROOT"]) / "preferences.json",
+            archive,
+            get_version(),
+        )
+        archive.seek(0)
+        logger.info(f"Backup of {count} mixtapes downloaded")
+        return send_file(
+            archive,
+            mimetype="application/zip",
+            as_attachment=True,
+            download_name=f"mixtape-society-backup-{date.today().isoformat()}.zip",
+        )
+
+    @browser.route("/backup/restore", methods=["POST"])
+    @require_auth
+    def restore() -> Response:
+        """
+        Adds the mixtapes of an uploaded backup that are not here yet.
+
+        The outcome is shown on the browse page: what was restored, what was left out, and
+        which tracks this server's library does not have.
+
+        Returns:
+            Response: A redirect to the browse page.
+        """
+        # Checked before the upload is read, which reading request.files would do
+        too_large = (request.content_length or 0) > MAX_BACKUP_UPLOAD
+        upload = None if too_large else request.files.get("backup")
+        if too_large:
+            outcome = {"error": "This backup is larger than the app accepts"}
+        elif not upload or not upload.filename:
+            outcome = {"error": "Choose a backup file to restore"}
+        else:
+            preferences = PreferencesManager(data_root=current_app.config["DATA_ROOT"], logger=logger)
+            try:
+                result = restore_backup(
+                    mixtape_manager,
+                    preferences.preferences_path,
+                    PreferencesManager.DEFAULT_PREFERENCES,
+                    upload.stream,
+                    _track_lookup(),
+                )
+            except BackupError as e:
+                outcome = {"error": str(e)}
+            else:
+                outcome = {
+                    "restored": result.restored,
+                    "skipped": result.skipped,
+                    "invalid": result.invalid,
+                    "missing_tracks": result.missing_tracks,
+                    "tracks_checked": result.tracks_checked,
+                    "preferences_restored": result.preferences_restored,
+                }
+                logger.info(
+                    f"Backup restored: {len(result.restored)} added, {len(result.skipped)} skipped, "
+                    f"{len(result.invalid)} invalid, {len(result.missing_tracks)} with missing tracks"
+                )
+        flash(json.dumps(outcome), "restore")
+        return redirect(url_for("browse_mixtapes.browse"))
+
+    def _track_lookup():
+        """
+        Tells whether a track path is in the library, or None while the library cannot be asked.
+        """
+        if func_processing_status(current_app.config["DATA_ROOT"]):
+            return None
+        collection = mixtape_manager.collection
+
+        def exists(path: str) -> bool:
+            try:
+                return collection.get_track(path=Path(path)) is not None
+            except Exception:
+                # Not known, rather than missing
+                return True
+
+        try:
+            collection.get_track(path=Path("."))
+        except Exception:
+            logger.warning("The library could not be asked whether the restored tracks are in it")
+            return None
+        return exists
 
     @browser.route("/play/<slug>")
     @require_auth
