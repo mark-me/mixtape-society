@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass, asdict
 from datetime import datetime
 from enum import Enum
+from collections.abc import Iterator
 from typing import Optional
 from queue import Queue, Empty
 import threading
@@ -134,7 +135,7 @@ class ProgressTracker:
                 self._queues[task_id].put(event)
                 self.logger.debug(f"[{task_id}] {step}: {message} ({current}/{total})")
 
-    def listen(self, task_id: str, timeout: int = 300):
+    def listen(self, task_id: str, timeout: int = 300) -> Iterator[str]:
         """
         Generator that yields SSE-formatted progress events.
 

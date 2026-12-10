@@ -1,9 +1,13 @@
 import time
 from pathlib import Path
 from threading import Lock, Timer
-from typing import Callable, Dict, Tuple
+from typing import TYPE_CHECKING, Callable, Dict, Tuple
 
 from watchdog.events import FileSystemEventHandler
+
+if TYPE_CHECKING:
+    # Only for the annotation: _extractor imports this module
+    from ._extractor import CollectionExtractor
 
 
 # Configuration constants
@@ -82,7 +86,7 @@ class EnhancedWatcher(FileSystemEventHandler):
         timers: Dict mapping file paths to their active debounce timers.
     """
 
-    def __init__(self, extractor) -> None:
+    def __init__(self, extractor: "CollectionExtractor") -> None:
         """Initializes the enhanced watcher with debouncing.
 
         Args:

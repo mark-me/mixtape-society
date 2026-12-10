@@ -8,12 +8,8 @@ logger = get_logger(__name__)
 def get_version() -> str:
     """Get the application version string for the current environment.
 
-    This function prefers a pre-baked version from the environment and falls
-    back to querying Git metadata when available.
-
-    Args:
-        APP_VERSION: Optional environment variable containing a pre-baked
-            version string.
+    This function prefers a version baked into the image, from the environment
+    variable APP_VERSION, and falls back to querying Git metadata when available.
 
     Returns:
         The resolved version string, or "dev" when no version information can
