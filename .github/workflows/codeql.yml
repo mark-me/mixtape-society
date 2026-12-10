@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request stops the analysis of the older one; other runs run to the end.
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     runs-on: ubuntu-latest

@@ -9,7 +9,56 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request stops the run of the older one. A run the Docker workflow
+# calls has a group of its own and runs to the end.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Whether the pull request changes more than the documentation: the browser tests are left
+  # out when it changes only files in docs-site/ and Markdown files at the top. The unit tests
+  # still run, as some of them check the documentation. Anything but a pull request, such as
+  # the Docker workflow's call, runs everything.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - name: Checkout repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The merge of the pull request and its two parents: the base, and the branch
+          fetch-depth: 2
+
+      - name: List the changed files
+        id: files
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Without renames, a file moved into docs-site/ also counts where it came from
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          code=false
+          while IFS= read -r file; do
+            case "$file" in
+              "") ;;
+              docs-site/*) ;;
+              */*) code=true ;;
+              *.md) ;;
+              *) code=true ;;
+            esac
+          done <<< "$files"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Changed files (more than documentation: $code):"
+          echo "$files"
+
   tests:
     runs-on: ubuntu-latest
     # A normal run takes under two minutes; without a limit a stalled step keeps the job (and
@@ -41,26 +90,40 @@ jobs:
 
   # Drives a real browser through the main flows: playing, seeking, playing offline and sharing.
   # Some faults in the player only show in a browser, and they differ between browsers.
+  #
+  # With only documentation changed its steps are left out, not the job itself: a matrix job
+  # left out as a whole reports one check named "browser", and the required checks
+  # "browser (chromium)" and "browser (firefox)" would wait for ever.
   browser:
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      RUN: ${{ needs.changes.outputs.code }}
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox]
 
     steps:
+      - name: Leave the browser tests out
+        if: env.RUN != 'true'
+        run: echo "This pull request changes only the documentation; the browser tests are left out."
+
       - name: Checkout repository
+        if: env.RUN == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up uv
+        if: env.RUN == 'true'
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # As in the tests job; ffmpeg also makes the tracks of the test mixtape. The libraries that
       # Playwright installs below with apt go into the same cache.
       - name: Install system packages
+        if: env.RUN == 'true'
         timeout-minutes: 12
         uses: ./.github/actions/system-packages
         with:
@@ -69,6 +132,7 @@ jobs:
 
       # The browser itself, as Playwright downloads it, for as long as its version stays the same
       - name: Keep the browser
+        if: env.RUN == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
@@ -76,12 +140,14 @@ jobs:
 
       # The browser and the system libraries it needs, which Playwright installs with apt.
       - name: Install the browser
+        if: env.RUN == 'true'
         timeout-minutes: 8
         env:
           BROWSER: ${{ matrix.browser }}
         run: uv run --locked --group browser python -m playwright install --with-deps "$BROWSER"
 
       - name: Run the browser tests
+        if: env.RUN == 'true'
         env:
           MIXTAPE_BROWSER: ${{ matrix.browser }}
         run: uv run --locked --group browser python -m pytest tests/browser
@@ -90,7 +156,7 @@ jobs:
       # (see tests/browser/conftest.py). Download it from the run's page and open it with
       # `uv run python -m playwright show-trace <file>`.
       - name: Keep the traces of failed tests
-        if: failure()
+        if: failure() && env.RUN == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-traces-${{ matrix.browser }}

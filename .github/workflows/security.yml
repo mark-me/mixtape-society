@@ -15,10 +15,10 @@ name: Security scan
 # vulnerabilities while the image stays the same. The Docker workflow scans each image it
 # builds before publishing it.
 on:
+  # A branch is scanned when it becomes a pull request, and master and test when the Docker
+  # workflow calls this one; a push to a branch alone is not, as it would scan each pull
+  # request twice.
   pull_request:
-  push:
-    # master and test are scanned by the Docker workflow, which calls this one.
-    branches-ignore: [master, test]
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
@@ -26,6 +26,11 @@ on:
 
 permissions:
   contents: read
+
+# A newer push to a pull request stops the scan of the older one; other runs run to the end.
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Also in docker-image.yml.
