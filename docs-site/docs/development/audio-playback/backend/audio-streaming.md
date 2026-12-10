@@ -26,7 +26,7 @@ The `stream_audio()` function is the central handler for audio file requests. It
 
 ## 🔑 Who May Stream What
 
-Without a login, `stream_audio()` only streams tracks that are in a saved mixtape (`MixtapeManager.shared_track_paths()`); any other file answers 404, the same as one that doesn't exist, so a visitor can't find out what else is in the collection. The owner, logged in, can stream every file, as the editor does to preview tracks. The list of shared tracks is read again only when a mixtape file is added, changed or removed, so a newly saved mixtape plays at once.
+Without a login, `stream_audio()` only streams tracks that are in a mixtape that is shared now (`MixtapeManager.shared_track_paths()`, see [Sharing](../../mixtape-system/sharing.md)); any other file answers 404, the same as one that doesn't exist, so a visitor can't find out what else is in the collection. The owner, logged in, can stream every file, as the editor does to preview tracks. The list of shared tracks is read again only when a mixtape file is added, changed or removed, so a newly saved mixtape plays at once; whether each mixtape is shared is judged at every request, so a withdrawn or expired one stops at once too.
 
 ## 🔒 Path Validation
 
@@ -294,7 +294,7 @@ response.headers["Access-Control-Expose-Headers"] = \
 
 This is safe because:
 
-- Tracks in saved mixtapes are intentionally public, so a shared mixtape plays without a login; the rest of the collection needs one
+- Tracks in shared mixtapes are intentionally public, so a shared mixtape plays without a login; the rest of the collection needs one
 - No authentication credentials in responses
 - Read-only operation (no state changes)
 
@@ -327,56 +327,11 @@ See [Chromecast Integration](../../device-integration/chromecast/index.md#-backe
 def public_play(slug: str) -> Response
 ```
 
-**Implementation:**
+**What it does:**
 
-```python
-@play.route("/share/<slug>")
-def public_play(slug: str) -> Response:
-    """
-    Render public player page for a shared mixtape
-
-    Returns 404 if mixtape doesn't exist
-    """
-    mixtape_manager = current_app.mixtape_manager
-
-    # Load mixtape metadata
-    mixtape = mixtape_manager.get(slug)
-
-    if not mixtape:
-        logger.warning(f"Mixtape not found: {slug}")
-        abort(404)
-
-    # Render player template
-    return render_template(
-        'play_mixtape.html',
-        mixtape=mixtape,
-        slug=slug
-    )
-```
-
-**Template data:**
-
-```python
-{
-    'mixtape': {
-        'title': 'My Mixtape',
-        'description': 'A collection of...',
-        'tracks': [
-            {
-                'title': 'Song Title',
-                'artist': 'Artist Name',
-                'album': 'Album Name',
-                'file_path': 'artist/album/song.mp3',
-                'duration': 245
-            },
-            # ... more tracks
-        ],
-        'cover': 'slug.jpg',
-        'liner_notes': 'Markdown formatted notes'
-    },
-    'slug': 'mixtape-slug'
-}
-```
+- 404 if there is no mixtape with this slug.
+- For a listener, `410 Gone` with `not_shared.html` when the mixtape isn't shared now (withdrawn, or its time is over). See [Sharing](../../mixtape-system/sharing.md).
+- Otherwise it renders `play_mixtape.html` with `mixtape` (the saved mixtape), `public=True` and `share` (its state from `share_state`). The owner always gets the page, with a note when listeners can't open it.
 
 **Frontend integration:**
 
@@ -402,6 +357,8 @@ See: [Player Controls](../frontend/player-controls.md)
 | 403 | Path outside MUSIC_ROOT | `abort(403)` |
 | 404 | File not found | `abort(404)` |
 | 404 | Mixtape slug not found | `abort(404)` |
+| 404 | Without a login: a track in no shared mixtape | `abort(404)` |
+| 410 | Without a login: the mixtape isn't shared now | `not_shared.html`, `Cache-Control: no-store` |
 | 416 | Invalid range request | Range Not Satisfiable |
 | 500 | Unexpected error | Internal Server Error |
 
@@ -571,8 +528,8 @@ curl -I http://localhost:5000/play/artist/album/track.flac?quality=medium
 **Test public player:**
 
 ```bash
-curl http://localhost:5000/share/my-mixtape
-# Should return HTML
+curl http://localhost:5000/play/share/my-mixtape
+# Should return HTML, or 410 if the mixtape isn't shared
 ```
 
 **Test error handling:**

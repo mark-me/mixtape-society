@@ -25,6 +25,7 @@ The `browse_mixtapes` Flask blueprint (`routes/browse_mixtapes.py`) powers the M
 | `GET` | `/mixtapes/` | `browse()` | `sort_by`, `sort_order`, `search`, `deep` | Retrieves all mixtapes (`MixtapeManager.list_all()`), applies search/sort filters, and renders `browse_mixtapes.html`. |
 | `GET` | `/mixtapes/play/<slug>` | `play(slug)` | - | Redirect to the public player (`play.public_play`) for the given mixtape slug. |
 | `GET` | `/mixtapes/files/<path:filename>` | `files(filename)` | - | Serves static files (JSON, cover images, etc.) from the configured `MIXTAPE_DIR`. |
+| `GET`, `POST` | `/mixtapes/sharing/<slug>` | `sharing(slug)` | - | Tells whether the mixtape is shared, or shares it for a term or withdraws it. See [Sharing](../../mixtape-system/sharing.md). |
 | `POST` | `/mixtapes/delete/<slug>` | `delete_mixtape(slug)` | - | Deletes the mixtape JSON and its cover image; returns JSON `{ success: true }` or an error. |
 | `before_request` | — | `blueprint_require_auth()` | - | Runs before every request in this blueprint; redirects unauthenticated users to the landing page (`url_for("landing")`). |
 

@@ -1,0 +1,70 @@
+---
+icon: lucide/share-2
+---
+
+# Sharing
+
+A mixtape's link is made from its title: `/play/share/<slug>`. Anyone with that link can play the mixtape while it is shared. The owner can share it without an end, share it for a day, a week or a month, or withdraw it. The link itself never changes, so sharing a mixtape again makes the links already given away work again. Why it works this way is decision [D6](../../project/decisions.md#d6); who may stream what is [D7](../../project/decisions.md#d7).
+
+## The `sharing` field
+
+Whether a mixtape is shared is kept in its JSON file, in the field `sharing`:
+
+| Value | Meaning |
+| ----- | ------- |
+| no field | Shared, without an end |
+| `{"until": "2026-12-17T21:30:00"}` | Shared until then, in the server's local time |
+| `{"withdrawn": true}` | Not shared |
+
+A mixtape saved before sharing could end has no field, so the links given away for it keep working. Times are naive and in the server's local time, like the mixtape's other times ([D11](../../project/decisions.md#d11)). A time with a zone, written by hand, is converted to local time when it is read.
+
+Changing the sharing doesn't change the mixtape, so its time of change (`updated_at`) stays as it is.
+
+## The module
+
+`mixtape_manager/sharing.py` holds the rules; it reads and writes nothing itself.
+
+| Name | What it does |
+| ---- | ------------ |
+| `TERMS` | The terms the owner can pick: `forever` (no end), `day` (1), `week` (7) and `month` (30 days) |
+| `share_state(mixtape, now=None)` | `{"shared": bool, "until": iso or None}`, plus `"reason": "withdrawn" or "expired"` when it isn't shared |
+| `is_shared(mixtape, now=None)` | Just `share_state(...)["shared"]` |
+| `sharing_for(term, now=None)` | The field to save for a term: `None` (no field) for `forever`, `{"until": ...}` for the others, `{"withdrawn": true}` for `term=None` |
+
+A mixtape shared until a time stops being shared when that time passes, without anything being saved: every check judges it again against the current time.
+
+`MixtapeManager` uses it in three places:
+
+- `share_state_of(slug)` reads the file and returns its state, or `None` if there is no such mixtape.
+- `set_sharing(slug, term)` saves the field for a term (or removes it, for `forever`) and returns the new state. It raises `FileNotFoundError` for an unknown slug.
+- `shared_track_paths()` returns the paths of the tracks in the mixtapes that are shared now. It reads the mixtape files again only when one is added, changed or removed, but judges at every call whether each one is shared.
+
+## Routes
+
+| Route | Who | What it does |
+| ----- | --- | ------------ |
+| `GET /mixtapes/sharing/<slug>` | owner | The mixtape's state, as `share_state` gives it; 404 if there is no such mixtape |
+| `POST /mixtapes/sharing/<slug>` | owner | Takes `{"term": "forever" \| "day" \| "week" \| "month"}` to share it for that long from now, or `{"term": null}` to withdraw it; answers with the new state, 400 for anything else |
+| `GET /play/share/<slug>` | anyone | The player page; for a listener, `410 Gone` with `not_shared.html` when it isn't shared |
+| `GET /play/gift-playful/<slug>`, `GET /play/gift-elegant/<slug>` | anyone | The gift pages; 410 with `not_shared.html` when it isn't shared |
+| `GET /play/share/<slug>/playlist.m3u8` | anyone | The M3U playlist; 410 when it isn't shared |
+| `GET /play/share/<slug>/manifest.json` | anyone | The page's web app manifest; 410 when it isn't shared |
+| `GET /play/<path>` | anyone | Streams a track. Without a login, only a track of a mixtape that is shared now; any other file answers 404, as one that doesn't exist |
+
+The owner, logged in, can always open the pages, the playlist and the manifest. The player page then shows a note that only the owner can play it, with the reason.
+
+### Why 410 and `no-store`
+
+A link that is no longer shared answers `410 Gone` rather than 404: the link was right, the mixtape just isn't shared now. The service worker (`src/service-worker.js`, `handleMixtapePage`) deletes its offline copy of a page that answers 410, so a withdrawn mixtape can't be opened offline either.
+
+Browsers keep a 410 response unless told not to. Every 410 is sent with `Cache-Control: no-store`, so a listener sees the mixtape again as soon as the owner shares it again.
+
+## The share dialog
+
+The share dialog is in `templates/base.html` (`#share-term`, `#share-apply`, `#share-withdraw`) and `static/js/common/qrShare.js`. When it opens, it fetches the state from `GET /mixtapes/sharing/<slug>` and says whether and until when the mixtape is shared. Share and Withdraw `POST` the chosen term and show the state that comes back. On the mixtapes page, a badge on the card shows a mixtape that is shared until a time or not shared; `browse()` adds each mixtape's state as `mixtape["share"]`.
+
+## Tests
+
+- `tests/test_sharing.py`: the rules in `sharing.py`, the routes, the 410 answers and their `no-store` header, and streaming without a login.
+- `tests/test_streaming_access.py`: which files can be streamed without a login.
+- `tests/browser/test_sharing.py`: the share dialog, a listener playing the link, and the owner withdrawing the link and sharing it again.

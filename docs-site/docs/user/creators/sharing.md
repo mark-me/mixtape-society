@@ -27,26 +27,21 @@ After saving your mixtape, you have three sharing options:
 ### Save Your Mixtape
 
 1. In the editor, click **Save** (or press **Ctrl** + **Enter**)
-2. The app generates a unique, permanent public link
-3. The sharing modal appears automatically
+2. The **Share** button appears at the top of the editor
+3. Click it to open the share dialog
 
 ### The Share Link Format
 
 Your link will look like:
 
 ```
-https://yourdomain.com/share/summer-vibes_20251217_abcd1234
+https://yourdomain.com/play/share/summer-vibes
 ```
 
-- **Slug:** Human-readable title (`summer-vibes`)
-- **Date:** When created (`20251217`)
-- **ID:** Random unique identifier (`abcd1234`)
+The link is made from the mixtape's title when you first save it: lower case, with dashes for spaces. A second mixtape with the same title gets a number, as in `summer-vibes-1`. Changing the title later doesn't change the link, so links you have given away keep working.
 
-This format ensures:
-
-- Links are memorable
-- No conflicts with other mixtapes
-- Privacy through unguessable IDs
+!!! warning "Links can be guessed"
+    The link is made from the title, so someone who knows or guesses a title can open that mixtape. To stop a link from working, [withdraw it](#withdraw).
 
 ---
 

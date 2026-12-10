@@ -15,7 +15,7 @@ No accounts, no telemetry, no Spotify – just your music, your server, your rul
 - **Liner notes** – Add personal messages with Markdown formatting
 - **Smart caching** – Pre-transcode for faster mobile streaming for multiple audio quality options (original to 128k)
 - **Instant public links** – Share via URL, QR code or print-ready codes with cover art
-- **Permanent or temporary** – Links persist until you delete them
+- **Shared for as long as you like** – Without an end, or for a day, a week or a month; withdraw a link at any time
 - **Gift rituals** – Add a gifting ritual for mixtape receivers.
 
 ### 📼🤲🎧 For Mixtape Receivers
@@ -78,7 +78,7 @@ This software is a tool for personal, non-commercial use with legally owned musi
 
 No copyrighted music or artwork is included
 You are solely responsible for the media you host and share
-Public links should only be shared with people you trust or protected with a password
+Anyone with a mixtape's link can play it: share links only with people you trust, and withdraw a link you no longer want to work
 
 See [DISCLAIMER](./DISCLAIMER) for full text.
 

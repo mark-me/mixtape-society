@@ -336,53 +336,36 @@ The link is made from the mixtape's title, for example `/play/share/summer-road-
 
 ### Can I password-protect a mixtape?
 
-**Currently:** No password protection feature.
+**No.** Anyone with a mixtape's link can play it while it is shared.
 
-**Access control is through:**
+**What you can do:**
 
-- Link privacy (unguessable URLs)
-- Sharing only with trusted people
-- Deleting mixtapes when needed
+- Share links only with people you trust, through private messages
+- Share it for a day, a week or a month, so the link stops working by itself
+- [Withdraw the link](sharing.md#withdraw) when it should stop working
+- Put a reverse proxy with its own login in front of the app
 
-**Workaround for privacy:**
-
-- Only share links privately
-- Delete and recreate if link is compromised
-- Use a reverse proxy with authentication
+The link is made from the mixtape's title, so someone who knows or guesses a title can open it while it is shared.
 
 ### What if someone shares my link publicly?
 
-**If a link is shared publicly:**
+[Withdraw the link](sharing.md#withdraw): the mixtape stops playing for everyone who has it, and you can still play it yourself. Share it again when you want the people who had the link to listen again.
 
-1. Delete the mixtape immediately
-2. This breaks all links (including the public one)
-3. Create a new mixtape
-4. Share new link only with trusted people
-
-**Prevention:**
-
-- Only share with people you trust
-- Use private communication channels
-- Remind recipients not to share further
+To share the same music with new people only, make a new mixtape with a different title: it gets a link of its own.
 
 ### Can I create temporary/expiring links?
 
-**Currently:** No built-in link expiration.
-
-**All links are permanent** until the mixtape is deleted.
-
-**Future consideration:** Temporary links may be added in future versions.
+**Yes.** In the share dialog, choose to share the mixtape without an end, or for a day, a week or a month. When the time is over, listeners see that the mixtape is no longer shared. [More about sharing for a time →](sharing.md#withdraw)
 
 ### How do gift links work?
 
-Gift links are the same URL as direct links, but displayed differently in your sharing modal.
+A gift link opens a themed page first, with the cover and your note, and plays the mixtape once it is unwrapped. It works for as long as the mixtape is shared, like the direct link.
 
 **When you choose "Gift Experience":**
 
 1. You select a theme (Playful or Elegant)
-2. The link includes a parameter for the theme
-3. Recipients see themed landing page
-4. Same link, different presentation
+2. You can add who it is for, who it is from, and a note
+3. The link opens the themed page, as in `/play/gift-playful/summer-vibes`, with those details in the link
 
 **The recipient experience includes:**
 
