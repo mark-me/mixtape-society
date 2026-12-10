@@ -27,9 +27,9 @@ RECORD_THE_FADE = """(duringFade) => {
             original(...args);
         };
     }
-    for (const type of ['play', 'pause', 'ended', 'emptied', 'volumechange', 'seeking', 'seeked', 'waiting', 'stalled', 'error']) {
+    for (const type of ['play', 'pause', 'ended', 'emptied', 'volumechange', 'seeking', 'seeked', 'waiting', 'stalled', 'error', 'timeupdate', 'durationchange']) {
         audio.addEventListener(type, () => {
-            window.playerLog.push(`${type} ${title()} at ${audio.currentTime.toFixed(2)}s, volume ${audio.volume.toFixed(2)}`);
+            window.playerLog.push(`${type} ${title()} at ${audio.currentTime.toFixed(2)}s of ${audio.duration}, volume ${audio.volume.toFixed(2)}, crossfade ${localStorage.getItem('crossfade')}`);
             if (type === 'volumechange' && !window.fadeSeen && audio.volume < 1 && title() === 'Second') {
                 window.fadeSeen = true;
                 if (duringFade) actions[duringFade]();
