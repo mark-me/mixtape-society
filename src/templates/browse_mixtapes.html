@@ -156,6 +156,16 @@
                         • Modified {{ m.updated_at[:10] }} at {{ m.updated_at[11:16] }}
                     {% endif %}
                 </p>
+                {# Only a mixtape that is not shared, or shared for a time, says so; qrShare.js keeps it up to date #}
+                <p class="share-badge small mb-0 {% if not m.share.shared %}text-warning{% else %}text-muted{% endif %}"
+                   data-slug="{{ m.slug }}"
+                   {% if m.share.shared and not m.share.until %}hidden{% endif %}>
+                    {% if not m.share.shared %}
+                        <i class="bi bi-eye-slash me-1"></i>Not shared
+                    {% else %}
+                        <i class="bi bi-clock-history me-1"></i>Shared until {{ (m.share.until or '')[:10] }} {{ (m.share.until or '')[11:16] }}
+                    {% endif %}
+                </p>
             </div>
 
             <!-- Actions -->

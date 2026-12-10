@@ -53,6 +53,7 @@ export function initQRShare(options = {}) {
 
     // Setup modal controls
     setupModalControls(modal, getSlug);
+    setupShareSettings();
 
     // Listen for dynamic updates (e.g., after save in editor)
     document.addEventListener('mixtape-saved', (e) => {
@@ -176,6 +177,104 @@ function showQRModal(modal, slug) {
     
     // Load regular QR code
     loadRegularQR(slug);
+    loadShareSettings(slug);
+}
+
+// =============================================================================
+// WHETHER THE MIXTAPE IS SHARED (owner only)
+// =============================================================================
+
+const sharingUrl = (slug) => `/mixtapes/sharing/${encodeURIComponent(slug)}`;
+
+function formatShareTime(iso) {
+    // The server's times have no zone: they are read as local time, as they were written
+    return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function describeShare(state) {
+    if (state.shared && !state.until) {
+        return 'Shared: anyone with the link can play it.';
+    }
+    if (state.shared) {
+        return `Shared until ${formatShareTime(state.until)}. After that, listeners with the link see that it is no longer shared.`;
+    }
+    if (state.reason === 'expired') {
+        return `Not shared: it was shared until ${formatShareTime(state.until)}. Listeners with the link see that it is no longer shared.`;
+    }
+    return 'Not shared: listeners with the link see that it is no longer shared.';
+}
+
+/**
+ * Shows the state in the modal, on the mixtape's card on the browse page, and in the notice
+ * on the player page
+ */
+function showShareState(slug, state) {
+    const status = document.getElementById('share-status');
+    const apply = document.getElementById('share-apply');
+    const withdraw = document.getElementById('share-withdraw');
+    if (status) status.textContent = describeShare(state);
+    if (apply) apply.textContent = state.shared ? 'Change' : 'Share again';
+    if (withdraw) withdraw.hidden = !state.shared;
+
+    document.querySelectorAll(`.share-badge[data-slug="${CSS.escape(slug)}"]`).forEach(badge => {
+        badge.hidden = state.shared && !state.until;
+        badge.classList.toggle('text-warning', !state.shared);
+        badge.classList.toggle('text-muted', state.shared);
+        const icon = document.createElement('i');
+        icon.className = `bi ${state.shared ? 'bi-clock-history' : 'bi-eye-slash'} me-1`;
+        badge.replaceChildren(icon, state.shared
+            ? `Shared until ${formatShareTime(state.until)}`
+            : 'Not shared');
+    });
+
+    if (state.shared) {
+        document.getElementById('not-shared-notice')?.remove();
+    }
+}
+
+async function loadShareSettings(slug) {
+    const box = document.getElementById('share-settings');
+    if (!box) return;  // A listener: the page has no settings
+    box.hidden = true;
+    try {
+        const response = await fetch(sharingUrl(slug));
+        if (!response.ok) return;
+        const state = await response.json();
+        if (slug !== currentModalSlug) return;  // Another mixtape was opened meanwhile
+        showShareState(slug, state);
+        box.hidden = false;
+    } catch (error) {
+        console.warn('Failed to load whether the mixtape is shared:', error);
+    }
+}
+
+async function changeSharing(term) {
+    const slug = currentModalSlug;
+    const buttons = [document.getElementById('share-apply'), document.getElementById('share-withdraw')];
+    buttons.forEach(button => { if (button) button.disabled = true; });
+    try {
+        const response = await fetch(sharingUrl(slug), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ term }),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        showShareState(slug, await response.json());
+    } catch (error) {
+        console.error('Failed to change whether the mixtape is shared:', error);
+        showError('Could not change whether the mixtape is shared');
+    } finally {
+        buttons.forEach(button => { if (button) button.disabled = false; });
+    }
+}
+
+function setupShareSettings() {
+    document.getElementById('share-apply')?.addEventListener('click', () => {
+        changeSharing(document.getElementById('share-term')?.value || 'forever');
+    });
+    document.getElementById('share-withdraw')?.addEventListener('click', () => {
+        changeSharing(null);
+    });
 }
 
 /**

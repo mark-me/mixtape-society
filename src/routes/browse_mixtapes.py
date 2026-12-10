@@ -24,6 +24,7 @@ from auth import check_auth, require_auth
 from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
 from mixtape_manager.portability import BackupError, restore_backup, write_backup
+from mixtape_manager.sharing import TERMS, share_state
 from preferences import PreferencesManager
 from security import allow_upload, upload_too_large
 from utils import get_version
@@ -145,6 +146,9 @@ def create_browser_blueprint(
             mixtapes.sort(key=lambda x: len(x.get('tracks', [])), 
                          reverse=(sort_order == 'desc'))
         
+        for mixtape in mixtapes:
+            mixtape["share"] = share_state(mixtape)
+
         restored = get_flashed_messages(category_filter=["restore"])
         return render_template("browse_mixtapes.html", 
                              mixtapes=mixtapes,
@@ -287,6 +291,41 @@ def create_browser_blueprint(
             Response: A Flask response serving the requested file.
         """
         return send_from_directory(current_app.config["MIXTAPE_DIR"], filename)
+
+    @browser.route("/sharing/<slug>", methods=["GET", "POST"])
+    @require_auth
+    def sharing(slug: str) -> Response:
+        """
+        Tells whether a mixtape is shared, or shares it for a time or withdraws it.
+
+        A POST takes JSON: {"term": "forever" | "day" | "week" | "month"} to share the mixtape
+        for that long from now, or {"term": null} to withdraw it.
+
+        Args:
+            slug: The mixtape's slug.
+
+        Returns:
+            Response: JSON with "shared", "until" and, when it is not shared, "reason"; 404 if
+            there is no such mixtape, 400 for a request it can't follow.
+        """
+        if request.method == "GET":
+            state = mixtape_manager.share_state_of(slug)
+            if state is None:
+                return jsonify({"error": "Mixtape not found"}), 404
+            return jsonify(state)
+
+        body = request.get_json(silent=True) if request.is_json else None
+        if not isinstance(body, dict) or "term" not in body:
+            return jsonify({"error": "Send JSON with a term"}), 400
+        term = body["term"]
+        if term is not None and term not in TERMS:
+            return jsonify({"error": f"The term is one of {', '.join(TERMS)}, or null"}), 400
+        try:
+            state = mixtape_manager.set_sharing(slug, term)
+        except FileNotFoundError:
+            return jsonify({"error": "Mixtape not found"}), 404
+        logger.info(f"Sharing of '{slug}': {'withdrawn' if term is None else term}")
+        return jsonify(state)
 
     @browser.route("/delete/<slug>", methods=["POST"])
     @require_auth

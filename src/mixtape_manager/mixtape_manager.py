@@ -11,6 +11,8 @@ from PIL import Image
 from common.logging import Logger, NullLogger
 from musiclib import MusicCollection
 
+from .sharing import is_shared, share_state, sharing_for
+
 # A cover with more pixels than this is refused before it is decoded: a small file can unpack
 # into an image far too large for memory. 50 million is more than any camera photo.
 MAX_COVER_PIXELS = 50_000_000
@@ -60,8 +62,9 @@ class MixtapeManager:
         """
         self._logger: Logger = logger or NullLogger()
         self.path_mixtapes: Path = path_mixtapes
-        # The shared track paths, and the state of the mixtape files they were read from
-        self._shared_tracks: frozenset[str] = frozenset()
+        # Per mixtape file its "sharing" field and track paths, and the state of the files
+        # they were read from
+        self._tracks_by_mixtape: list[tuple[dict, frozenset[str]]] = []
         self._shared_tracks_read_from: tuple | None = None
         self.path_cover: Path = path_mixtapes / "covers"
         self.path_mixtapes.mkdir(exist_ok=True)
@@ -418,10 +421,12 @@ class MixtapeManager:
 
     def shared_track_paths(self) -> frozenset[str]:
         """
-        Returns the paths of all tracks in saved mixtapes, relative to the music root.
+        Returns the paths of the tracks in the mixtapes that are shared now, relative to the
+        music root.
 
-        These are the files someone without a login may stream. The list is read again only
-        when a mixtape file is added, changed or removed.
+        These are the files someone without a login may stream. The mixtapes are read again
+        only when a file is added, changed or removed; whether each is shared is judged at
+        every call, as a mixtape shared for a time stops being shared without a change.
 
         Returns:
             frozenset[str]: The normalized track paths.
@@ -429,18 +434,68 @@ class MixtapeManager:
         files = sorted(self.path_mixtapes.glob("*.json"))
         state = tuple((file.name, *self._file_state(file)) for file in files)
         if state != self._shared_tracks_read_from:
-            paths = set()
+            by_mixtape = []
             for file in files:
                 try:
-                    tracks = json.loads(file.read_text(encoding="utf-8")).get("tracks")
+                    data = json.loads(file.read_text(encoding="utf-8"))
+                    tracks = data.get("tracks")
                 except (OSError, ValueError, AttributeError):
                     continue
-                for track in tracks if isinstance(tracks, list) else []:
-                    if isinstance(track, dict) and isinstance(track.get("path"), str):
-                        paths.add(posixpath.normpath(track["path"]))
-            self._shared_tracks = frozenset(paths)
+                paths = frozenset(
+                    posixpath.normpath(track["path"])
+                    for track in (tracks if isinstance(tracks, list) else [])
+                    if isinstance(track, dict) and isinstance(track.get("path"), str)
+                )
+                by_mixtape.append(({"sharing": data.get("sharing")}, paths))
+            self._tracks_by_mixtape = by_mixtape
             self._shared_tracks_read_from = state
-        return self._shared_tracks
+        now = datetime.now()
+        return frozenset().union(
+            *(paths for sharing, paths in self._tracks_by_mixtape if is_shared(sharing, now))
+        )
+
+    def share_state_of(self, slug: str) -> dict | None:
+        """
+        Tells whether a mixtape is shared now, from its file alone.
+
+        Args:
+            slug: The mixtape's slug.
+
+        Returns:
+            dict | None: As sharing.share_state gives it, or None if there is no such mixtape.
+        """
+        path = self.path_mixtapes / f"{slug}.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return share_state(data if isinstance(data, dict) else {})
+
+    def set_sharing(self, slug: str, term: str | None) -> dict:
+        """
+        Shares a mixtape for a time, or withdraws it.
+
+        This is not a change to the mixtape itself, so its time of change stays as it is.
+
+        Args:
+            slug: The mixtape's slug.
+            term: A key of sharing.TERMS to share it for that long, or None to withdraw it.
+
+        Returns:
+            dict: Whether it is shared now, as sharing.share_state gives it.
+
+        Raises:
+            FileNotFoundError: If there is no such mixtape.
+            ValueError: If the term is not one of sharing.TERMS.
+        """
+        data = self._load_existing_mixtape(slug)
+        sharing = sharing_for(term)
+        if sharing is None:
+            data.pop("sharing", None)
+        else:
+            data["sharing"] = sharing
+        self._save_with_slug(mixtape_data=data, title=data.get("title", slug), slug=slug)
+        return share_state(data)
 
     @staticmethod
     def _file_state(file: Path) -> tuple[int, int]:

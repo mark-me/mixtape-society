@@ -108,6 +108,9 @@ def test_pause_during_the_fade_stops_it(player: Page):
         "() => { const audio = document.getElementById('main-player'); return audio.paused && audio.volume === 1; }",
         timeout=5_000,
     )
+    # And it stays paused: the next track must not be started again behind the listener's back
+    player.wait_for_timeout(1_000)
+    assert player.evaluate("() => document.getElementById('main-player').paused"), player_log(player)
 
 
 def test_a_track_picked_during_the_fade_plays_at_full_volume(player: Page):

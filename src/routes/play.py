@@ -22,6 +22,7 @@ from auth import check_auth, require_auth
 from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
 from mixtape_manager.portability import m3u_playlist
+from mixtape_manager.sharing import is_shared, share_state
 
 
 def create_play_blueprint(
@@ -220,6 +221,33 @@ def create_play_blueprint(
             ".mp3": "audio/mpeg",
         }.get(suffix, "application/octet-stream")
 
+    def _listeners_may_open(mixtape: dict) -> bool:
+        """
+        Tells whether this visitor may open a mixtape: anyone while it is shared, and the owner
+        always.
+
+        Args:
+            mixtape: The mixtape.
+
+        Returns:
+            bool: True if the visitor may open it.
+        """
+        return check_auth() or is_shared(mixtape)
+
+    def _not_shared_page() -> tuple[str, int, dict]:
+        """
+        The page a listener gets for a mixtape that is no longer shared.
+
+        410 Gone rather than 404: the link was right, and the service worker forgets the copy
+        of the page it kept, so it isn't shown offline either. Browsers keep a 410 unless told
+        not to, and would go on showing it after the owner shares the mixtape again.
+        """
+        return render_template("not_shared.html"), 410, {"Cache-Control": "no-store"}
+
+    def _not_shared() -> Response:
+        """The answer for a playlist or manifest of a mixtape that is no longer shared."""
+        return Response(status=410, headers={"Cache-Control": "no-store"})
+
     @play.route("/share/<slug>")
     def public_play(slug: str) -> Response:
         """
@@ -237,7 +265,11 @@ def create_play_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404)
-        return render_template("play_mixtape.html", mixtape=mixtape, public=True)
+        if not _listeners_may_open(mixtape):
+            return _not_shared_page()
+        return render_template(
+            "play_mixtape.html", mixtape=mixtape, public=True, share=share_state(mixtape)
+        )
 
     @play.route("/share/<slug>/playlist.m3u8")
     def playlist(slug: str) -> Response:
@@ -257,6 +289,8 @@ def create_play_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404)
+        if not _listeners_may_open(mixtape):
+            return _not_shared()
         text = m3u_playlist(
             mixtape, lambda path: url_for("play.stream_audio", file_path=path, _external=True)
         )
@@ -292,6 +326,8 @@ def create_play_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404)
+        if not _listeners_may_open(mixtape):
+            return _not_shared_page()
 
         # Get gift personalization from URL parameters
         receiver_name = request.args.get('to', '')
@@ -330,6 +366,8 @@ def create_play_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404)
+        if not _listeners_may_open(mixtape):
+            return _not_shared_page()
 
         # Get gift personalization from URL parameters
         receiver_name = request.args.get('to', '')
@@ -357,6 +395,8 @@ def create_play_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404)
+        if not _listeners_may_open(mixtape):
+            return _not_shared()
         # Get cover URL or use default icon
         if mixtape.get("cover"):
             mime_type = _guess_mime_type(Path(mixtape["cover"]))

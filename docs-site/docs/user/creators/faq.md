@@ -319,16 +319,9 @@ And #12 is your favorite - had to include it!
 
 ### How long do share links last?
 
-**Links are permanent** and never expire unless you:
+For as long as you share the mixtape: without an end, unless you share it for a day, a week or a month, or stop sharing it. Deleting the mixtape, or shutting down the server, also ends it. See [Stop sharing, or share for a while](sharing.md#withdraw).
 
-- Delete the mixtape
-- Shut down the server
-
-**Links contain:**
-
-- Mixtape slug (title)
-- Creation date
-- Unique random ID
+The link is made from the mixtape's title, for example `/play/share/summer-road-trip`.
 
 ### Can I see who's listening to my mixtapes?
 

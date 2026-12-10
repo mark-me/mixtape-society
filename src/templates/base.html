@@ -335,6 +335,24 @@
               <!-- Regular Share Tab -->
               <div class="tab-pane fade show active" id="regular-share-pane" role="tabpanel">
                 <div class="text-center">
+                  {% if is_authenticated %}
+                  <!-- Whether the mixtape is shared, and for how long: for the owner only (qrShare.js) -->
+                  <div id="share-settings" class="share-settings border rounded p-2 mb-3" hidden>
+                    <p id="share-status" class="small mb-2" role="status" aria-live="polite"></p>
+                    <p class="small mb-2">{{ help_button('share.withdraw', 'Help with stopping or ending a share', text='How long a link works') }}</p>
+                    <div class="d-flex gap-2 justify-content-center align-items-center flex-wrap">
+                      <label for="share-term" class="visually-hidden">Share for</label>
+                      <select id="share-term" class="form-select form-select-sm w-auto">
+                        <option value="forever">Without an end</option>
+                        <option value="day">For 1 day</option>
+                        <option value="week">For 1 week</option>
+                        <option value="month">For 1 month</option>
+                      </select>
+                      <button type="button" id="share-apply" class="btn btn-sm btn-primary">Share</button>
+                      <button type="button" id="share-withdraw" class="btn btn-sm btn-outline-danger">Stop sharing</button>
+                    </div>
+                  </div>
+                  {% endif %}
                   <!-- Loading state -->
                   <div id="qr-loading" class="py-4">
                     <div class="spinner-border text-primary" role="status">
