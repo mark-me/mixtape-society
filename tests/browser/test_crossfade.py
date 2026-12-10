@@ -40,9 +40,15 @@ RECORD_THE_FADE = """(duringFade) => {
 
 
 def turn_on_crossfade(player: Page) -> None:
-    """Starts the mixtape, as the button is in the player bar, and turns the crossfade on."""
+    """
+    Starts the mixtape, as the button is in the player bar, and turns the crossfade on.
+
+    The player is paused meanwhile: the tracks are short, and a slow browser in CI would
+    otherwise have played the whole mixtape before the test gets to the fade.
+    """
     player.click("#big-play-btn")
     wait_until_playing(player, "First")
+    player.evaluate("() => document.getElementById('main-player').pause()")
     button = player.locator("#crossfade-btn-bottom")
     expect(button).to_have_attribute("aria-pressed", "false")
     button.click()
@@ -50,9 +56,15 @@ def turn_on_crossfade(player: Page) -> None:
 
 
 def play_into_the_fade(player: Page, during_fade: str | None = None) -> None:
-    """Plays the first track from just before its fade, and waits until the second fades in."""
+    """Plays the first track on from just before its fade, and waits until the second fades in."""
     player.evaluate(RECORD_THE_FADE, during_fade)
-    player.evaluate(f"() => {{ document.getElementById('main-player').currentTime = {SECONDS - FADE - 0.5}; }}")
+    player.evaluate(
+        f"""() => {{
+            const audio = document.getElementById('main-player');
+            audio.currentTime = {SECONDS - FADE - 0.5};
+            return audio.play();
+        }}"""
+    )
     try:
         player.wait_for_function("() => window.fadeSeen", timeout=10_000)
     except TimeoutError as error:
