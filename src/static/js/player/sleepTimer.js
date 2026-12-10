@@ -204,6 +204,13 @@ function startCountdown() {
     }, 1000); // Check every second
 }
 
+// The timer ran out and waits for the track to end: it must not fade into the next one
+let stoppingAtTrackEnd = false;
+
+export function isStoppingAtTrackEnd() {
+    return stoppingAtTrackEnd;
+}
+
 /**
  * Stop playback when timer expires
  */
@@ -221,12 +228,14 @@ function stopPlayback() {
     if (sleepTimerState.waitForTrackEnd && player && !player.paused) {
         // Wait for track to end
         const handleEnd = () => {
+            stoppingAtTrackEnd = false;
             player.pause();
             cleanupSleepTimer();
             showSuccessToast('Sleep timer ended - playback stopped', { duration: 5000 });
             player.removeEventListener('ended', handleEnd);
         };
         
+        stoppingAtTrackEnd = true;
         player.addEventListener('ended', handleEnd, { once: true });
         
         showInfoToast('Waiting for current track to finish...', { duration: 3000 });
