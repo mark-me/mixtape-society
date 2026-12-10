@@ -19,7 +19,15 @@ RECORD_THE_FADE = """(duringFade) => {
     };
     window.playerLog = [];
     window.fadeSeen = false;
-    for (const type of ['play', 'pause', 'ended', 'emptied', 'volumechange']) {
+    for (const level of ['log', 'warn', 'error']) {
+        const original = console[level].bind(console);
+        console[level] = (...args) => {
+            const text = args.map(String).join(' ');
+            if (/[Cc]rossfade|playTrack|ended/.test(text)) window.playerLog.push(`console: ${text}`);
+            original(...args);
+        };
+    }
+    for (const type of ['play', 'pause', 'ended', 'emptied', 'volumechange', 'seeking', 'seeked', 'waiting', 'stalled', 'error']) {
         audio.addEventListener(type, () => {
             window.playerLog.push(`${type} ${title()} at ${audio.currentTime.toFixed(2)}s, volume ${audio.volume.toFixed(2)}`);
             if (type === 'volumechange' && !window.fadeSeen && audio.volume < 1 && title() === 'Second') {
