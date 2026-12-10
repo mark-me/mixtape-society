@@ -2,10 +2,33 @@
 
 from playwright.sync_api import Page, TimeoutError, expect
 
-from conftest import SECONDS, audio_state, settle, wait_until_playing
+from conftest import SECONDS, settle, wait_until_playing
 
 # A track of SECONDS fades for a quarter of its length
 FADE = SECONDS * 0.25
+
+# The page notes what the player does, and does `duringFade` (pause, or pick the third track)
+# the moment the second track fades in. The fade is short and a slow browser in CI may not
+# look in time: the page doesn't miss it.
+RECORD_THE_FADE = """(duringFade) => {
+    const audio = document.getElementById('main-player');
+    const title = () => document.querySelector('.track-item.active')?.dataset.title;
+    const actions = {
+        pause: () => audio.pause(),
+        pickThird: () => document.querySelector('.track-item[data-title="Third"] .play-overlay-btn').click(),
+    };
+    window.playerLog = [];
+    window.fadeSeen = false;
+    for (const type of ['play', 'pause', 'ended', 'emptied', 'volumechange']) {
+        audio.addEventListener(type, () => {
+            window.playerLog.push(`${type} ${title()} at ${audio.currentTime.toFixed(2)}s, volume ${audio.volume.toFixed(2)}`);
+            if (type === 'volumechange' && !window.fadeSeen && audio.volume < 1 && title() === 'Second') {
+                window.fadeSeen = true;
+                if (duringFade) actions[duringFade]();
+            }
+        });
+    }
+}"""
 
 
 def turn_on_crossfade(player: Page) -> None:
@@ -18,24 +41,18 @@ def turn_on_crossfade(player: Page) -> None:
     expect(button).to_have_attribute("aria-pressed", "true")
 
 
-def play_into_the_fade(player: Page) -> None:
+def play_into_the_fade(player: Page, during_fade: str | None = None) -> None:
     """Plays the first track from just before its fade, and waits until the second fades in."""
-    # What the player says about the fade, for a test that fails
-    messages = []
-    player.on("console", lambda message: messages.append(message.text))
+    player.evaluate(RECORD_THE_FADE, during_fade)
     player.evaluate(f"() => {{ document.getElementById('main-player').currentTime = {SECONDS - FADE - 0.5}; }}")
     try:
-        player.wait_for_function(
-            """() => {
-                const audio = document.getElementById('main-player');
-                return !audio.paused && audio.volume < 1
-                    && document.querySelector('.track-item.active')?.dataset.title === 'Second';
-            }""",
-            timeout=10_000,
-        )
+        player.wait_for_function("() => window.fadeSeen", timeout=10_000)
     except TimeoutError as error:
-        log = "\n".join(m for m in messages if any(word in m for word in ("Crossfade", "playTrack", "ended", "⚠️", "❌")))
-        raise AssertionError(f"The second track did not fade in: {audio_state(player)}\n{log}") from error
+        raise AssertionError(f"The second track did not fade in:\n{player_log(player)}") from error
+
+
+def player_log(player: Page) -> str:
+    return "\n".join(player.evaluate("() => window.playerLog"))
 
 
 def volume(player: Page) -> float:
@@ -46,11 +63,11 @@ def test_the_next_track_fades_in_before_this_one_ends(player: Page):
     turn_on_crossfade(player)
 
     play_into_the_fade(player)
-    # The first track had not ended yet when the second came in
-    assert audio_state(player)["time"] < FADE
 
     player.wait_for_function("() => document.getElementById('main-player').volume === 1", timeout=5_000)
     wait_until_playing(player, "Second", after=FADE)
+    # The first track never ended in the player: the second took over before its end
+    assert "ended First" not in player_log(player), player_log(player)
 
 
 def test_the_crossfade_is_kept_for_the_next_visit(player: Page):
@@ -64,19 +81,19 @@ def test_the_crossfade_is_kept_for_the_next_visit(player: Page):
 
 def test_pause_during_the_fade_stops_it(player: Page):
     turn_on_crossfade(player)
-    play_into_the_fade(player)
 
-    player.evaluate("() => document.getElementById('main-player').pause()")
+    play_into_the_fade(player, during_fade="pause")
 
-    assert volume(player) == 1
-    assert audio_state(player)["paused"]
+    player.wait_for_function(
+        "() => { const audio = document.getElementById('main-player'); return audio.paused && audio.volume === 1; }",
+        timeout=5_000,
+    )
 
 
 def test_a_track_picked_during_the_fade_plays_at_full_volume(player: Page):
     turn_on_crossfade(player)
-    play_into_the_fade(player)
 
-    player.locator('.track-item[data-title="Third"] .play-overlay-btn').click()
+    play_into_the_fade(player, during_fade="pickThird")
 
     wait_until_playing(player, "Third")
     assert volume(player) == 1
