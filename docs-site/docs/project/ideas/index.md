@@ -4,7 +4,7 @@ icon: lucide/lightbulb
 
 # Ideas
 
-Where the project may go: ideas under consideration, and how the parts of the design map to what is built.
+Where the project may go, and why.
 
-- **[General Ideas](ideas.md)**: Things considered or suggested
-- **[Design & Implementation Map](design_implementation_map.md)**: How the design maps to the implementation
+- **[General Ideas](ideas.md)**: Things considered or suggested, and not planned yet
+- **[The Idea Behind It](design_implementation_map.md)**: What Mixtape Society is for, and the limits that follow from it
