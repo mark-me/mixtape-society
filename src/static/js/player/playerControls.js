@@ -546,6 +546,8 @@ export function initPlayerControls() {
         }
         
         showSuccessToast(`Quality changed to ${qualityManager.getQualityLabel(newQuality)}`);
+        // The download for offline play is in the quality the player plays
+        document.dispatchEvent(new CustomEvent('audio-quality-changed', { detail: { quality: newQuality } }));
     };
     
     // =========================================================================

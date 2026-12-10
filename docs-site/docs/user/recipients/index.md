@@ -112,7 +112,7 @@ You can adjust quality in the player settings.
 
 ### Can I listen offline?
 
-Partly. Tracks you have played are kept on your device, and play again without a connection; tracks you haven't played yet need one. [More about offline listening →](player.md#offline)
+Yes. Click **Download for offline** under the cover while you are online, and the whole mixtape plays without a connection. Tracks you have played are kept as well. [More about offline listening →](player.md#offline)
 
 ### Can I cast to my TV or speakers?
 

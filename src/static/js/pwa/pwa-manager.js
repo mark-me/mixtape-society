@@ -2,6 +2,10 @@
 // PWA initialization and offline features management
 
 import { showLegacyToast, showPWAToast } from '../common/toastSystem.js';
+import { QualityManager } from '../player/qualityManager.js';
+
+// Tracks downloaded at once for offline play
+const DOWNLOADS_AT_ONCE = 3;
 
 /**
  * PWA Manager - Handles service worker registration, installation prompts,
@@ -12,6 +16,9 @@ class PWAManager {
         this.swRegistration = null;
         this.deferredPrompt = null;
         this.isOnline = navigator.onLine;
+        // What the download button knows: the tracks to keep for offline play, and whether a
+        // download is going
+        this.offline = { tracks: [], downloading: false };
 
         this.init();
     }
@@ -110,6 +117,7 @@ class PWAManager {
     setupNetworkDetection() {
         window.addEventListener('online', () => {
             this.isOnline = true;
+            this.refreshOfflineDownload();
             this.updateOfflineIndicator(false);
             this.showToast('Back online', 'success');
             console.log('🌐 Back online');
@@ -117,6 +125,7 @@ class PWAManager {
 
         window.addEventListener('offline', () => {
             this.isOnline = false;
+            this.refreshOfflineDownload();
             this.updateOfflineIndicator(true);
             this.showToast('You are offline', 'warning');
             console.log('📵 Offline');
@@ -224,6 +233,17 @@ class PWAManager {
         const downloadMixtapeBtn = document.getElementById('download-mixtape-btn');
         if (downloadMixtapeBtn) {
             downloadMixtapeBtn.addEventListener('click', () => this.downloadMixtapeForOffline());
+            // The tracks to download change with the quality the player plays
+            document.addEventListener('audio-quality-changed', () => this.refreshOfflineDownload());
+            let cassette = document.body.classList.contains('cassette-mode');
+            new MutationObserver(() => {
+                const now = document.body.classList.contains('cassette-mode');
+                if (now !== cassette) {
+                    cassette = now;
+                    this.refreshOfflineDownload();
+                }
+            }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            this.refreshOfflineDownload();
         }
 
         // Cache management button
@@ -240,120 +260,169 @@ class PWAManager {
     }
 
     /**
-     * Download entire mixtape for offline playback
+     * The slug of the mixtape on this page, or null on another page
      */
-    async downloadMixtapeForOffline() {
-        const mixtapeData = window.__mixtapeData;
-        if (!mixtapeData || !mixtapeData.tracks) {
-            this.showToast('No mixtape data found', 'danger');
-            return;
-        }
-
-        const {tracks} = mixtapeData;
-        const quality = localStorage.getItem('audioQuality') || 'medium';
-
-        this.showToast(`Downloading ${tracks.length} tracks...`, 'info');
-
-        const downloadBtn = document.getElementById('download-mixtape-btn');
-        if (downloadBtn) {
-            downloadBtn.disabled = true;
-            // Use textContent (XSS-safe) and set icon separately
-            downloadBtn.innerHTML = ''; // Clear existing content
-            const icon = document.createElement('i');
-            icon.className = 'bi bi-hourglass-split me-2';
-            const text = document.createTextNode('Downloading...');
-            downloadBtn.appendChild(icon);
-            downloadBtn.appendChild(text);
-        }
-
-        let successCount = 0;
-        let failCount = 0;
-
-        // Download tracks in parallel (limit to 3 at a time)
-        const limit = 3;
-        for (let i = 0; i < tracks.length; i += limit) {
-            const batch = tracks.slice(i, i + limit);
-
-            const results = await Promise.allSettled(
-                batch.map(track => this.cacheAudioFile(track.path, quality))
-            );
-
-            results.forEach(result => {
-                if (result.status === 'fulfilled') {
-                    successCount++;
-                } else {
-                    failCount++;
-                    console.error('Failed to cache track:', result.reason);
-                }
-            });
-
-            // Update progress (XSS-safe)
-            const progress = Math.round(((i + batch.length) / tracks.length) * 100);
-            if (downloadBtn) {
-                downloadBtn.innerHTML = ''; // Clear
-                const icon = document.createElement('i');
-                icon.className = 'bi bi-hourglass-split me-2';
-                const text = document.createTextNode(`${progress}%`);
-                downloadBtn.appendChild(icon);
-                downloadBtn.appendChild(text);
-            }
-        }
-
-        // Restore button (XSS-safe)
-        if (downloadBtn) {
-            downloadBtn.disabled = false;
-            downloadBtn.innerHTML = ''; // Clear
-            const icon = document.createElement('i');
-            icon.className = 'bi bi-download me-2';
-            const text = document.createTextNode('Downloaded');
-            downloadBtn.appendChild(icon);
-            downloadBtn.appendChild(text);
-
-            // Reset after 3 seconds
-            setTimeout(() => {
-                downloadBtn.innerHTML = ''; // Clear
-                const resetIcon = document.createElement('i');
-                resetIcon.className = 'bi bi-download me-2';
-                const resetText = document.createTextNode('Download for Offline');
-                downloadBtn.appendChild(resetIcon);
-                downloadBtn.appendChild(resetText);
-            }, 3000);
-        }
-
-        if (failCount === 0) {
-            this.showToast(`All ${successCount} tracks downloaded!`, 'success');
-        } else {
-            this.showToast(`Downloaded ${successCount} tracks, ${failCount} failed`, 'warning');
-        }
+    mixtapeSlug() {
+        const match = window.location.pathname.match(/^\/play\/share\/([^/]+)$/);
+        return match ? decodeURIComponent(match[1]) : null;
     }
 
     /**
-     * Cache a single audio file via service worker
+     * Asks the service worker something, and gives its answer
      */
-    async cacheAudioFile(path, quality) {
-        if (!this.swRegistration || !this.swRegistration.active) {
+    async askServiceWorker(message) {
+        // On a first visit the worker is still installing: wait for it
+        const worker = (await navigator.serviceWorker.ready).active;
+        if (!worker) {
             throw new Error('Service worker not active');
         }
-
         return new Promise((resolve, reject) => {
-            const messageChannel = new MessageChannel();
-
-            messageChannel.port1.onmessage = (event) => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = (event) => {
                 if (event.data.success) {
-                    resolve();
+                    resolve(event.data);
                 } else {
                     reject(new Error(event.data.error));
                 }
             };
-
-            this.swRegistration.active.postMessage(
-                {
-                    action: 'CACHE_AUDIO',
-                    data: { url: path, quality }
-                },
-                [messageChannel.port2]
-            );
+            worker.postMessage(message, [channel.port2]);
         });
+    }
+
+    /**
+     * The tracks to keep to play this mixtape offline, in the quality the player plays: from
+     * the server, which knows their sizes, or, offline, from the page itself
+     */
+    async offlineTracks(slug) {
+        const quality = new QualityManager().getPlaybackQuality();
+        if (this.isOnline) {
+            const response = await fetch(
+                `/play/share/${encodeURIComponent(slug)}/offline.json?quality=${encodeURIComponent(quality)}`,
+                { cache: 'no-store' }
+            );
+            if (!response.ok) {
+                throw new Error(`The server answered ${response.status}`);
+            }
+            return (await response.json()).tracks;
+        }
+        return Array.from(document.querySelectorAll('.track-item[data-path]'), (item) => ({
+            url: `${item.dataset.path}?quality=${encodeURIComponent(quality)}`,
+            size: 0,
+            ready: true,
+        }));
+    }
+
+    /**
+     * Shows whether this mixtape can be played offline, and what downloading it would take.
+     * Asked again when the page opens, so a track the browser dropped to make room is noticed.
+     */
+    async refreshOfflineDownload() {
+        const button = document.getElementById('download-mixtape-btn');
+        const slug = this.mixtapeSlug();
+        if (!button || !slug || this.offline.downloading) return;
+        try {
+            const tracks = await this.offlineTracks(slug);
+            const { kept } = await this.askServiceWorker({
+                action: 'AUDIO_KEPT',
+                data: { urls: tracks.map((track) => track.url) },
+            });
+            const keptUrls = new Set(kept);
+            this.offline.tracks = tracks.filter((track) => !keptUrls.has(track.url));
+            if (tracks.length === 0) {
+                this.showDownloadButton(null);
+            } else if (this.offline.tracks.length === 0) {
+                this.showDownloadButton('kept');
+            } else if (this.isOnline) {
+                this.showDownloadButton('download');
+            } else {
+                this.showDownloadButton(null);
+            }
+        } catch (error) {
+            console.warn('Could not tell whether the mixtape plays offline:', error.message);
+            this.showDownloadButton(null);
+        }
+    }
+
+    /**
+     * Sets the download button: 'download' with the size still to download, 'kept' when the
+     * whole mixtape plays offline, 'progress' while downloading, or null to hide it
+     */
+    showDownloadButton(state, done = 0, total = 0) {
+        const button = document.getElementById('download-mixtape-btn');
+        if (!button) return;
+        if (state === null) {
+            button.style.display = 'none';
+            return;
+        }
+        const label = {
+            download: `Download for offline (${this.formatBytes(this.offline.tracks.reduce((sum, track) => sum + track.size, 0), 0)})`,
+            kept: 'Available offline',
+            progress: `Downloading ${done} of ${total}…`,
+        }[state];
+        const icon = {
+            download: 'bi-download',
+            kept: 'bi-check-circle-fill',
+            progress: 'bi-hourglass-split',
+        }[state];
+        button.replaceChildren();
+        const iconEl = document.createElement('i');
+        iconEl.className = `bi ${icon} me-2`;
+        const text = document.createElement('span');
+        text.className = 'btn-text';
+        text.textContent = label;
+        button.append(iconEl, text);
+        button.dataset.state = state;
+        button.disabled = state !== 'download';
+        button.title = {
+            download: 'Download all tracks, so the mixtape plays without a connection',
+            kept: 'All tracks are on this device: the mixtape plays without a connection',
+            progress: 'Downloading the tracks',
+        }[state];
+        button.style.display = '';
+    }
+
+    /**
+     * Downloads the tracks of this mixtape that aren't kept yet, so it plays offline
+     */
+    async downloadMixtapeForOffline() {
+        const tracks = this.offline.tracks;
+        if (this.offline.downloading || tracks.length === 0) return;
+        this.offline.downloading = true;
+
+        // Ask the browser not to drop what is kept when it runs short of space; it may say no.
+        // Not waited for: Firefox asks the listener, and the download goes on meanwhile.
+        navigator.storage?.persist?.().catch((error) => {
+            console.warn('Could not ask to keep the storage:', error.message);
+        });
+
+        let done = 0;
+        let notKept = 0;
+        let notReady = 0;
+        this.showDownloadButton('progress', done, tracks.length);
+        for (let i = 0; i < tracks.length; i += DOWNLOADS_AT_ONCE) {
+            const batch = tracks.slice(i, i + DOWNLOADS_AT_ONCE);
+            const results = await Promise.allSettled(batch.map((track) =>
+                this.askServiceWorker({ action: 'CACHE_AUDIO', data: { url: track.url } })
+            ));
+            results.forEach((result, index) => {
+                done++;
+                if (result.status === 'rejected' || !result.value.kept) {
+                    notKept++;
+                    if (!batch[index].ready) notReady++;
+                }
+            });
+            this.showDownloadButton('progress', done, tracks.length);
+        }
+
+        this.offline.downloading = false;
+        await this.refreshOfflineDownload();
+        if (notKept === 0) {
+            this.showToast('The mixtape plays offline now', 'success');
+        } else if (notReady === notKept) {
+            this.showToast(`${notKept} of ${tracks.length} tracks don't have their cassette sound yet. Try again later.`, 'warning');
+        } else {
+            this.showToast(`${notKept} of ${tracks.length} tracks could not be downloaded. Try again.`, 'warning');
+        }
     }
 
     /**

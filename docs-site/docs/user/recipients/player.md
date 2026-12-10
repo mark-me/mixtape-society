@@ -583,9 +583,15 @@ If the creator added liner notes (personal message):
 
 ## 📱 Offline Listening {#offline}
 
-Every track you play is kept on your device, at the quality you listened to it in. Open the mixtape's link again without a connection, and the page and those tracks still play. Tracks you haven't played yet need a connection.
+Every track you play is kept on your device, at the quality you listened to it in. Open the mixtape's link again without a connection, and the page and those tracks still play.
 
-To have a whole mixtape for a trip, play each track for a moment while you are online.
+### Download a whole mixtape {#download}
+
+Going somewhere without a connection, such as on a plane, abroad or at a festival? Click **Download for offline** under the cover while you are on WiFi. The button says how much it will download, and counts the tracks as they come in. When it says **Available offline**, every track is on your device and the mixtape plays without a connection.
+
+- **Quality:** the download is in the quality you have chosen in the player. Change the quality first if you want smaller files; the button then shows what is still missing. A track the creator's server hasn't prepared in that quality comes as the original file, which can be much larger: the size on the button includes that.
+- **Cassette mode:** in cassette mode the tracks are downloaded with the tape sound. A track whose tape sound isn't ready yet can't be kept; try again later.
+- **Space:** browsers may remove kept data when the device runs short of space. When you open the link, the button checks that everything is still there, and offers to download what is missing. Firefox may ask whether the site may store data on your device; allowing it makes this less likely.
 
 When the creator stops sharing the mixtape, the page is removed from your device the next time you open the link while online. Clearing your browser's data removes the kept tracks as well.
 

@@ -10,6 +10,7 @@ from flask import (
     Response,
     abort,
     current_app,
+    jsonify,
     render_template,
     request,
     send_file,
@@ -23,6 +24,10 @@ from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
 from mixtape_manager.portability import m3u_playlist
 from mixtape_manager.sharing import is_shared, share_state
+
+
+# The qualities a track can be streamed in; see stream_audio
+QUALITIES = ("high", "medium", "low", "cassette", "original")
 
 
 def create_play_blueprint(
@@ -82,10 +87,7 @@ def create_play_blueprint(
             # Not found rather than forbidden, so a visitor can't tell which files exist
             abort(404)
 
-        # Get quality preference from query parameter
-        quality: QualityLevel = request.args.get("quality", "medium")
-        if quality not in ["high", "medium", "low", "cassette", "original"]:
-            quality = "medium"
+        quality = _quality_asked()
 
         # Until the cassette version is made, play what medium would play (its cached version,
         # or the original until that is made too), without the tape sound; it must not be kept
@@ -115,6 +117,11 @@ def create_play_blueprint(
         )
         response.headers["Cache-Control"] = "no-store" if stand_in else "public, max-age=3600"
         return response
+
+    def _quality_asked() -> QualityLevel:
+        """The quality a request asks for with ?quality=, medium for none or one not known."""
+        quality = request.args.get("quality", "medium")
+        return quality if quality in QUALITIES else "medium"
 
     def _get_serving_path(
         original_path: Path, quality: QualityLevel, cache: AudioCache, log: Logger
@@ -302,6 +309,61 @@ def create_play_blueprint(
             download_name=f"{name}.m3u8",
         )
         response.headers["Cache-Control"] = "no-cache"
+        return response
+
+    @play.route("/share/<slug>/offline.json")
+    def offline(slug: str) -> Response:
+        """
+        Lists what a listener downloads to play a mixtape offline: each track's address, as the
+        player asks for it, and how many bytes it is.
+
+        The size is that of the file the server sends: the version made for the quality when
+        there is one, else the original, which may be much larger. A track in cassette quality
+        whose tape sound isn't made yet is not ready: the server sends a stand-in for it that
+        can't be kept.
+
+        Query Parameters:
+            quality: The quality the player plays, as for streaming; medium if not given.
+
+        Args:
+            slug: The unique identifier for the mixtape.
+
+        Returns:
+            Response: JSON with "quality", "size" (all tracks) and "tracks", each with "url",
+            "size" and "ready"; 404 if there is no such mixtape, 410 if it isn't shared.
+        """
+        mixtape = mixtape_manager.get(slug)
+        if not mixtape:
+            abort(404)
+        if not _listeners_may_open(mixtape):
+            return _not_shared()
+        quality = _quality_asked()
+        path_music = os.path.realpath(current_app.config["MUSIC_ROOT"])
+        tracks = []
+        for track in mixtape.get("tracks") or []:
+            path = track.get("path") if isinstance(track, dict) else None
+            if not isinstance(path, str):
+                continue
+            full_path = os.path.realpath(os.path.join(path_music, path))
+            inside = full_path.startswith(os.path.join(path_music, ""))
+            if not inside or not os.path.isfile(full_path):
+                continue  # The player can't play it either
+            original_path = Path(full_path)
+            ready = quality != "cassette" or audio_cache.is_cached(original_path, quality)
+            serve_path = _get_serving_path(
+                original_path, quality if ready else "medium", audio_cache, NullLogger()
+            )
+            tracks.append({
+                "url": url_for("play.stream_audio", file_path=path, quality=quality),
+                "size": serve_path.stat().st_size,
+                "ready": ready,
+            })  # fmt: skip
+        response = jsonify({
+            "quality": quality,
+            "size": sum(track["size"] for track in tracks),
+            "tracks": tracks,
+        })  # fmt: skip
+        response.headers["Cache-Control"] = "no-store"
         return response
 
     @play.route("/gift-playful/<slug>")

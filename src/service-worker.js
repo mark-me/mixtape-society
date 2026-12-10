@@ -311,11 +311,15 @@ const audioDownloads = new Map();
 const audioNotKeptUntil = new Map();
 
 /**
- * Keeps the whole of a track in the audio cache, unless it is there or on its way.
+ * Keeps the whole of a track in the audio cache, unless it is there or on its way: then it
+ * waits for the download already going.
  */
 async function keepAudioInBackground(url) {
     await audioKeptReady;
-    if (audioKept.urls.has(url) || audioDownloads.has(url) || (audioNotKeptUntil.get(url) || 0) > Date.now()) {
+    if (audioDownloads.has(url)) {
+        return audioDownloads.get(url);
+    }
+    if (audioKept.urls.has(url) || (audioNotKeptUntil.get(url) || 0) > Date.now()) {
         return;
     }
     const download = (async () => {
@@ -697,9 +701,23 @@ self.addEventListener('message', (event) => {
             break;
 
         case 'CACHE_AUDIO':
-            cacheAudioFile(data.url, data.quality)
+            // A track to keep for offline play, by the address the player asks for it
+            keepAudioInBackground(new URL(data.url, self.location.origin).href)
                 .then(() => {
-                    event.ports[0].postMessage({ success: true });
+                    const kept = audioKept.urls.has(new URL(data.url, self.location.origin).href);
+                    event.ports[0].postMessage({ success: true, kept });
+                })
+                .catch(err => {
+                    event.ports[0].postMessage({ success: false, error: err.message });
+                });
+            break;
+
+        case 'AUDIO_KEPT':
+            // Which of these tracks are kept, checked in the cache itself: a browser short of
+            // space may have dropped some
+            audioKeptOf(data.urls)
+                .then(kept => {
+                    event.ports[0].postMessage({ success: true, kept });
                 })
                 .catch(err => {
                     event.ports[0].postMessage({ success: false, error: err.message });
@@ -729,18 +747,22 @@ self.addEventListener('message', (event) => {
 });
 
 /**
- * Manually cache an audio file
+ * The addresses among these whose track is in the audio cache.
  */
-async function cacheAudioFile(url, quality) {
+async function audioKeptOf(urls) {
+    await audioKeptReady;
     const cache = await caches.open(CACHE_NAMES.audio);
-    const fullUrl = `${url}?quality=${quality || 'medium'}`;
-    const cacheKey = new Request(fullUrl);
-    const response = await fetch(fullUrl);
-
-    if (response.ok && response.status === 200) {
-        await keepAudio(cache, cacheKey.url, response);
-        console.log('[SW] Manually cached audio:', fullUrl);
+    const kept = [];
+    for (const url of urls) {
+        const href = new URL(url, self.location.origin).href;
+        if (await cache.match(href)) {
+            kept.push(url);
+            audioKept.urls.add(href);
+        } else {
+            audioKept.urls.delete(href);
+        }
     }
+    return kept;
 }
 
 /**

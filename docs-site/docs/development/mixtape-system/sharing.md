@@ -48,6 +48,7 @@ A mixtape shared until a time stops being shared when that time passes, without 
 | `GET /play/share/<slug>` | anyone | The player page; for a listener, `410 Gone` with `not_shared.html` when it isn't shared |
 | `GET /play/gift-playful/<slug>`, `GET /play/gift-elegant/<slug>` | anyone | The gift pages; 410 with `not_shared.html` when it isn't shared |
 | `GET /play/share/<slug>/playlist.m3u8` | anyone | The M3U playlist; 410 when it isn't shared |
+| `GET /play/share/<slug>/offline.json` | anyone | What to download to play it offline (see [PWA](../web-application/pwa/index.md#download)); 410 when it isn't shared |
 | `GET /play/share/<slug>/manifest.json` | anyone | The page's web app manifest; 410 when it isn't shared |
 | `GET /play/<path>` | anyone | Streams a track. Without a login, only a track of a mixtape that is shared now; any other file answers 404, as one that doesn't exist |
 
