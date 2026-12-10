@@ -10,7 +10,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦 v0.11.0
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-10
 
 ### ✨ Added
 
@@ -30,7 +34,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - The switch between the modern and the cassette view lay on top of every dialog, such as the share dialog
 - A check for a new version of the app that failed, without a connection for instance, left an error in the page; the next check now simply tries again
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.10.0...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.10.0...v0.11.0)
 
 ---
 
