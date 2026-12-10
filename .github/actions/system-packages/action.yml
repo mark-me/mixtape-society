@@ -26,7 +26,7 @@ runs:
         CACHE_KEY: ${{ inputs.cache-key }}
       run: |
         archives="$RUNNER_TEMP/apt-archives"
-        sudo mkdir -p "$archives/partial"
+        mkdir -p "$archives/partial"  # owned by the runner, so actions/cache can restore into it
         printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$archives" \
           | sudo tee /etc/apt/apt.conf.d/90-ci-archives > /dev/null
         sudo rm -f /etc/apt/apt.conf.d/docker-clean
