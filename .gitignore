@@ -22,3 +22,6 @@ music_index
 covers
 mixtapes
 collection-data
+
+# Traces of browser tests that failed
+test-results/

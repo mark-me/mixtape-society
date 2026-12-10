@@ -113,7 +113,20 @@ uv run python -m pytest tests/browser                          # in Chromium
 MIXTAPE_BROWSER=firefox uv run python -m pytest tests/browser  # in Firefox
 ```
 
-Pull requests run them in both browsers.
+Pull requests run them in both browsers. CI is slower than a desktop and its Firefox has no sound card, so a test that passes on your machine may fail there. Before you push a change to the player or its tests, run them as CI does, in a container (this needs Docker):
+
+```bash
+scripts/browser-tests-like-ci.sh                  # Chromium and Firefox
+scripts/browser-tests-like-ci.sh firefox -k crossfade
+```
+
+A test that fails leaves a trace in `test-results/browser`: the page at every step, with its console and requests. In CI the traces are kept with the run, as the artifact `browser-traces-<browser>`. Open one with:
+
+```bash
+uv run python -m playwright show-trace test-results/browser/<test>.zip
+```
+
+The docstring of `tests/browser/conftest.py` lists what to keep in mind when you write a browser test, learned from tests that passed locally and failed in CI.
 
 Pull requests are also checked for security:
 
