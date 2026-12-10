@@ -451,7 +451,7 @@ A link you gave away can be taken back, without deleting the mixtape.
 
 **What you see:** you can still play the mixtape yourself. The player tells you that it is not shared, and on the browse page the mixtape says **Not shared**, or **Shared until** with the date when it is shared for a while.
 
-**Sharing again** brings the same link back to life: everyone who had it can listen again. To give the mixtape to new people only, make a copy under another title, which gets a link of its own.
+**Sharing again** brings the same link back to life: everyone who had it can listen again. To share it with new people only, make a new mixtape with the same tracks: a new mixtape gets a link of its own, even with the same title.
 
 !!! info "A copy kept for offline listening"
     A listener who saved the mixtape for offline listening keeps the tracks on their device. When they open the link again while online, the page is gone from the device as well.
@@ -482,7 +482,7 @@ Absolutely! Generate a simple link for one friend, a gift link for another, and 
 
 ### What if someone shares my link publicly?
 
-Anyone with the link can access it. If this happens, [stop sharing](#withdraw) the mixtape. Sharing it again brings the same link back, so to share it privately again, make a copy under another title.
+Anyone with the link can access it. If this happens, [stop sharing](#withdraw) the mixtape. Sharing it again brings the same link back, so to share it privately again, make a new mixtape with the same tracks, which gets a link of its own.
 
 ### Can I password-protect a mixtape?
 

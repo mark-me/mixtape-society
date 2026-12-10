@@ -127,7 +127,7 @@ nav = [
     { "Ideas" = [
       { "Overview" = "project/ideas/index.md" },
       { "General Ideas" = "project/ideas/ideas.md" },
-      { "Design & Implementation Map" = "project/ideas/design_implementation_map.md" },
+      { "The Idea Behind It" = "project/ideas/design_implementation_map.md" },
     ] },
     { "Contributing" = "project/contributing.md" },
     { "About" = "project/about.md" },

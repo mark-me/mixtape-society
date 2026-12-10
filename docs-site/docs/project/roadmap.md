@@ -8,7 +8,7 @@ icon: lucide/map
 
 Where Mixtape Society is heading. What has been built is in the [changelog](changelog.md); this page is about what comes next.
 
-## 🚫 What NOT to add (to keep the soul of the project)
+## 🚫 What NOT to add (to keep the soul of the project) {#what-not-to-add}
 
 - No accounts on a central server, and no user accounts or roles within the app: one owner, one password, and listeners who need nothing but a link
 - No Spotify/Apple Music integration
@@ -45,9 +45,4 @@ The promise:
 
 ## 💡 Ideas
 
-Not planned in a release yet.
-
-- Background information on the artist, album or track in the liner notes
-- Print a J-card: the inlay of a cassette case as a PDF, with the cover, the track list and a QR code to the mixtape, to go with a gift
-- Optional scrobbling to Last.fm or ListenBrainz
-- Optional short links, built in or through a service such as Shlink
+Ideas not planned in a release yet, such as a J-card to print with a gift, are on the [ideas](ideas/ideas.md) page.
