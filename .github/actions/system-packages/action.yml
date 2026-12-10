@@ -1,0 +1,59 @@
+name: Install system packages
+description: >
+  Installs Ubuntu packages with apt, keeping what apt downloads in the Actions cache. The Ubuntu
+  mirror now and then serves at a crawl; with the packages of an earlier run at hand, apt only
+  fetches its package lists and what changed since. apt checks a cached package against the
+  signed package index before it installs it, as it does a downloaded one.
+
+inputs:
+  packages:
+    description: The packages to install, separated by spaces.
+    required: true
+  cache-key:
+    description: >
+      What sets this job's packages apart from those of other jobs, as later steps of a job may
+      install more with apt (Playwright installs a browser's libraries), which the cache keeps too.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Every apt-get of the job, also one that another tool runs, keeps its downloads here
+    - id: archives
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+        CACHE_KEY: ${{ inputs.cache-key }}
+      run: |
+        archives="$RUNNER_TEMP/apt-archives"
+        sudo mkdir -p "$archives/partial"
+        printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$archives" \
+          | sudo tee /etc/apt/apt.conf.d/90-ci-archives > /dev/null
+        sudo rm -f /etc/apt/apt.conf.d/docker-clean
+        echo "path=$archives" >> "$GITHUB_OUTPUT"
+        # The runner image fixes the versions apt offers; a newer image starts from the last cache
+        packages=$(printf '%s' "$PACKAGES" | sha256sum | cut -c1-12)
+        echo "key=apt-$ImageOS-$ImageVersion-$CACHE_KEY-$packages" >> "$GITHUB_OUTPUT"
+        echo "prefix=apt-$ImageOS-" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.archives.outputs.path }}/*.deb
+        key: ${{ steps.archives.outputs.key }}
+        restore-keys: ${{ steps.archives.outputs.prefix }}
+
+    # A mirror that stalls or crawls: each try gets two minutes, then apt starts over, keeping
+    # what it has; the third failure fails the step.
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+        for try in 1 2 3; do
+          if sudo timeout 120 apt-get $APT update \
+            && sudo timeout 240 apt-get $APT install -y --no-install-recommends $PACKAGES; then
+            exit 0
+          fi
+          echo "::warning::Installing the system packages failed (try $try of 3)"
+        done
+        exit 1
