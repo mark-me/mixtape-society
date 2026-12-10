@@ -10,11 +10,7 @@ Where Mixtape Society is heading. What has been built is in the [changelog](chan
 
 ## 🚫 What NOT to add (to keep the soul of the project) {#what-not-to-add}
 
-- No accounts on a central server, and no user accounts or roles within the app: one owner, one password, and listeners who need nothing but a link
-- No Spotify/Apple Music integration
-- No social features (likes, comments, following)
-- No ads, analytics, telemetry by default; this includes counting how often a mixtape or QR code is opened
-- No build step for the front end: the pages load their libraries from a CDN, and the service worker keeps them for offline use
+No accounts, no streaming services, no social features, nothing that tracks listeners, and no build step for the front end. These and the other choices that shape the app, with what each rules out, are on the [decisions](decisions.md) page: a plan that clashes with one reconsiders the decision first.
 
 ## 🗓️ Planned releases
 

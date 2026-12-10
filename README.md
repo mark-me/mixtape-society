@@ -68,6 +68,10 @@ Interested in where this is headed?
 
 Pull requests welcome. Still early days, but contributions appreciated.
 
+## 🤖 Made with an AI Assistant
+
+Much of the code, tests and documentation of Mixtape Society is written with Claude, an AI assistant by Anthropic, working in this repository. I decide what is built and how, and every change comes as a pull request that I merge myself, after the tests, browser tests and security scans have run on it. AI makes mistakes, and so do I: the documentation has had claims the app didn't keep, which is why it is being checked against the app before 1.0. If you find something wrong, please [open an issue](https://github.com/mark-me/mixtape-society/issues).
+
 ## ⚖️ Legal & Copyright Notice
 
 This software is a tool for personal, non-commercial use with legally owned music files.

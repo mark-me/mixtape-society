@@ -6,7 +6,7 @@ icon: lucide/lightbulb
 
 # Ideas & Exploration
 
-Things I'm considering or that have been suggested, and not planned in a release yet. Some will happen, some won't, some need more thought before deciding. What is planned is on the [roadmap](../roadmap.md), what is built is in the [changelog](../changelog.md), and what will not be added is under [What NOT to add](../roadmap.md#what-not-to-add).
+Things I'm considering or that have been suggested, and not planned in a release yet. Some will happen, some won't, some need more thought before deciding. What is planned is on the [roadmap](../roadmap.md), what is built is in the [changelog](../changelog.md), and what will not be added follows from the [decisions](../decisions.md).
 
 ## 📼 The mixtape itself
 
