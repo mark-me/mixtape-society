@@ -20,15 +20,6 @@ Where Mixtape Society is heading. What has been built is in the [changelog](chan
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense; what is released is in the [changelog](changelog.md).
 
-### 🔊 v0.11.0 · Sound
-
-How a mixtape sounds from start to finish.
-
-- ✅ Browser tests in CI for the main flows: playing, seeking, playing offline, sharing. Two faults in the player were only found by testing in a browser, the features below change the player, and they are needed before 1.0 can promise that an update is safe
-- ✅ Even volume across a mixtape: tracks from many albums differ in loudness. Even them out, either when the audio cache makes a version (ffmpeg's `loudnorm`) or in the player from ReplayGain tags
-- ✅ Smooth transitions between tracks: the listener can turn on a crossfade, as gapless playback is not possible in a browser
-- ✅ Click on the cover in the player to see it large
-
 ### 🎉 v1.0.0 · Sharing, and a promise
 
 From 1.0 on, an update does not break what you have: a link you gave away keeps working, your mixtapes and backups keep opening, and an install keeps running with the same settings. Until then, anything may still change.
