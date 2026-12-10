@@ -26,6 +26,8 @@ Interested in helping out? Here's how things work.
 
 If you're thinking of tackling something substantial (new feature, big refactor), open an issue or discussion first. Saves everyone time if the direction doesn't fit the project.
 
+Read the [decisions](decisions.md) too: they say what the app won't do. A change that clashes with one isn't refused outright, but the pull request has to say so, and the decision gets reconsidered first. The pull request template asks about it.
+
 ## 🛠️ Development Setup
 
 ### Using Docker (Recommended)

@@ -124,6 +124,7 @@ nav = [
     { "Overview" = "project/index.md" },
     { "Changelog" = "project/changelog.md" },
     { "Roadmap" = "project/roadmap.md" },
+    { "Decisions" = "project/decisions.md" },
     { "Ideas" = [
       { "Overview" = "project/ideas/index.md" },
       { "General Ideas" = "project/ideas/ideas.md" },

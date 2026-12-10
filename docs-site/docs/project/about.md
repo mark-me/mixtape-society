@@ -28,6 +28,10 @@ If you'd like to connect:
 
 - GitHub: [github.com/mark-me](https://github.com/mark-me)
 
+## 🤖 Made with an AI Assistant {#ai}
+
+Much of the code, tests and documentation of Mixtape Society is written with Claude, an AI assistant by Anthropic, working in this repository. I decide what is built and how, and every change comes as a pull request that I merge myself, after the tests, browser tests and security scans have run on it. AI makes mistakes, and so do I: the documentation has had claims the app didn't keep, which is why it is being checked against the app before 1.0. If you find something wrong, please [open an issue](https://github.com/mark-me/mixtape-society/issues). How this works is decision [D14](decisions.md#d14).
+
 ## 🙌 Acknowledgements
 
 Mixtape Society leverages several fantastic open-source libraries and tools. A big thank you to the developers and communities behind these projects.
