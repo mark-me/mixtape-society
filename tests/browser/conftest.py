@@ -9,6 +9,28 @@ browser dependency group and a browser for Playwright:
     uv run python -m pytest tests/browser
 
 MIXTAPE_BROWSER picks the browser: chromium (the default) or firefox.
+
+A test that fails leaves a trace in test-results/browser (MIXTAPE_TRACES names another folder):
+the page at every step, its console and its requests. Open it with
+
+    uv run python -m playwright show-trace test-results/browser/<test>.zip
+
+CI keeps the traces of a failed run as an artifact of that run. To run the tests as CI does,
+slow and without a sound card, use scripts/browser-tests-like-ci.sh.
+
+Rules learned from tests that passed here and failed in CI, where the machine is slower and
+Firefox has no sound card:
+
+- Wait for something the app itself shows, such as a play button that is enabled; never for
+  the network to go quiet (networkidle): a service worker and audio keep it busy.
+- Don't catch a moment by polling from the test: CI may look too late. Let the page note it,
+  with an event listener, and ask for the note (see test_crossfade.py).
+- Pause the player while a test sets something up: the audio plays on in real time, and a slow
+  browser may reach the next track, or the end of the mixtape, before the test is ready.
+- Don't count on the last seconds of a track: Firefox without a sound card skips the last two
+  seconds or so of it.
+- Before a test that failed in CI is changed, make it show what happened: the trace, or a log
+  the page keeps. A guess costs a CI run.
 """
 
 import json
@@ -147,20 +169,46 @@ def browser():
         launched.close()
 
 
+TRACES = Path(os.environ.get("MIXTAPE_TRACES") or REPO / "test-results" / "browser")
+FAILED = pytest.StashKey[bool]()
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item: pytest.Item, call):
+    """Notes on the test whether it failed, for the trace to be kept."""
+    report = yield
+    if report.failed:
+        item.stash[FAILED] = True
+    return report
+
+
 @pytest.fixture
-def context(browser):
+def context(browser, request):
+    """A browser context that records a trace, kept when the test fails."""
     context = browser.new_context(viewport={"width": 1280, "height": 900})
+    context.tracing.start(screenshots=True, snapshots=True)
     yield context
+    if request.node.stash.get(FAILED, False):
+        TRACES.mkdir(parents=True, exist_ok=True)
+        name = "".join(c if c.isalnum() or c in "-_" else "-" for c in request.node.name)
+        trace = TRACES / f"{os.environ.get('MIXTAPE_BROWSER', 'chromium')}-{name}.zip"
+        context.tracing.stop(path=trace)
+        print(f"Trace of the failed test: {trace}")
+    else:
+        context.tracing.stop()
     context.close()
 
 
 @pytest.fixture
-def page(context) -> Page:
+def page(context, request) -> Page:
     """A page that fails the test when one of its scripts throws."""
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     yield page
+    if errors:
+        # The context is closed after this: it keeps the trace of a test that failed here too
+        request.node.stash[FAILED] = True
     assert not errors, f"Errors in the page: {errors}"
 
 
