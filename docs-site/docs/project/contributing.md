@@ -113,7 +113,7 @@ uv run python -m pytest tests/browser                          # in Chromium
 MIXTAPE_BROWSER=firefox uv run python -m pytest tests/browser  # in Firefox
 ```
 
-Pull requests run them in both browsers. CI is slower than a desktop and its Firefox has no sound card, so a test that passes on your machine may fail there. Before you push a change to the player or its tests, run them as CI does, in a container (this needs Docker):
+Pull requests run them in both browsers, unless a pull request changes only the documentation (files in `docs-site/` and Markdown files at the top of the repository): then the browser jobs leave their steps out, and the other tests still run. CI is slower than a desktop and its Firefox has no sound card, so a test that passes on your machine may fail there. Before you push a change to the player or its tests, run them as CI does, in a container (this needs Docker):
 
 ```bash
 scripts/browser-tests-like-ci.sh                  # Chromium and Firefox
