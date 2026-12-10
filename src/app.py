@@ -328,7 +328,7 @@ def create_app() -> Flask:
 
 
 def saved_track_paths(
-    mixtape_manager: MixtapeManager, music_root: Path, logger
+    mixtape_manager: MixtapeManager, music_root: Path, logger: logging.Logger
 ) -> list[Path]:
     """
     Lists the music files of all saved mixtapes that exist on disk.
