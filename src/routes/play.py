@@ -344,20 +344,21 @@ def create_play_blueprint(
             path = track.get("path") if isinstance(track, dict) else None
             if not isinstance(path, str):
                 continue
+            # As in _resolve_and_validate_path: realpath follows '..' and links before the check,
+            # and the file is only used inside it, where CodeQL sees the check. A track outside
+            # the music or no longer there is left out: the player can't play it either.
             full_path = os.path.realpath(os.path.join(path_music, path))
-            inside = full_path.startswith(os.path.join(path_music, ""))
-            if not inside or not os.path.isfile(full_path):
-                continue  # The player can't play it either
-            original_path = Path(full_path)
-            ready = quality != "cassette" or audio_cache.is_cached(original_path, quality)
-            serve_path = _get_serving_path(
-                original_path, quality if ready else "medium", audio_cache, NullLogger()
-            )
-            tracks.append({
-                "url": url_for("play.stream_audio", file_path=path, quality=quality),
-                "size": serve_path.stat().st_size,
-                "ready": ready,
-            })  # fmt: skip
+            if full_path.startswith(os.path.join(path_music, "")) and os.path.isfile(full_path):
+                original_path = Path(full_path)
+                ready = quality != "cassette" or audio_cache.is_cached(original_path, quality)
+                serve_path = _get_serving_path(
+                    original_path, quality if ready else "medium", audio_cache, NullLogger()
+                )
+                tracks.append({
+                    "url": url_for("play.stream_audio", file_path=path, quality=quality),
+                    "size": serve_path.stat().st_size,
+                    "ready": ready,
+                })  # fmt: skip
         response = jsonify({
             "quality": quality,
             "size": sum(track["size"] for track in tracks),
