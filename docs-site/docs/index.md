@@ -83,7 +83,7 @@ Mixtape Society is a private, self‑hosted web app to create and share beautifu
 - **Smart caching** – Pre-transcode for faster mobile streaming
 - **Instant public links** – Share via URL, QR code or print-ready codes with cover art
 - **No accounts needed** – Recipients stream directly in browser
-- **Permanent or temporary** – Links persist until you delete them
+- **Shared for as long as you like** – Without an end, or for a day, a week or a month; withdraw a link at any time
 
 ### 🎁 For Mixtape Receivers
 

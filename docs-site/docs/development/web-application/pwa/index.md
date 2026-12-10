@@ -394,8 +394,9 @@ When a mixtape changes (tracks added/removed/reordered), the service worker uses
 
 1. Fetch from server (get latest version)
 2. If successful, update cache
-3. If offline, serve cached version
-4. Show "viewing cached version" indicator
+3. If the server answers `410 Gone`, the owner no longer shares the mixtape: delete the cached copy, so it can't be opened offline either (see [Sharing](../../mixtape-system/sharing.md))
+4. If offline, serve cached version
+5. Show "viewing cached version" indicator
 
 ## 📱 Installation Flow (Per-Mixtape PWAs)
 

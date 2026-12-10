@@ -18,7 +18,7 @@ The editor provides authenticated users with tools to:
 - **Build playlists** with drag-and-drop track management
 - **Write liner notes** using markdown with track references
 - **Design covers** by uploading images or generating composites
-- **Share mixtapes** via QR codes
+- **Share mixtapes** by link and QR code, for a time or without an end ([Sharing](sharing.md))
 - **Track progress** of background audio caching
 
 All functionality is protected by authentication and persists mixtapes as JSON files on disk.

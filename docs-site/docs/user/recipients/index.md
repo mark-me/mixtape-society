@@ -112,7 +112,7 @@ You can adjust quality in the player settings.
 
 ### Can I listen offline?
 
-Not currently. You need an internet connection to stream mixtapes.
+Partly. Tracks you have played are kept on your device, and play again without a connection; tracks you haven't played yet need one. [More about offline listening →](player.md#offline)
 
 ### Can I cast to my TV or speakers?
 
@@ -132,7 +132,7 @@ Not currently. You need an internet connection to stream mixtapes.
 
 Simple URL that opens straight to the player.
 
-**Example:** `https://mixtape.example.com/share/summer-vibes_20251217_abcd1234`
+**Example:** `https://mixtape.example.com/play/share/summer-vibes`
 
 **When you'll see this:**
 

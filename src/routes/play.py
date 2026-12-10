@@ -151,13 +151,13 @@ def create_play_blueprint(
 
     def _is_shared(full_path: Path) -> bool:
         """
-        Checks whether a music file is a track in one of the saved mixtapes.
+        Checks whether a music file is a track in one of the mixtapes that are shared now.
 
         Args:
             full_path: The resolved path to the music file.
 
         Returns:
-            bool: True if a saved mixtape contains it.
+            bool: True if a shared mixtape contains it.
         """
         path_music = Path(current_app.config["MUSIC_ROOT"]).resolve()
         relative = full_path.relative_to(path_music).as_posix()

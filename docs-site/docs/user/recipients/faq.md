@@ -101,7 +101,7 @@ Just:
 **You cannot:**
 
 - ❌ Download the audio files
-- ❌ Play offline (needs internet)
+- ❌ Play tracks offline that you haven't played yet
 - ❌ Export to Spotify/Apple Music
 
 **Why?** Protects the creator's music library and respects copyright.
@@ -162,19 +162,9 @@ Until then you can come back to it as often as you like.
 
 ### Can I listen offline?
 
-**Currently, no.** You need an internet connection to stream.
+**Partly.** Tracks you have played are kept on your device. Open the link again without a connection and those tracks play; tracks you haven't played yet need a connection.
 
-**Future possibilities:**
-
-- Offline mode may be added later
-- Would require creator permission
-- Not available yet
-
-**For now:**
-
-- Use WiFi when possible
-- Choose lower quality to save data
-- Download music legally from other sources
+When the creator stops sharing the mixtape, the page is removed from your device the next time you open the link while online. [More about offline listening →](player.md#offline)
 
 ### How much data does streaming use?
 

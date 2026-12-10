@@ -52,7 +52,7 @@ The most common way to receive a mixtape is through a simple link.
 **Example link:**
 
 ```http
-https://mixtape.example.com/share/summer-vibes_20251217_abcd1234
+https://mixtape.example.com/play/share/summer-vibes
 ```
 
 !!! tip "Works Everywhere"
@@ -353,8 +353,8 @@ Want to play on your TV or better speakers?
 - **Medium quality:** ~5MB per song
 - **Low quality:** ~3MB per song
 
-!!! warning "Offline Playback"
-    Currently, mixtapes cannot be played offline. You must have an internet connection to stream.
+!!! info "Offline Playback"
+    Tracks you have played are kept on your device. Open the link again without a connection and those tracks play; tracks you haven't played yet need a connection.
 
 ### Speed Recommendations
 

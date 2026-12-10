@@ -18,7 +18,7 @@ Interested in helping out? Here's how things work.
 - Steps to reproduce (if possible)
 - Your setup (Docker/local, browser, OS)
 
-**Improve documentation** - Typos, unclear explanations, missing info—all fair game. Docs live in the `/docs` folder.
+**Improve documentation** - Typos, unclear explanations, missing info—all fair game. Docs live in the `docs-site/docs` folder.
 
 **Code contributions** - Check [good first issue](https://github.com/mark-me/mixtape-society/labels/good%20first%20issue) tags or the [roadmap](roadmap.md) for things I'm planning to work on.
 

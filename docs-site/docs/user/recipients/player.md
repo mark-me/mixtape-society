@@ -550,7 +550,7 @@ If the creator added liner notes (personal message):
 **To maximize battery:**
 
 - ✅ Use lower quality settings
-- ✅ Download for offline (if available in future)
+- ✅ Play a track once on WiFi: it is kept, and plays again without using data
 - ✅ Close other apps
 - ✅ Reduce screen brightness
 - ✅ Use battery saver mode
@@ -583,15 +583,11 @@ If the creator added liner notes (personal message):
 
 ## 📱 Offline Listening {#offline}
 
-**Currently:** Mixtapes require internet connection
+Every track you play is kept on your device, at the quality you listened to it in. Open the mixtape's link again without a connection, and the page and those tracks still play. Tracks you haven't played yet need a connection.
 
-**Future possibilities:**
+To have a whole mixtape for a trip, play each track for a moment while you are online.
 
-- Offline mode for saved mixtapes
-- Background sync when on WiFi
-- Full offline playback
-
-Check with the creator about their server's features.
+When the creator stops sharing the mixtape, the page is removed from your device the next time you open the link while online. Clearing your browser's data removes the kept tracks as well.
 
 ---
 

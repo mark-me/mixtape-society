@@ -55,6 +55,7 @@ nav = [
       { "Editor (Frontend)" = "development/mixtape-system/editor-frontend.md" },
       { "Editor API (Backend)" = "development/mixtape-system/editor-api.md" },
       { "QR Code Generation" = "development/mixtape-system/qr-generation.md" },
+      { "Sharing" = "development/mixtape-system/sharing.md" },
     ] },
     { "Audio Playback" = [
       { "System Overview" = "development/audio-playback/index.md" },
