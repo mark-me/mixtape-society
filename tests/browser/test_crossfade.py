@@ -1,6 +1,6 @@
 """A listener turns on the crossfade: one track fades into the next."""
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, TimeoutError, expect
 
 from conftest import SECONDS, audio_state, settle, wait_until_playing
 
@@ -20,15 +20,22 @@ def turn_on_crossfade(player: Page) -> None:
 
 def play_into_the_fade(player: Page) -> None:
     """Plays the first track from just before its fade, and waits until the second fades in."""
+    # What the player says about the fade, for a test that fails
+    messages = []
+    player.on("console", lambda message: messages.append(message.text))
     player.evaluate(f"() => {{ document.getElementById('main-player').currentTime = {SECONDS - FADE - 0.5}; }}")
-    player.wait_for_function(
-        """() => {
-            const audio = document.getElementById('main-player');
-            return !audio.paused && audio.volume < 1
-                && document.querySelector('.track-item.active')?.dataset.title === 'Second';
-        }""",
-        timeout=10_000,
-    )
+    try:
+        player.wait_for_function(
+            """() => {
+                const audio = document.getElementById('main-player');
+                return !audio.paused && audio.volume < 1
+                    && document.querySelector('.track-item.active')?.dataset.title === 'Second';
+            }""",
+            timeout=10_000,
+        )
+    except TimeoutError as error:
+        log = "\n".join(m for m in messages if any(word in m for word in ("Crossfade", "playTrack", "ended", "⚠️", "❌")))
+        raise AssertionError(f"The second track did not fade in: {audio_state(player)}\n{log}") from error
 
 
 def volume(player: Page) -> float:

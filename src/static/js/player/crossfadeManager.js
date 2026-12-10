@@ -125,13 +125,18 @@ export class CrossfadeManager {
         this.volume = player.volume;
 
         tail.play()
-            .then(() => new Promise(resolve => {
-                // The leaving track picks up where the player is by now
-                tail.addEventListener('seeked', resolve, { once: true });
-                tail.currentTime = player.currentTime;
-            }))
             .then(() => {
                 if (this.tail !== tail) return;  // Cancelled meanwhile
+                if (player.currentSrc !== src || player.ended) {
+                    // Too late: the track reached its end and moved on as usual
+                    console.log('⏭️ Crossfade too late, the track ended as usual');
+                    this._finish();
+                    return;
+                }
+                // The leaving track picks up where the player is by now
+                if (Math.abs(tail.currentTime - player.currentTime) > 0.1) {
+                    tail.currentTime = player.currentTime;
+                }
                 tail.addEventListener('ended', () => {
                     if (this.tail === tail) this._finish();
                 }, { once: true });
