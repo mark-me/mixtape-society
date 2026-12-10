@@ -25,15 +25,13 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      # CairoSVG needs the Cairo library; the audio cache needs ffmpeg. The Ubuntu mirror now and
-      # then stalls mid-download: apt gives up on a download that stalls and tries it again, and
-      # the step fails within minutes if the mirror stays slow, so a rerun can try another time.
+      # CairoSVG needs the Cairo library; the audio cache needs ffmpeg.
       - name: Install system packages
-        timeout-minutes: 5
-        run: |
-          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
-          sudo apt-get $APT update
-          sudo apt-get $APT install -y --no-install-recommends libcairo2 ffmpeg
+        timeout-minutes: 12
+        uses: ./.github/actions/system-packages
+        with:
+          packages: libcairo2 ffmpeg
+          cache-key: tests
 
       - name: Check the code
         run: uv run --locked python -m ruff check src tests
@@ -60,13 +58,21 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      # As in the tests job; ffmpeg also makes the tracks of the test mixtape.
+      # As in the tests job; ffmpeg also makes the tracks of the test mixtape. The libraries that
+      # Playwright installs below with apt go into the same cache.
       - name: Install system packages
-        timeout-minutes: 5
-        run: |
-          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
-          sudo apt-get $APT update
-          sudo apt-get $APT install -y --no-install-recommends libcairo2 ffmpeg
+        timeout-minutes: 12
+        uses: ./.github/actions/system-packages
+        with:
+          packages: libcairo2 ffmpeg
+          cache-key: browser-${{ matrix.browser }}
+
+      # The browser itself, as Playwright downloads it, for as long as its version stays the same
+      - name: Keep the browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('uv.lock') }}
 
       # The browser and the system libraries it needs, which Playwright installs with apt.
       - name: Install the browser
