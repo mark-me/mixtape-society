@@ -100,6 +100,14 @@
             <strong>Offline Mode</strong> - Playing cached tracks only
         </div>
 
+        {% if is_authenticated and share and not share.shared %}
+        <div class="alert alert-warning" id="not-shared-notice" role="status">
+            <i class="bi bi-eye-slash me-2"></i>
+            Only you can play this mixtape: it is not shared{% if share.reason == 'expired' %} since {{ share.until[:10] }} {{ share.until[11:16] }}{% endif %}.
+            Listeners with its link see that it is no longer shared. Share it again with the share button.
+        </div>
+        {% endif %}
+
         {% if not public %}
         <a href="/mixtapes" class="btn btn-outline-secondary btn-sm mb-4">
             ← Back to mixtape browser

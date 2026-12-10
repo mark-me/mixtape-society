@@ -108,16 +108,13 @@ Just:
 
 ### How long does the link last?
 
-**Links are permanent** unless:
+**For as long as the creator shares the mixtape.** A link stops working when:
 
-- Creator deletes the mixtape
-- Creator's server goes offline
+- The creator stops sharing it, or shared it for a limited time and that time is over: you then see a page that says the mixtape is no longer shared. Ask the creator if you'd like to listen again
+- The creator deletes the mixtape
+- The creator's server goes offline
 
-**Otherwise:**
-
-- Link never expires
-- Works indefinitely
-- Can revisit anytime
+Until then you can come back to it as often as you like.
 
 ### Can I share the link with others?
 

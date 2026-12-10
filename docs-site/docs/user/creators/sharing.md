@@ -287,17 +287,17 @@ When you select QR code sharing, you can download:
 
 **Link Privacy:**
 
-- Links use random IDs that can't be guessed
+- The link is made from the mixtape's title, so it is easy to read out, but someone who knows your server and the title could guess it
 - No public directory of mixtapes
 - Only people with the link can access
 - Same link works for all sharing methods
 
 **Lifetime Management:**
 
-- Links are permanent by default
-- Never expire automatically
-- Delete mixtape to revoke all access
-- No time limits or view counts
+- A mixtape is shared without an end, unless you choose otherwise
+- Share it for a day, a week or a month instead, and the link stops working after that
+- Stop sharing it at any time, and share it again later (see [Stop sharing, or share for a while](#withdraw))
+- No view counts
 
 **Content Control:**
 
@@ -325,7 +325,7 @@ When you select QR code sharing, you can download:
 ### Sharing Best Practices
 
 !!! warning "Share Responsibly"
-    While links are hard to guess, anyone who receives the link can access the mixtape. Only share with people you trust, or delete the mixtape when you want to revoke access.
+    Anyone who receives the link can access the mixtape, and can pass it on. Only share with people you trust, share for a limited time, or stop sharing when you want to take the link back.
 
 !!! tip "Sensitive Content"
     If sharing mixtapes with personal or sensitive liner notes:
@@ -436,18 +436,29 @@ When you select QR code sharing, you can download:
 - Organize by audience or occasion
 - Delete when no longer needed
 
-### Removing Access
+### Stop sharing, or share for a while {#withdraw}
 
-**To stop sharing:**
+A link you gave away can be taken back, without deleting the mixtape.
 
-1. Go to browse page
-2. Find the mixtape
-3. Click delete
-4. Confirm deletion
-5. All links immediately stop working
+1. Click the **share** button of the mixtape, on the browse page or in the player
+2. At the top of the **Share** tab you see whether the mixtape is shared, and until when
+3. Choose what you want:
+    - **Stop sharing**: the link stops working at once
+    - Pick **For 1 day**, **For 1 week** or **For 1 month** and click **Share** (or **Change**): the link works until then, counted from now
+    - Pick **Without an end** to share it for as long as you like again
 
-!!! info "Deletion is Permanent"
-    Once deleted, the mixtape and all its data are gone. Recipients can no longer access it. There's no recovery—make sure you're ready!
+**What listeners see** when a mixtape is no longer shared, or its time is over: a page that says the mixtape is no longer shared, without its title or tracks. The gift links, the playlist for other players and the tracks themselves stop working too.
+
+**What you see:** you can still play the mixtape yourself. The player tells you that it is not shared, and on the browse page the mixtape says **Not shared**, or **Shared until** with the date when it is shared for a while.
+
+**Sharing again** brings the same link back to life: everyone who had it can listen again. To give the mixtape to new people only, make a copy under another title, which gets a link of its own.
+
+!!! info "A copy kept for offline listening"
+    A listener who saved the mixtape for offline listening keeps the tracks on their device. When they open the link again while online, the page is gone from the device as well.
+
+### Deleting a mixtape
+
+Deleting a mixtape also stops every link to it, but the mixtape and its data are then gone for good: there is no recovery.
 
 ---
 
@@ -455,7 +466,7 @@ When you select QR code sharing, you can download:
 
 ### How long do links last?
 
-Links are permanent and never expire unless you delete the mixtape.
+For as long as you share the mixtape: without an end, unless you share it for a day, a week or a month, or stop sharing it. See [Stop sharing, or share for a while](#withdraw).
 
 ### Can I see who's listening?
 
@@ -471,11 +482,11 @@ Absolutely! Generate a simple link for one friend, a gift link for another, and 
 
 ### What if someone shares my link publicly?
 
-Anyone with the link can access it. If this happens, delete the mixtape to revoke all access, then create a new one to share privately again.
+Anyone with the link can access it. If this happens, [stop sharing](#withdraw) the mixtape. Sharing it again brings the same link back, so to share it privately again, make a copy under another title.
 
 ### Can I password-protect a mixtape?
 
-Not currently. Access control is through link privacy only (unguessable URLs).
+Not currently. Only people with the link can play it, for as long as you share it.
 
 ### Do I need to reshare after editing?
 

@@ -17,6 +17,7 @@ HELP_TOPICS: dict[str, tuple[str, str | None]] = {
     "editor.cover": ("user/creators/editor", "cover"),
     "editor.liner-notes": ("user/creators/editor", "liner-notes"),
     "share": ("user/creators/sharing", "quick-share"),
+    "share.withdraw": ("user/creators/sharing", "withdraw"),
     "share.gift": ("user/creators/sharing", "gift"),
     "collection.statistics": ("user/creators/collection-management", "statistics"),
     "collection.resync": ("user/creators/collection-management", "resync"),

@@ -551,10 +551,13 @@ async function handleMixtapePage(request) {
         // Try network first
         const response = await fetch(request);
 
+        const cache = await caches.open(CACHE_NAMES.metadata);
         if (response.ok) {
             // Cache successful response
-            const cache = await caches.open(CACHE_NAMES.metadata);
             cache.put(request, response.clone());
+        } else if (response.status === 410) {
+            // The owner no longer shares this mixtape: the copy kept for offline goes too
+            await cache.delete(request);
         }
 
         return response;

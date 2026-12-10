@@ -88,3 +88,33 @@ def test_a_gift_is_unwrapped_and_played(owner: Page, browser):
         assert not errors, f"Errors in the page: {errors}"
     finally:
         listener_context.close()
+
+
+def test_the_owner_withdraws_the_link_and_shares_it_again(owner: Page, browser, app_url: str):
+    link = f"{app_url}/play/share/{SLUG}"
+    listener_context = browser.new_context()
+    try:
+        open_share_dialog(owner)
+        expect(owner.locator("#share-status")).to_contain_text("anyone with the link")
+
+        owner.click("#share-withdraw")
+        expect(owner.locator("#share-status")).to_contain_text("Not shared")
+        expect(owner.locator(f'.share-badge[data-slug="{SLUG}"]')).to_contain_text("Not shared")
+
+        listener = listener_context.new_page()
+        response = listener.goto(link)
+        assert response.status == 410
+        expect(listener.locator("#not-shared")).to_be_visible()
+
+        owner.select_option("#share-term", "week")
+        owner.click("#share-apply")
+        expect(owner.locator("#share-status")).to_contain_text("Shared until")
+        expect(owner.locator(f'.share-badge[data-slug="{SLUG}"]')).to_contain_text("Shared until")
+
+        open_player(listener, link)
+        listener.click("#big-play-btn")
+        wait_until_playing(listener, "First")
+    finally:
+        listener_context.close()
+        # The other tests share this mixtape: it is shared without an end again
+        owner.request.post(f"{app_url}/mixtapes/sharing/{SLUG}", data={"term": "forever"})

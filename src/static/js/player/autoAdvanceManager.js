@@ -60,6 +60,7 @@ export class AutoAdvanceManager {
                     if (onSuccess) onSuccess();
                 })
                 .catch(e => {
+                    if (this._brokenOff(e)) return;
                     console.warn('⚠️ Immediate play blocked:', e.message);
                     
                     // Strategy 2: Update Media Session and retry
@@ -79,6 +80,19 @@ export class AutoAdvanceManager {
     }
     
     /**
+     * Whether a play was broken off rather than blocked: the listener paused, or another track
+     * was loaded, before it began. Trying again would start the music the listener just
+     * paused, so the transition ends here.
+     * @private
+     */
+    _brokenOff(error) {
+        if (error?.name !== 'AbortError') return false;
+        console.log('⏹️ Auto-advance play broken off (paused or another track), not tried again');
+        this.setTransitioning(false);
+        return true;
+    }
+
+    /**
      * Retry play with exponential backoff
      * @private
      */
@@ -93,6 +107,7 @@ export class AutoAdvanceManager {
                     if (onSuccess) onSuccess();
                 })
                 .catch(err => {
+                    if (this._brokenOff(err)) return;
                     console.warn(`⚠️ Attempt ${attemptNum} failed:`, err.message);
                     
                     // Try up to MAX_RETRIES times with increasing delays

@@ -10,6 +10,20 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 Unreleased
+
+### ✨ Added
+
+- Stop sharing a mixtape, or share it for a day, a week or a month: from the share button, on the browse page or in the player. A listener with the link then sees that the mixtape is no longer shared, and its gift links, playlist and tracks stop too; you can still play it yourself, and the browse page shows which mixtapes are not shared. A mixtape is shared without an end until you choose otherwise, so every link given away so far keeps working
+
+### 🐛 Fixed
+
+- Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.11.0...master)
+
+---
+
 ## 📦 v0.11.0
 
 <span class="md-tag">Release</span>
