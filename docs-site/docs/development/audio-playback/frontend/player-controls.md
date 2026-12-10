@@ -334,6 +334,35 @@ saveQuality() / restoreQuality()    // Persist preference
 
 ---
 
+### CrossfadeManager (`crossfadeManager.js`)
+
+**Purpose:** Fades one track into the next, when the listener turns the crossfade on.
+
+**How it works:**
+
+- On the player's `timeupdate`, once the track is within its fade length of the end, it starts the fade: six seconds, or a quarter of a shorter track
+- A second audio element, made only for the fade, plays the end of the leaving track from where the player is
+- The player itself then moves on to the next track through `playTrack(next, true)`, as at the end of a track: the queue, UI, Media Session, wake lock and prefetch work as before, and every other module keeps using `#main-player`
+- The two volumes follow equal-power curves (cosine out, sine in), so the sum sounds as loud as one track
+- A pause, a track the listener picks, casting or stopping the player cancel the fade: the leaving track stops and the player gets its volume back
+
+**Holds back** (the track ends as usual) with Repeat One, while casting, and while the sleep timer waits for the track to end (`isStoppingAtTrackEnd()` in `sleepTimer.js`). If the second element can't play, the track also ends as usual.
+
+**Not offered on iOS:** a page can't set an audio element's volume there; `canFadeVolume()` tests this and the button stays hidden.
+
+**Key Methods:**
+
+```javascript
+isSupported()        // Can this browser set the volume?
+isEnabled()          // Is the crossfade on? (localStorage 'crossfade')
+setEnabled(on)       // Turn it on or off, and remember it
+isFading()           // Is a fade going on?
+cancel()             // Stop the fade at once
+fadeLength(duration) // The fade for a track of this length
+```
+
+---
+
 ### StateManager (`stateManager.js`)
 
 **Purpose:** Handles playback state persistence using localStorage with **per-mixtape isolation**.

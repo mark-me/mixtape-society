@@ -43,6 +43,8 @@ import { QueueManager, REPEAT_MODE_LABELS, REPEAT_MODE_ICONS, REPEAT_MODE_STYLES
 import { StateManager } from './stateManager.js';
 import { WakeLockManager } from './wakeLockManager.js';
 import { QualityManager, QUALITY_LEVELS } from './qualityManager.js';
+import { CrossfadeManager } from './crossfadeManager.js';
+import { isStoppingAtTrackEnd } from './sleepTimer.js';
 import { UISyncManager } from './uiSyncManager.js';
 import { AutoAdvanceManager } from './autoAdvanceManager.js';
 import { PlaybackManager } from './playbackManager.js';
@@ -133,6 +135,17 @@ export function initPlayerControls() {
     const uiManager = new UISyncManager(container, trackItems, bottomTitle, bottomArtistAlbum, bottomCover);
     const playbackManager = new PlaybackManager(player, qualityManager, stateManager);
     const autoAdvanceManager = new AutoAdvanceManager(player, wakeLockManager);
+    const crossfadeManager = new CrossfadeManager(player, {
+        nextIndex: () => {
+            const current = playbackManager.getCurrentIndex();
+            const next = queueManager.getNextTrack(current);
+            // Repeat One plays the same track again: that is not a fade into another
+            return next >= 0 && next < trackItems.length && next !== current ? next : -1;
+        },
+        startNext: (index) => playTrack(index, true),
+        // A cast device plays the tracks itself; the sleep timer may stop at the end of this one
+        holdBack: () => checkCastingState() || isStoppingAtTrackEnd(),
+    });
     
     // Casting state
     let isCurrentlyCasting = false;
@@ -297,6 +310,11 @@ export function initPlayerControls() {
     const playTrack = (index, isAutoAdvance = false) => {
         console.log(`🎵 playTrack(${index}), auto-advance: ${isAutoAdvance}, casting: ${checkCastingState()}`);
         
+        // A track the listener picks starts as usual, also in the middle of a fade
+        if (!isAutoAdvance) {
+            crossfadeManager.cancel();
+        }
+        
         if (checkCastingState()) {
             console.log(`📡 Routing to Chromecast`);
             castJumpToTrack(index);
@@ -360,6 +378,7 @@ export function initPlayerControls() {
     };
     
     const stopPlayback = () => {
+        crossfadeManager.cancel();
         playbackManager.stop();
         uiManager.hidePlayer();
         uiManager.setActiveTrack(null);
@@ -580,6 +599,25 @@ export function initPlayerControls() {
     const cycleRepeatMode = () => {
         queueManager.cycleRepeatMode();
         updateRepeatButton();
+    };
+    
+    const updateCrossfadeButton = () => {
+        const crossfadeBtn = document.getElementById('crossfade-btn-bottom');
+        if (!crossfadeBtn) return;
+        
+        // Not offered where a page can't set the volume (iOS)
+        crossfadeBtn.hidden = !crossfadeManager.isSupported();
+        
+        const on = crossfadeManager.isEnabled();
+        crossfadeBtn.classList.toggle('btn-light', on);
+        crossfadeBtn.classList.toggle('btn-outline-light', !on);
+        crossfadeBtn.setAttribute('aria-pressed', String(on));
+        crossfadeBtn.title = `Crossfade: ${on ? 'ON' : 'OFF'}`;
+    };
+    
+    const toggleCrossfade = () => {
+        crossfadeManager.setEnabled(!crossfadeManager.isEnabled());
+        updateCrossfadeButton();
     };
     
     // =========================================================================
@@ -916,6 +954,9 @@ export function initPlayerControls() {
         const repeatBtn = document.getElementById('repeat-btn-bottom');
         repeatBtn?.addEventListener('click', cycleRepeatMode);
         
+        const crossfadeBtn = document.getElementById('crossfade-btn-bottom');
+        crossfadeBtn?.addEventListener('click', toggleCrossfade);
+        
         closeBtn?.addEventListener('click', stopPlayback);
         
         trackItems.forEach((item, i) => {
@@ -953,6 +994,7 @@ export function initPlayerControls() {
             onCastStart: () => {
                 console.log('🚀 Cast session started');
                 isCurrentlyCasting = true;
+                crossfadeManager.cancel();
                 silenceLocalPlayer();
                 clearMediaSession();
                 syncPlayIcons();
@@ -1055,6 +1097,8 @@ export function initPlayerControls() {
     
     queueManager.restoreRepeatMode();
     updateRepeatButton();
+    
+    updateCrossfadeButton();
     
     // 3. Restore playback position if available
     const savedState = stateManager.restorePlaybackState();

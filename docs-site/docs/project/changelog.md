@@ -14,6 +14,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### ✨ Added
 
+- Crossfade in the player: turn it on with the button next to repeat, and each track fades into the next over the last six seconds. It is off unless you turn it on, the player remembers your choice, and a pause or a track you pick stops the fade. Not on iPhone and iPad, where a page can't set the volume
 - Covers open large in the player: click the mixtape's cover at the top, or the cover of the track that plays, which now shows in the player bar next to its title
 - One volume for the whole mixtape: at High, Medium and Low quality and in cassette mode, every track is brought to the same loudness (-16 LUFS), so you don't reach for the volume between songs from different albums. Each track is only made louder or quieter as a whole, so its dynamics stay as they are, and a quiet track is never raised so far that it clips. Original plays the file as it is. At startup the server makes the versions of saved mixtapes again in the background
 

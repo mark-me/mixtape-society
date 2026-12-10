@@ -27,7 +27,9 @@ from playwright.sync_api import Error, Page, sync_playwright
 REPO = Path(__file__).resolve().parents[2]
 PASSWORD = "browser-test-password"
 SLUG = "browser-test"
-SECONDS = 5
+# Long enough for a crossfade (a quarter of the track) to begin well before the end: Firefox
+# without a sound card, as in CI, skips the last two seconds or so of a track
+SECONDS = 16
 TRACKS = ["First", "Second", "Third"]
 # The album's cover as the collection keeps it: its folder, with "/" as "_"
 ALBUM_COVER = "covers/Tester_Browser Album.jpg"

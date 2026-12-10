@@ -136,6 +136,35 @@ Click the repeat button until it's outlined again (Repeat Off).
 !!! tip "Repeat + Shuffle"
     Enable both for endless variety! The playlist will keep looping through the same shuffle order.
 
+### Crossfade {#crossfade}
+
+Let each track fade into the next, as a DJ would, instead of a short silence between them.
+
+**How to use:**
+
+1. Find the **Crossfade** button (two overlapping circles) next to repeat
+2. Click/tap to turn it on (button lights up)
+3. Click/tap again to turn it off
+
+**What happens:**
+
+- In the last seconds of a track, the next one starts softly and grows louder while the first fades out
+- The fade lasts six seconds, or a quarter of the track if it is shorter than 24 seconds
+- Pause, or pick another track, and the fade stops: the new track plays at full volume
+- Your choice is remembered in this browser, for every mixtape
+
+**When it plays without a fade:**
+
+- With Repeat One, as the same track starts again
+- When the sleep timer waits for the track to end
+- While you cast to another device
+
+!!! note
+    The crossfade is off unless you turn it on, so a mixtape sounds as the creator put it together. Live albums and DJ mixes already flow from track to track: leave it off for those.
+
+!!! info "iPhone and iPad"
+    A web page can't set the volume on iOS, so the button is not shown there and tracks play one after the other as before.
+
 ### Sleep Timer {#sleep-timer}
 
 Automatically stop playback after a set duration—perfect for falling asleep or timed listening sessions.
