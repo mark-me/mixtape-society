@@ -69,7 +69,7 @@
                 {% if gift_note %}
                 <p class="gift-message-body">{{ gift_note }}</p>
                 {% elif mixtape.liner_notes and mixtape.liner_notes.strip() %}
-                <p class="gift-message-body">{{ mixtape.liner_notes }}</p>
+                <div class="gift-message-body" id="gift-liner-notes">{{ mixtape.liner_notes }}</div>
                 {% else %}
                 <p>Hope these songs bring a smile – made this one just for you 🎶</p>
                 {% endif %}
@@ -85,4 +85,5 @@
 
 {% block extra_js %}
     <script type="module" src="{{ url_for('static', filename='js/player/giftRevealPlayful.js') }}"></script>
+    {% include "_gift_liner_notes.html" %}
 {% endblock %}

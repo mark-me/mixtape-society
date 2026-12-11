@@ -216,6 +216,15 @@
     white-space: pre-line; /* The note is plain text: keep its line breaks */
 }
 
+/* Rendered liner notes: their Markdown makes the paragraphs and line breaks */
+.liner-notes-book .message.rendered {
+    white-space: normal;
+}
+
+.liner-notes-book .message.rendered > :last-child {
+    margin-bottom: 0;
+}
+
 .liner-notes-book .play-button {
     width: 100%;
     padding: 1rem;

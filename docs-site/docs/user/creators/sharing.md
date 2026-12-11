@@ -70,7 +70,7 @@ The two styles:
     ![The Elegant gift page](../images/screenshot/gift-elegant.jpg){ width="45%" }
 </figure>
 
-Without a gift note, the gift page shows the mixtape's liner notes as plain text. Without either, it shows a short default line.
+Without a gift note, the gift page shows the mixtape's liner notes, as the player does. The gift note itself shows as you typed it. Without either, the page shows a short default line.
 
 The names and the note are part of the gift link, so anyone who has the link can read them.
 

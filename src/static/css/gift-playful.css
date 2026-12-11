@@ -209,4 +209,14 @@
 /* The note is plain text: keep its line breaks */
 .gift-message-body {
     white-space: pre-line;
+    margin-bottom: 1rem; /* As the paragraph it was, before the notes could hold several */
+}
+
+/* Rendered liner notes: their Markdown makes the paragraphs and line breaks */
+.gift-message-body.rendered {
+    white-space: normal;
+}
+
+.gift-message-body.rendered > :last-child {
+    margin-bottom: 0;
 }
