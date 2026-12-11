@@ -16,4 +16,4 @@
 
 ## Docs and changelog
 
-<!-- Which docs changed, and is there an entry under Unreleased in the changelog? -->
+<!-- Which docs changed (written as docs-site/docs/project/style-guide.md says), and is there an entry under Unreleased in the changelog? -->
