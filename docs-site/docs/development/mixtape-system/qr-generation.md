@@ -18,15 +18,9 @@ Two flavours are offered:
 
 Both functions return **raw `bytes`** (PNG data) ready to be sent as a Flask `Response` or saved to disk.
 
-## 🔧 Installation & Dependencies
+## 🔧 Dependencies
 
-| Setting | Where it lives | Default | Remarks |
-| ------ | ------------- | ------- | ------- |
-| **`qrcode`** (Python library) | `project.toml` / `uv.lock` | `>=7.4` | Required for both endpoints. |
-| **`Pillow`** (image handling) | `project.toml` | `>=10.0` | Needed for compositing the logo/cover. |
-| **Static logo files** | `static/images/logo.svg` or `static/logo.png` | — | The blueprint prefers SVG; falls back to PNG. |
-| **Cover directory** | `app.config["COVER_DIR"]` (set in config.py) | `collection-data/mixtapes/covers` | Used only by the download endpoint. |
-| **Cache-Control** | Hard-coded in the view (`public, max-age=3600`). | — | Adjust in the source if you need a different TTL. |
+The package needs `qrcode` and `pillow`, both in `pyproject.toml`. The routes that serve the codes, with the logo and cover they pass in and their headers, are on [QR Codes](../web-application/routes/qr-codes.md).
 
 ## ⚠️ Error Handling
 
@@ -35,9 +29,7 @@ Both functions return **raw `bytes`** (PNG data) ready to be sent as a Flask `Re
 | `qrcode` library missing | `ImportError` (raised at the top of each public function) | `"qrcode library not installed. Install with: uv add qrcode pillow"` |
 | Logo or cover path does not exist | Silently ignored — the function falls back to a plain QR or a QR without cover. Errors are printed to stdout (`print`) but not propagated. | — |
 | `Pillow` fails to open an image (corrupt file) | Caught inside the helper; continues processing | Prints `"Failed to load cover: …"` or `"Failed to add logo to QR code: …"` and continues with the rest of the image. |
-| Invalid `size` / `qr_size` (negative, zero) | Not explicitly validated — `Pillow` raises a `ValueError` during resize | Exception propagates to the caller (treated as a 500 error in the Flask view). |
-
-**Best practice** – Validate user‑supplied sizes before calling the functions, or wrap the call in a `try/except` block and return a friendly error page.
+| Invalid `size` / `qr_size` (negative, zero) | Not validated here — `Pillow` raises a `ValueError` during resize | Propagates to the caller. The QR routes keep the size between 1 and their maximum, so they never pass one. |
 
 ## 🔌 API
 

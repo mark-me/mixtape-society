@@ -6,255 +6,72 @@ icon: lucide/qr-code
 
 # QR Codes
 
-## 🌍 High‑Level Overview
+The QR blueprint (`src/routes/qr_blueprint.py`) makes the QR codes of the share dialog. A code opens a mixtape's share link or one of its gift links. The images themselves are drawn by `src/qr_generator/qr_generator.py`.
 
-The QR blueprint (qr_blueprint.py) provides two public endpoints that generate QR‑code images for a mixtape’s share URL:
+## 🗺️ The routes
 
-| Feature | Description |
-| ------ | ----------- |
-| Simple QR (`/qr/<slug>.png`) | Returns a plain PNG QR code (optional logo overlay, configurable size). |
-| Enhanced QR (`/qr/<slug>/download`) | Returns a QR code that can embed the mixtape’s cover art and title banner, and is served as a downloadable attachment. |
-| Cache-Control | Both endpoints set `Cache-Control: public, max-age=3600` so browsers cache the image for one hour. |
-| Graceful fallback | If the logo or cover image is missing, the generator falls back to a plain QR code. |
-| Stateless | The blueprint only reads data from the injected MixtapeManager and Flask’s static folder; no session data is stored. |
+| Route | Gives | Used by |
+| ----- | ----- | ------- |
+| `GET /qr/<slug>.png` | The QR code alone, with the site logo in the middle | The code shown in the share dialog |
+| `GET /qr/<slug>/download` | The cover, a banner with the title, and the QR code below them, as a download | **Download QR** in the share dialog |
 
-## 🗺️ Flask Blueprint & Routes
-
-### `/qr/<slug>.png`
-
-| Method | Description |
-| ------ | ----------- |
-| `GET` | Returns a simple QR code PNG that encodes the public share URL for the mixtape identified by `<slug>`. |
-
-Request flow (simplified)
+Both are open to anyone, with one exception: for a mixtape that isn't shared, a visitor without a login gets `410 Gone`. The owner gets the codes of every mixtape. Why, and the `no-store` header on the 410, are on [Sharing](../../mixtape-system/sharing.md#routes).
 
 ```mermaid
 sequenceDiagram
-    participant UI as Browser
-    participant Flask as QR Blueprint
+    participant UI as Share dialog
+    participant Flask as QR blueprint
     participant MM as MixtapeManager
-    participant QRGen as QR Generator
+    participant QRGen as qr_generator
 
-    UI->>Flask: GET /qr/awesome-mixtape.png<br/>?size=400&logo=true
-    Flask->>MM: get('awesome-mixtape')
-    alt mixtape exists
-        MM-->>Flask: mixtape dict
-        Flask->>Flask: Find logo (if requested)
-        Flask->>QRGen: generate_mixtape_qr(...)
-        QRGen-->>Flask: PNG bytes
-        Flask-->>UI: 200 PNG (cached for 1 hour)
-    else
-        Flask-->>UI: 404 Mixtape not found
-    end
-```
-
-### `/qr/<slug>/download`
-
-| Method | Description |
-| ------ | ----------- |
-| `GET` | Returns an enhanced QR code PNG that can include the mixtape’s cover art and a title banner. The image is served as a downloadable attachment (`Content-Disposition: attachment`). |
-
-Request flow (simplified)
-
-```mermaid
-sequenceDiagram
-    participant UI as Browser
-    participant Flask as QR Blueprint
-    participant MM as MixtapeManager
-    participant QRGen as QR Generator
-
-    UI->>Flask: GET /qr/awesome-mixtape/download<br/>?size=800&include_cover=true<br/>&include_title=true
-    Flask->>MM: get('awesome-mixtape')
-    alt mixtape exists
-        MM-->>Flask: mixtape dict
-        Flask->>Flask: Find logo and cover
-        Flask->>QRGen: generate_mixtape_qr_with_cover(...)
-        QRGen-->>Flask: PNG bytes
-        Flask-->>UI: 200 PNG (as attachment)
-    else
-        Flask-->>UI: 404 Mixtape not found
-    end
-```
-
-## 🕵🏻‍♂️ Query Parameters
-
-| Parameter | Endpoint | Type | Default | Allowed range / values | Description |
-| -------- | -------- | ---- | ------- | ---------------------- | ----------- |
-| `size` | both | integer | 400 (simple) / 800 (download) | 1–800 (simple), 1–1200 (download) | Pixel dimension of the generated QR code (square). |
-| `logo` | simple | boolean-like string | `"true"` | `"true"` / `"false"` (case-insensitive) | Whether to overlay the site logo (SVG or PNG) in the centre of the QR. |
-| `include_cover` | download | boolean-like string | `"true"` | `"true"` / `"false"` | Include the mixtape’s cover art in the QR (centered). |
-| `include_title` | download | boolean-like string | `"true"` | `"true"` / `"false"` | Render the mixtape title as a banner underneath the QR. |
-
-!!! Note
-    All parameters are optional. Missing or malformed values fall back to the defaults.
-
-## 🗨️ Response Details
-
-| Status | Content-Type | Body | Headers |
-| ------ | ------------ | ---- | ------- |
-| **200 OK** | `image/png` | Raw PNG bytes (the QR code). | `Cache-Control: public, max-age=3600`<br>`Content-Disposition:`<br>• Simple QR – `inline; filename="<slug>-qr.png"`<br>• Download QR – `attachment; filename="<title>-qr-code.png"` |
-| **404 Not Found** | `application/json` | `{ "error": "Mixtape not found" }` | — |
-| **500 Internal Server Error** | `application/json` | `{ "error": "Failed to generate QR code" }` (or a more specific message if the `qrcode` library is missing). | — |
-
-## ⚠️ Error Handling
-
-The blueprint catches two main error families:
-
-1. **Missing third‑party library** – If `qrcode` (or `Pillow`) is not installed, an `ImportError` is raised. The handler logs the error and returns **500** with a helpful message:
-
-    ```text
-    QR code generation not available. Install qrcode library.
-    ```
-
-2. **Unexpected runtime errors** – Any other exception is logged (`logger.exception`) and a generic 500 response is sent:
-
-    ```text
-    Failed to generate QR code
-    ```
-
-All 404 cases are handled by checking `mixtape_manager.get(slug)` and calling `abort(404, description="Mixtape not found")`.
-
-## 🔀 Internal Workflow
-
-```mermaid
-sequenceDiagram
-    participant UI as Browser
-    participant Flask as QR Blueprint
-    participant MM as MixtapeManager
-    participant QRGen as QR Generator
-
-    UI->>Flask: GET /qr/#lt;slug#gt;.png<br/>?size=400&logo=true
-    Flask->>MM: get(slug)
-    alt mixtape exists
-        MM-->>Flask: mixtape dict
-        Flask->>Flask: Find logo.svg or logo.png
-        Flask->>QRGen: generate_mixtape_qr(...)
-        QRGen-->>Flask: PNG bytes
-        Flask-->>UI: 200 PNG (Cache-Control)
-    else
+    UI->>Flask: GET /qr/summer-vibes.png?size=400&type=share
+    Flask->>MM: get('summer-vibes')
+    alt no such mixtape
         Flask-->>UI: 404
+    else not shared, and no login
+        Flask-->>UI: 410, Cache-Control: no-store
+    else
+        Flask->>Flask: Link for the type, logo (and cover)
+        Flask->>QRGen: generate_mixtape_qr(...)
+        QRGen-->>Flask: PNG bytes
+        Flask-->>UI: 200 PNG
     end
 ```
 
-*The **download** endpoint follows the same flow, with two extra steps: resolving the mixtape cover image and calling `generate_mixtape_qr_with_cover`.*
+The download route goes the same way, and calls `generate_mixtape_qr_with_cover` with the cover from `COVER_DIR` and the title.
 
-## 🔧 Configuration & Dependencies
+## 🕵🏻‍♂️ Query parameters
 
-| Setting | Where it lives | Default | Remarks |
-| ------- | -------------- | ------- | ------- |
-| **`qrcode`** (Python library) | `project.toml` / `uv.lock` | `>=7.4` | Required for both endpoints. |
-| **`Pillow`** (image handling) | `project.toml` | `>=10.0` | Needed for compositing the logo/cover. |
-| **Static logo files** | `static/images/logo.svg` or `static/logo.png` | — | The blueprint prefers SVG; falls back to PNG. |
-| **Cover directory** | `app.config["COVER_DIR"]` (set in config.py) | `collection-data/mixtapes/covers` | Used only by the download endpoint. |
-| **Cache-Control** | Hard-coded in the view (`public, max-age=3600`). | — | Adjust in the source if you need a different TTL. |
+All are optional.
 
-!!! Tip
-    If you ever need to change the logo location, edit qr_blueprint.py where logo_path is resolved:
+| Parameter | Route | Default | Values |
+| --------- | ----- | ------- | ------ |
+| `size` | both | 400 (`.png`), 800 (download) | Width of the code in pixels: 1–800 (`.png`), 1–1200 (download). A value that is no whole number gives the default; one outside the range is kept within it. |
+| `type` | both | `share` | `share` for the share link, `gift-playful` or `gift-elegant` for that gift link |
+| `to`, `from`, `note` | both | — | For a gift type: added to the gift link, as the gift page reads them, so the code opens the gift as the owner made it |
+| `logo` | `.png` | `true` | `false` leaves the logo out |
+| `include_cover` | download | `true` | `false` leaves the cover out |
+| `include_title` | download | `true` | `false` leaves the title banner out |
 
-    ```python
-    logo_path = Path(current_app.static_folder) / "images" / "logo.svg"
-    if not logo_path.exists():
-        logo_path = Path(current_app.static_folder) / "images" / "logo.png"
-    ```
+The share dialog (`static/js/common/qrShare.js`) asks for `size=400&logo=true` for the code it shows, and `size=800&include_cover=true&include_title=true` for **Download QR**, each with the `type` of the tab that is open and, for a gift, the names and the note.
 
-## 📌 Example Requests
+## 🗨️ Responses
 
-### Simple QR (browser)
+| Status | When | Headers |
+| ------ | ---- | ------- |
+| **200** | The PNG | `.png`: `Cache-Control: private, max-age=3600` and `Content-Disposition: inline; filename="<slug>-qr.png"` (`<slug>-gift.png` for a gift).<br>Download: `Content-Disposition: attachment; filename="<title>-mixtape-qr-code.png"` (`-gift-qr-code.png` for a gift), with every character of the title other than letters, digits, space, `-` and `_` turned into `_`. |
+| **404** | No mixtape with this slug | — |
+| **410** | The mixtape isn't shared, and the request has no login | `Cache-Control: no-store` |
+| **500** | Drawing the code failed; the message says so, or that the `qrcode` library is missing | — |
 
-```bash
-curl -L -o mixtape-qr.png \
-  "http://localhost:5000/qr/awesome-mixtape.png?size=400&logo=true"
-```
+The 404 and 500 are Flask's error pages (`abort`), not JSON.
 
-*Result*: `mixtape-qr.png` – a 400 × 400 PNG with the site logo in the centre.
+`Cache-Control` on the `.png` is `private`: the owner gets codes a listener may not, so no shared cache may keep them.
 
-### Enhanced QR (download)
+## 🖼️ Logo and cover
 
-```bash
-curl -L -O \
-  "http://localhost:5000/qr/awesome-mixtape/download?size=800&include_cover=true&include_title=true"
-```
-
-*Result*: The server sends a `Content‑Disposition: attachment` header; the file will be saved as something like `Awesome‑Mixtape-qr-code.png`.
-
-### Using the QR from the Editor UI
-
-The editor page (`editor.html`) contains a Share button (`#share-playlist`). When the user clicks it, the JavaScript module `static/js/editor/qrShare.js`:
-
-1. Retrieves the current mixtape slug (from the hidden `#editing-slug` input or `window.PRELOADED_MIXTAPE`).
-   1. Opens the **QR Share Modal** (`#qrShareModal`).
-2. Sets the `<img id="qr-code-img">` source to `/qr/<slug>.png?...`.
-3. Shows a loading spinner until the image loads, then displays the QR.
-4. You can see the full client‑side implementation in `editorQrShare.txt`.
-
-### Using the QR from the Public Player UI
-
-The public player page (`play_mixtape.html`) includes a Share button (`#big-share-btn`). Its logic lives in `static/js/player/qrShare.js`:
-
-* The same modal (`#qrShareModal`) is reused, but the download endpoint is called (`/qr/<slug>/download`) when the user clicks the Download button.
-
-Both modules share the same modal markup (see the bottom of `editor.html` and `play_mixtape.html`).
-
-## 🖥️ Front‑End Integration
-
-### Architecture
-
-| Component | Location | Role |
-| --------- | -------- | ---- |
-| **QR Modal** | `base.html` | Global modal (`#qrShareModal`) available on all pages |
-| **Common Module** | `static/js/common/qrShare.js` | Shared logic for QR display, copying, and downloading |
-| **Browser Integration** | `static/js/browser/index.js` | Initializes QR for multiple mixtapes with `autoShow: true` |
-| **Editor Integration** | `static/js/editor/index.js` | Initializes QR for single mixtape with `autoShow: false` (shows after save) |
-| **Player Integration** | `static/js/player/index.js` | Initializes QR for public player with `autoShow: true` |
-
-### How It Works
-
-1. **Modal defined once** - `base.html` contains the QR modal markup, making it available globally
-2. **Common module handles logic** - `qrShare.js` manages modal display, QR loading, copy, and download
-3. **Page-specific config** - Each page calls `initQRShare()` with appropriate settings:
-
-```javascript
-// Browser page - multiple share buttons
-initQRShare({
-    shareButtonSelector: '.qr-share-btn',
-    getSlug: (button) => button ? button.dataset.slug : null,
-    autoShow: true
-});
-
-// Editor page - single share button, hidden until saved
-initQRShare({
-    shareButtonSelector: '#share-playlist',
-    getSlug: () => document.getElementById('editing-slug')?.value,
-    autoShow: false  // Shows after save
-});
-
-// Player page - single share button
-initQRShare({
-    shareButtonSelector: '#big-share-btn',
-    getSlug: () => extractSlugFromURL(),
-    autoShow: true
-});
-```
-
-### Using the QR from the Editor UI
-
-The editor page (`editor.html`) contains a Share button (`#share-playlist`). When the user clicks it, the **common QR module** (`static/js/common/qrShare.js`):
-
-1. Retrieves the current mixtape slug (from the hidden `#editing-slug` input or `window.PRELOADED_MIXTAPE`)
-2. Opens the **QR Share Modal** (`#qrShareModal`) from `base.html`
-3. Sets the `<img id="qr-code-img">` source to `/qr/<slug>.png?...`
-4. Shows a loading spinner until the image loads, then displays the QR
-5. Provides copy link and download buttons within the modal
-
-### Using the QR from the Public Player UI
-
-The public player page (`play_mixtape.html`) includes a Share button (`#big-share-btn`). The same **common module** handles the logic:
-
-* The modal (`#qrShareModal`) is loaded from `base.html`
-* The download endpoint (`/qr/<slug>/download`) is called when the user clicks Download
-* All functionality is identical to the editor page, ensuring consistency
-
-Both pages share the same modal markup (from `base.html`) and logic (from `common/qrShare.js`).
+- The logo is `static/images/logo.svg`, or `static/images/logo.png` when there is no SVG. Without either, the code has no logo.
+- The cover is the mixtape's own cover file in `COVER_DIR` (`DATA_ROOT/mixtapes/covers`). A mixtape without a cover, or with a missing file, gets a download without the cover.
 
 ## 🔌 API
 
