@@ -121,9 +121,11 @@ The engine may **reuse candidates from the previous search session** if the new 
 Matches are weighted using:
 
 * Exact matches
-* Prefix matches
-* Substring matches
+* Matches at the start of the text
+* Matches at the start of a later word
 * Tag bonuses (explicit `artist:`, `album:`, `track:`)
+
+A term matches only where a word starts, as the FTS index finds it: `se` matches *Second*, not *Browser*. Scoring, the `<mark>` highlighting and the counts in `reasons` follow the same rule (`MusicCollection._word_start`).
 
 This produces ranked candidate sets for artists, albums, and tracks.
 

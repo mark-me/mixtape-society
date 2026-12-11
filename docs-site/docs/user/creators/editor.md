@@ -16,7 +16,7 @@ On **My Mixtapes**, click **New**. To change a mixtape you made earlier, click i
 
 ## 🔍 Find and add tracks {#search}
 
-Type at least two letters in **Search library...**. The results show artists, albums and tracks that match, with the matching letters marked.
+Type at least two letters in **Search library...**. The results show artists, albums and tracks that match, with the matching letters marked. The search finds words by how they start: `lo` finds *Love* and *Lovely*, not *Glove*.
 
 - The green plus button next to a track adds it to the end of the mixtape.
 - Open an album and click **Add whole album** to add all its tracks.

@@ -86,6 +86,21 @@ def _make_tracks(folder: Path) -> list[dict]:
     return tracks
 
 
+def _make_search_album(folder: Path) -> None:
+    """An album with its name in a track title, for the editor's search; in no mixtape."""
+    folder.mkdir(parents=True)
+    for number, title in enumerate(["Night Train", "Morning"], start=1):
+        subprocess.run(
+            [
+                "ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=1",
+                "-metadata", f"title={title}", "-metadata", "artist=Owl",
+                "-metadata", "album=Night Songs", "-metadata", f"track={number}",
+                str(folder / f"{number:02d} {title}.flac"),
+            ],
+            check=True,
+        )  # fmt: skip
+
+
 def _free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -118,6 +133,7 @@ def app_url(tmp_path_factory) -> str:
     root = tmp_path_factory.mktemp("browser")
     music, data = root / "music", root / "data"
     tracks = _make_tracks(music / "Tester" / "Browser Album")
+    _make_search_album(music / "Owl" / "Night Songs")
     (data / "mixtapes" / "covers").mkdir(parents=True)
     Image.new("RGB", (800, 800), "teal").save(data / "mixtapes" / "covers" / f"{SLUG}.jpg")
     (data / "mixtapes" / f"{SLUG}.json").write_text(

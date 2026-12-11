@@ -47,7 +47,7 @@ class MusicCollection:
 
     EXACT_MATCH_SCORE = 100
     PREFIX_MATCH_SCORE = 70
-    SUBSTRING_MATCH_SCORE = 40
+    WORD_MATCH_SCORE = 40
     TAG_BONUS = 30
 
     def __init__(
@@ -1045,9 +1045,20 @@ class MusicCollection:
 
         return self._terms_compatible(session.terms, terms)
 
+    @staticmethod
+    def _word_start(term: str) -> str:
+        """A regular expression for ``term`` at the start of a word.
+
+        The search index finds a term only where a word starts, so scoring, marking and
+        counting take only those matches too: a term inside a word, such as "se" in
+        "Browser", is no match. A word is a run of letters and digits, as the index has it.
+        """
+        return rf"(?<![^\W_]){re.escape(term)}"
+
     def _score_text(self, text: str, terms: list[str]) -> int:
         """Calculates a relevance score for text based on a list of search terms.
-        Prioritizes exact, prefix, and substring matches to influence search ranking.
+        Prioritizes an exact match, then a match at the start of the text, then one at the
+        start of a later word, to influence search ranking.
 
         Args:
             text: The text to evaluate against the search terms.
@@ -1073,8 +1084,8 @@ class MusicCollection:
             elif text_l.startswith(term_l):
                 best = max(best, self.PREFIX_MATCH_SCORE)
                 term_matched = True
-            elif term_l in text_l:
-                best = max(best, self.SUBSTRING_MATCH_SCORE)
+            elif re.search(self._word_start(term_l), text_l):
+                best = max(best, self.WORD_MATCH_SCORE)
                 term_matched = True
 
             if term_matched:

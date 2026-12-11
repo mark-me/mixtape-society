@@ -12,11 +12,20 @@ def editor(context, page: Page, app_url: str, owner_cookies) -> Page:
 
 
 def test_an_album_says_how_many_of_its_tracks_match(editor: Page):
-    # "se" is in Browser Album, and in the title of its track Second
+    # "night" starts the album Night Songs, and its track Night Train
+    editor.fill("#searchInput", "night")
+
+    album = editor.locator('[data-raw-album="Night Songs"].bg-album')
+    expect(album.locator(".search-reasons")).to_have_text("1 matching track")
+
+
+def test_a_search_finds_words_by_how_they_start(editor: Page):
+    # "se" starts the track Second; inside "Browser" it is no match, so the album stays out
     editor.fill("#searchInput", "se")
 
-    album = editor.locator('[data-raw-album="Browser Album"].bg-album')
-    expect(album.locator(".search-reasons")).to_have_text("1 matching track")
+    track = editor.locator("li", has=editor.locator('.preview-btn[data-title="Second"]'))
+    expect(track.locator("mark")).to_have_text(["Se"])  # in the title only, not in "Browser"
+    expect(editor.locator('[data-raw-album="Browser Album"].bg-album')).to_have_count(0)
 
 
 def test_a_result_with_nothing_else_that_matches_has_no_reasons(editor: Page):
