@@ -14,7 +14,6 @@ class PreferencesManager:
     # What a new installation starts with
     DEFAULT_PREFERENCES = {
         "creator_name": "",
-        "default_gift_flow_enabled": False,
         "default_unwrap_style": "playful",
     }
 
@@ -62,7 +61,6 @@ class PreferencesManager:
             # Return defaults if file is corrupted
             return {
                 "creator_name": "",
-                "default_gift_flow_enabled": False,
                 "default_unwrap_style": "playful",
             }
 
@@ -85,26 +83,6 @@ class PreferencesManager:
         prefs["creator_name"] = name.strip()
         self._save_preferences(prefs)
         self._logger.info(f"Updated creator name to: {name}")
-
-    def get_default_gift_flow_enabled(self) -> bool:
-        """Get the default gift flow enabled setting.
-
-        Returns:
-            Whether gift flow should be enabled by default
-        """
-        prefs = self.get_preferences()
-        return prefs.get("default_gift_flow_enabled", False)
-
-    def set_default_gift_flow_enabled(self, enabled: bool) -> None:
-        """Set the default gift flow enabled preference.
-
-        Args:
-            enabled: Whether to enable gift flow by default
-        """
-        prefs = self.get_preferences()
-        prefs["default_gift_flow_enabled"] = enabled
-        self._save_preferences(prefs)
-        self._logger.info(f"Updated default gift flow enabled to: {enabled}")
 
     def get_default_unwrap_style(self) -> str:
         """Get the default unwrap style setting.
@@ -144,7 +122,6 @@ class PreferencesManager:
         # Only update known preference keys
         allowed_keys = {
             "creator_name",
-            "default_gift_flow_enabled",
             "default_unwrap_style",
         }
 

@@ -198,11 +198,11 @@ def test_gift_preferences_changed_here_are_kept(tmp_path):
 
 
 def test_a_setting_an_older_version_wrote_does_not_count_as_a_change(tmp_path):
-    # Older versions wrote "default_show_tracklist", for an option that is gone
+    # Older versions wrote "default_show_tracklist" and "default_gift_flow_enabled", which are gone
     old, old_prefs = _server(tmp_path / "old")
     old_prefs.write_text(json.dumps({**DEFAULTS, "creator_name": "From the backup"}))
     new, new_prefs = _server(tmp_path / "new")
-    new_prefs.write_text(json.dumps({**DEFAULTS, "default_show_tracklist": True}))
+    new_prefs.write_text(json.dumps({**DEFAULTS, "default_show_tracklist": True, "default_gift_flow_enabled": False}))
 
     result = restore_backup(new, new_prefs, DEFAULTS, _backup(old, old_prefs), None)
 
@@ -210,11 +210,11 @@ def test_a_setting_an_older_version_wrote_does_not_count_as_a_change(tmp_path):
     assert json.loads(new_prefs.read_text())["creator_name"] == "From the backup"
 
 
-def test_an_older_mixtape_with_the_tracklist_option_still_opens(tmp_path):
+def test_an_older_mixtape_with_fields_that_are_gone_still_opens(tmp_path):
     manager, _ = _server(tmp_path / "server")
     _mixtape(manager, "old", "Old")
     path = manager.path_mixtapes / "old.json"
-    path.write_text(json.dumps({**json.loads(path.read_text()), "show_tracklist_after_completion": False}))
+    path.write_text(json.dumps({**json.loads(path.read_text()), "show_tracklist_after_completion": False, "gift_flow_enabled": True}))
 
     assert manager.get("old")["title"] == "Old"
 

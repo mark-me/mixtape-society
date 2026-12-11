@@ -78,7 +78,7 @@ def create_editor_blueprint(
         """
         Update user preferences.
 
-        Accepts JSON with any of: creator_name, default_gift_flow_enabled, default_unwrap_style
+        Accepts JSON with any of: creator_name, default_unwrap_style
 
         Returns:
             Response: JSON with updated preferences or error.
@@ -120,7 +120,6 @@ def create_editor_blueprint(
             "created_at": None,
             "updated_at": None,
             "creator_name": preferences.get("creator_name", ""),
-            "gift_flow_enabled": preferences.get("default_gift_flow_enabled", False),
             "unwrap_style": "playful",
         }
         return render_template("editor.html", preload_mixtape=empty_mixtape)
@@ -237,7 +236,6 @@ def create_editor_blueprint(
             # Get gift flow fields from request
             creator_name = data.get("creator_name", "").strip()
             unwrap_style = data.get("unwrap_style", "playful")
-            gift_flow_enabled = data.get("gift_flow_enabled", False)
 
             # Validate unwrap_style
             valid_unwrap_styles = ["playful", "elegant"]
@@ -247,10 +245,6 @@ def create_editor_blueprint(
                         "error": f"Invalid unwrap_style '{unwrap_style}'. Must be one of: {', '.join(valid_unwrap_styles)}"
                     }
                 ), 400
-
-            # Validate gift_flow_enabled is boolean
-            if not isinstance(gift_flow_enabled, bool):
-                return jsonify({"error": "gift_flow_enabled must be a boolean"}), 400
 
             # Optional: Validate creator_name length
             if len(creator_name) > 100:
@@ -277,7 +271,6 @@ def create_editor_blueprint(
                 "liner_notes": liner_notes,
                 "cover": data.get("cover"),
                 "creator_name": creator_name,
-                "gift_flow_enabled": gift_flow_enabled,
                 "unwrap_style": unwrap_style,
             }
 
