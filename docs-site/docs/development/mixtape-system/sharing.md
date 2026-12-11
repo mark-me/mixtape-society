@@ -50,9 +50,10 @@ A mixtape shared until a time stops being shared when that time passes, without 
 | `GET /play/share/<slug>/playlist.m3u8` | anyone | The M3U playlist; 410 when it isn't shared |
 | `GET /play/share/<slug>/offline.json` | anyone | What to download to play it offline (see [PWA](../web-application/pwa/index.md#download)); 410 when it isn't shared |
 | `GET /play/share/<slug>/manifest.json` | anyone | The page's web app manifest; 410 when it isn't shared |
+| `GET /qr/<slug>.png`, `GET /qr/<slug>/download` | anyone | The QR code of the share or gift link, for the share dialog; 410 when it isn't shared, as the picture shows the title and, for the download, the cover. Sent with `Cache-Control: private`, as the owner gets the codes of mixtapes that aren't shared |
 | `GET /play/<path>` | anyone | Streams a track. Without a login, only a track of a mixtape that is shared now; any other file answers 404, as one that doesn't exist |
 
-The owner, logged in, can always open the pages, the playlist and the manifest. The player page then shows a note that only the owner can play it, with the reason.
+The owner, logged in, can always open the pages, the playlist, the manifest and the QR codes. The player page then shows a note that only the owner can play it, with the reason.
 
 ### Why 410 and `no-store`
 

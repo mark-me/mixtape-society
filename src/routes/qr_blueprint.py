@@ -3,8 +3,10 @@ from urllib.parse import unquote, urlencode
 
 from flask import Blueprint, Response, abort, current_app, request, url_for
 
+from auth import check_auth
 from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
+from mixtape_manager.sharing import is_shared
 from qr_generator import generate_mixtape_qr, generate_mixtape_qr_with_cover
 
 
@@ -23,6 +25,16 @@ def create_qr_blueprint(
     """
     qr = Blueprint("qr", __name__)
     logger: Logger = logger or NullLogger()
+
+    def _not_shared(mixtape: dict) -> Response | None:
+        """410 for a visitor without a login when the mixtape isn't shared, as its other files.
+
+        The code would show the title and the cover, which the page of a withdrawn mixtape
+        no longer gives away. The owner gets the code of every mixtape.
+        """
+        if check_auth() or is_shared(mixtape):
+            return None
+        return Response(status=410, headers={"Cache-Control": "no-store"})
 
     @qr.route("/qr/<slug>.png")
     def generate_qr(slug: str) -> Response:
@@ -50,6 +62,8 @@ def create_qr_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404, description="Mixtape not found")
+        if refused := _not_shared(mixtape):
+            return refused
 
         # Get parameters
         size = min(int(request.args.get("size", 400)), 800)
@@ -81,7 +95,8 @@ def create_qr_blueprint(
             filename = f"{slug}-{filename_type}.png"
 
             response = Response(qr_bytes, mimetype="image/png")
-            response.headers["Cache-Control"] = "public, max-age=3600"
+            # Private: the owner gets codes a listener may not, so no shared cache keeps them
+            response.headers["Cache-Control"] = "private, max-age=3600"
             response.headers["Content-Disposition"] = f'inline; filename="{filename}"'
 
             return response
@@ -140,6 +155,8 @@ def create_qr_blueprint(
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404, description="Mixtape not found")
+        if refused := _not_shared(mixtape):
+            return refused
 
         # Get parameters
         qr_size = min(int(request.args.get("size", 800)), 1200)
