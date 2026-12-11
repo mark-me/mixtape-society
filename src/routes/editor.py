@@ -102,15 +102,11 @@ def create_editor_blueprint(
         """
         Renders the editor for a new mixtape.
 
-        The editor starts empty, with the creator's name from the gift preferences.
+        The editor starts empty.
 
         Returns:
             str: The rendered editor page.
         """
-        # Get user preferences for defaults
-        prefs_manager = get_preferences_manager()
-        preferences = prefs_manager.get_preferences()
-
         empty_mixtape = {
             "title": "",
             "cover": None,
@@ -119,8 +115,6 @@ def create_editor_blueprint(
             "slug": None,
             "created_at": None,
             "updated_at": None,
-            "creator_name": preferences.get("creator_name", ""),
-            "unwrap_style": "playful",
         }
         return render_template("editor.html", preload_mixtape=empty_mixtape)
 
@@ -233,25 +227,6 @@ def create_editor_blueprint(
             liner_notes = data.get("liner_notes", "")
             slug = data.get("slug")  # Present only when editing
 
-            # Get gift flow fields from request
-            creator_name = data.get("creator_name", "").strip()
-            unwrap_style = data.get("unwrap_style", "playful")
-
-            # Validate unwrap_style
-            valid_unwrap_styles = ["playful", "elegant"]
-            if unwrap_style not in valid_unwrap_styles:
-                return jsonify(
-                    {
-                        "error": f"Invalid unwrap_style '{unwrap_style}'. Must be one of: {', '.join(valid_unwrap_styles)}"
-                    }
-                ), 400
-
-            # Optional: Validate creator_name length
-            if len(creator_name) > 100:
-                return jsonify(
-                    {"error": "creator_name must be 100 characters or less"}
-                ), 400
-
             # Optional: Validate title length
             if len(title) > 200:
                 return jsonify({"error": "title must be 200 characters or less"}), 400
@@ -270,8 +245,6 @@ def create_editor_blueprint(
                 "tracks": tracks,
                 "liner_notes": liner_notes,
                 "cover": data.get("cover"),
-                "creator_name": creator_name,
-                "unwrap_style": unwrap_style,
             }
 
             # Instantiate the manager
