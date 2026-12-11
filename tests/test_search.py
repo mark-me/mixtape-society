@@ -93,3 +93,34 @@ def test_a_track_has_no_reasons(collection):
     results = collection.search_highlighting("nothing")
 
     assert _result(results, "track", "raw_artist", "Band")["reasons"] == []
+
+
+@pytest.fixture(scope="module")
+def crowded(tmp_path_factory):
+    """More tracks starting with "se" than one search fetches, with the longest title ranked last."""
+    root = tmp_path_factory.mktemp("crowded")
+    music, db = root / "music", root / "collection.db"
+    for number in range(8):
+        _song(music / "Sea" / "Waves" / f"{number:02d}.mp3", f"Sea {number}", "Sea", "Waves")
+    _song(music / "Sea" / "Waves" / "99.mp3", "Second Song With A Much Longer Title", "Sea", "Waves")
+    extractor = CollectionExtractor(music, db)
+    extractor.rebuild()
+    extractor.stop()
+
+    collection = MusicCollectionUI(music_root=music, db_path=db)
+    yield collection
+    collection.close()
+
+
+def _tracks(results: list[dict]) -> list[str]:
+    return [r["tracks"][0]["track"] for r in results if r["type"] == "track"]
+
+
+def test_typing_on_finds_what_the_whole_word_finds(crowded):
+    # Typed in one go, "sec" finds the track; typed on from "se", whose search stopped before
+    # that track, it must too
+    at_once = _tracks(crowded.search_highlighting("sec", limit=1))
+    crowded.search_highlighting("se", limit=1)
+    typed_on = _tracks(crowded.search_highlighting("sec", limit=1))
+
+    assert at_once == typed_on == ["Second Song With A Much Longer Title"]

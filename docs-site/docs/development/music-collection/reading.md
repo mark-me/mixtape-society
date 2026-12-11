@@ -106,15 +106,15 @@ This structure is returned alongside the search results and reused for:
 
 ## ⚡ Search execution model
 
-### Pass-one candidate collection
+### Candidate collection
 
-The search engine performs a **first pass** to collect candidates:
+Each search fetches its candidates from the FTS index, at most `limit × 6` rows, and scores them:
 
 * Artists are scored by how well they match artist terms
 * Albums are scored by album name and artist context
 * Tracks are scored by title and tag matches
 
-The engine may **reuse candidates from the previous search session** if the new query is a refinement (e.g. clicking an artist).
+A search never reuses the candidates of the previous one, also when it extends it (`se`, then `sec`): those were cut off at their own rows, so a match beyond them would be missed (`MusicCollection._collect_candidates`).
 
 ### Scoring (simplified)
 
