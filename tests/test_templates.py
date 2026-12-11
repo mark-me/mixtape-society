@@ -361,3 +361,15 @@ def test_a_gift_note_takes_the_place_of_the_liner_notes(app, mixtape, gift):
     assert "The liner notes" not in page
     assert _gift_notes_data(page) is None
     assert "giftLinerNotes.js" not in page
+
+
+@pytest.mark.parametrize("gift", GIFTS)
+@pytest.mark.parametrize(("sender", "shown"), [("Mark", "From Mark"), ("", "From a friend")])
+def test_a_gift_names_the_sender_from_its_link(app, mixtape, gift, sender, shown):
+    # Not from the mixtape: a name saved with an older mixtape is no longer read
+    mixtape["creator_name"] = "Saved name"
+    with app.test_request_context(f"/play/{gift[:-5]}/test-tape"):
+        page = render_template(gift, mixtape=mixtape, from_name=sender)
+
+    assert f'<p class="creator">{shown}</p>' in page
+    assert "Saved name" not in page

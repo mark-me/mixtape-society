@@ -24,10 +24,7 @@ class MixtapeManager:
     Provides functionality to create, update, delete, list, and retrieve mixtapes stored on disk.
     """
 
-    # Default values for gift flow fields
     CURRENT_SCHEMA_VERSION = 2
-    DEFAULT_CREATOR_NAME = ""
-    DEFAULT_UNWRAP_STYLE = "playful"
 
     # Allowed field names for updates
     ALLOWED_UPDATE_FIELDS = [
@@ -35,8 +32,6 @@ class MixtapeManager:
         "tracks",
         "liner_notes",
         "cover",
-        "creator_name",
-        "unwrap_style",
         "client_id",
         "schema_version",
     ]
@@ -146,9 +141,6 @@ class MixtapeManager:
         # Set both timestamps on first save
         mixtape_data["created_at"] = now
         mixtape_data["updated_at"] = now
-
-        # Ensure gift flow fields have defaults if not provided
-        mixtape_data = self._ensure_gift_flow_fields(mixtape_data)
 
         return self._save_with_slug(mixtape_data=mixtape_data, title=title, slug=slug)
 
@@ -262,7 +254,7 @@ class MixtapeManager:
     def _ensure_required_fields(self, existing_data: dict) -> dict:
         """Ensures required and backward-compatible fields are present on a mixtape.
 
-        Sets default values for core fields such as title, liner notes, and gift flow options when missing.
+        Sets default values for core fields such as the title and the liner notes when missing.
 
         Args:
             existing_data (dict): The mixtape data to normalize.
@@ -274,26 +266,7 @@ class MixtapeManager:
         if "liner_notes" not in existing_data:
             existing_data["liner_notes"] = ""
 
-        # Use centralized gift flow defaults
-        existing_data = self._ensure_gift_flow_fields(existing_data)
-
         return existing_data
-
-    def _ensure_gift_flow_fields(self, data: dict) -> dict:
-        """Ensures all gift flow fields exist with proper defaults.
-
-        Applies default values for the creator name and the unwrap style, to maintain
-        backward compatibility with older mixtapes.
-
-        Args:
-            data (dict): The mixtape data dictionary to normalize.
-
-        Returns:
-            dict: The mixtape data with gift flow fields populated.
-        """
-        data.setdefault("creator_name", self.DEFAULT_CREATOR_NAME)
-        data.setdefault("unwrap_style", self.DEFAULT_UNWRAP_STYLE)
-        return data
 
     def _save_with_slug(self, mixtape_data: dict, title: str, slug: str) -> str:
         """Saves mixtape data and its cover image using a specific slug.
@@ -635,8 +608,6 @@ class MixtapeManager:
         if "client_id" not in data:
             data["client_id"] = None
 
-        # Use centralized gift flow defaults (backward compatibility)
-        data = self._ensure_gift_flow_fields(data)
         data = self._normalize_timestamps(data)
 
         return data

@@ -320,3 +320,25 @@ def test_anyone_with_the_link_gets_the_playlist(client, saved):
 
 def test_there_is_no_playlist_of_a_mixtape_that_does_not_exist(client):
     assert client.get("/play/share/no-such-mixtape/playlist.m3u8").status_code == 404
+
+
+def test_a_saved_mixtape_holds_no_gift_name_or_style(tmp_path):
+    # The gift's sender and style are in its link; the mixtape no longer keeps its own
+    manager, _ = _server(tmp_path / "server")
+    slug = manager.save({"title": "New", "tracks": [{"path": "a.mp3"}]})
+
+    saved = json.loads((manager.path_mixtapes / f"{slug}.json").read_text())
+    assert "creator_name" not in saved
+    assert "unwrap_style" not in saved
+
+
+def test_a_mixtape_with_the_old_gift_name_and_style_still_opens(tmp_path):
+    manager, _ = _server(tmp_path / "server")
+    manager.path_mixtapes.mkdir(parents=True, exist_ok=True)
+    (manager.path_mixtapes / "old.json").write_text(json.dumps({
+        "title": "Old", "tracks": [{"path": "a.mp3"}], "creator_name": "", "unwrap_style": "playful",
+        "created_at": "2025-01-01T12:00:00", "updated_at": "2025-01-01T12:00:00",
+    }))  # fmt: skip
+
+    assert manager.update("old", {"title": "Old, again"}) == "old"
+    assert json.loads((manager.path_mixtapes / "old.json").read_text())["title"] == "Old, again"
