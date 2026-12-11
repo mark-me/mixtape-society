@@ -119,9 +119,15 @@ def create_play_blueprint(
         return response
 
     def _quality_asked() -> QualityLevel:
-        """The quality a request asks for with ?quality=, medium for none or one not known."""
-        quality = request.args.get("quality", "medium")
-        return quality if quality in QUALITIES else "medium"
+        """
+        The quality a request asks for with ?quality=, medium for none or one not known.
+
+        The value given back is one of QUALITIES itself, not the text the request sent: it
+        goes into the name of a cached file, and CodeQL then sees that nothing from the
+        request does.
+        """
+        asked = request.args.get("quality", "medium")
+        return next((quality for quality in QUALITIES if quality == asked), "medium")
 
     def _get_serving_path(
         original_path: Path, quality: QualityLevel, cache: AudioCache, log: Logger
