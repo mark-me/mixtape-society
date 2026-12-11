@@ -253,47 +253,30 @@ HTTP range requests (used for audio seeking) return **206 Partial Content** resp
 
 **\*Why seek needs network:** Cache API limitation - cannot serve partial responses from cached full files.
 
-## 📥 Download for Offline
+## 📥 Download for Offline {#download}
 
-**User Flow:**
+A listener can download a whole mixtape before going somewhere without a connection. The button is `#download-mixtape-btn` in `play_mixtape.html`; `PWAManager` in `static/js/pwa/pwa-manager.js` drives it.
 
-1. User opens shared mixtape: `/play/share/summer-vibes`
-2. Clicks "Download for Offline" button
-3. PWA Manager downloads all tracks in parallel (3 at a time)
-4. Progress indicator shows completion
-5. All tracks now available offline
+**What the button shows** (`data-state` on the button):
 
-**Implementation:**
+| State | Shown when |
+| ----- | ---------- |
+| `download` | Some tracks aren't kept yet: "Download for offline (84 MB)", the size of what is missing |
+| `progress` | While downloading: "Downloading 3 of 12…" |
+| `kept` | Every track is in the audio cache: "Available offline" |
+| hidden | The mixtape has no tracks, or the listener is offline and not every track is kept |
 
-```javascript
-async downloadMixtapeForOffline() {
-    const tracks = window.__mixtapeData.tracks;
-    const quality = localStorage.getItem('audioQuality') || 'medium';
+**How it works:**
 
-    // Download in batches of 3
-    for (let i = 0; i < tracks.length; i += 3) {
-        const batch = tracks.slice(i, i + 3);
-        await Promise.allSettled(
-            batch.map(track => this.cacheAudioFile(track.path, quality))
-        );
-    }
-}
+1. `refreshOfflineDownload()` runs when the page opens, when the connection comes or goes, when the quality changes (the `audio-quality-changed` event from `playerControls.js`) and when cassette mode is turned on or off.
+2. Online, it asks `GET /play/share/<slug>/offline.json?quality=<q>` for each track's address and size, in the quality the player plays (`QualityManager.getPlaybackQuality()`). The size is that of the file the server sends: the version made for the quality, or else the original. Offline, it takes the addresses from the page.
+3. It asks the service worker which of them are kept (`AUDIO_KEPT`). The worker looks in the cache itself, not in its list in memory, so a track the browser dropped to make room counts as missing.
+4. A click asks for persistent storage (`navigator.storage.persist()`, not awaited: Firefox asks the listener first), then sends `CACHE_AUDIO` for each missing track, three at a time. The worker keeps a track as `keepAudioInBackground()` does while it plays: once, and not when the server says `no-store`, as it does for a cassette stand-in.
+5. When all are done the button is refreshed; a toast says how many tracks could not be kept, and whether that is because their cassette sound isn't ready yet.
 
-async cacheAudioFile(path, quality) {
-    // Send message to service worker
-    return new Promise((resolve, reject) => {
-        const messageChannel = new MessageChannel();
-        messageChannel.port1.onmessage = (event) => {
-            event.data.success ? resolve() : reject();
-        };
+A track is kept under the address the player asks for (`/play/<path>?quality=<q>`), so a downloaded track plays offline exactly as a track that was played.
 
-        this.swRegistration.active.postMessage(
-            { action: 'CACHE_AUDIO', data: { url: path, quality } },
-            [messageChannel.port2]
-        );
-    });
-}
-```
+**Tests:** `tests/test_offline_download.py` (the list and its sizes) and `tests/browser/test_offline_download.py` (download, go offline, play a track never played; a dropped track is offered again).
 
 ## 🔧 Backend Integration
 

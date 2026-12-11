@@ -354,7 +354,7 @@ Want to play on your TV or better speakers?
 - **Low quality:** ~3MB per song
 
 !!! info "Offline Playback"
-    Tracks you have played are kept on your device. Open the link again without a connection and those tracks play; tracks you haven't played yet need a connection.
+    Tracks you have played are kept on your device, and play again without a connection. To take the whole mixtape along, click **Download for offline** under the cover while you are online. [More about offline listening →](player.md#download)
 
 ### Speed Recommendations
 

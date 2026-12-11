@@ -55,4 +55,4 @@ Each mixtape on **My Mixtapes** has a purple **playlist** button (♫). It downl
 Each track in the playlist is a link to the app, so it plays on any device that can reach your server, just as the player does. Your listeners find the same playlist on the mixtape's page, under the buttons, so they can listen in their own player too.
 
 !!! note
-    The playlist streams from your server: it does not play when the server cannot be reached. The player in the browser does keep the tracks it has played, and plays them again offline.
+    The playlist streams from your server: it does not play when the server cannot be reached. To listen offline, use **Download for offline** in the player.

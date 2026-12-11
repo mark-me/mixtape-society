@@ -21,6 +21,7 @@ PUBLIC_PAGES = [
 PUBLIC_FILES = [
     f"/play/share/{SLUG}/playlist.m3u8",
     f"/play/share/{SLUG}/manifest.json",
+    f"/play/share/{SLUG}/offline.json",
 ]
 
 

@@ -449,7 +449,7 @@ A link you gave away can be taken back, without deleting the mixtape.
 **Sharing again** brings the same link back to life: everyone who had it can listen again. To share it with new people only, make a new mixtape with the same tracks: a new mixtape gets a link of its own, even with the same title.
 
 !!! info "A copy kept for offline listening"
-    A listener who saved the mixtape for offline listening keeps the tracks on their device. When they open the link again while online, the page is gone from the device as well.
+    A listener who downloaded the mixtape for offline listening, or played it, keeps the tracks on their device. When they open the link again while online, the page is gone from the device as well.
 
 ### Deleting a mixtape
 
