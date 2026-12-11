@@ -38,7 +38,7 @@ You want to run your own Mixtape Society server to craft and share mixtapes from
 
 Someone shared a mixtape link with you and you want to know how to listen to it.
 
-**[→ Recipient's Guide](recipients/index.md)**
+**[→ Listener's Guide](recipients/index.md)**
 
 **What you'll learn:**
 
@@ -86,7 +86,7 @@ docker run -d \
 - You need login/admin access
 - You're setting up Mixtape Society
 
-**You're a Recipient if:**
+**You're a Listener if:**
 
 - Someone sent you a mixtape link
 - You just want to listen to music
@@ -98,7 +98,7 @@ docker run -d \
 ## 🆘 Need Help?
 
 - **Creators:** Check the [Creator FAQ](creators/faq.md)
-- **Recipients:** Check the [Recipient FAQ](recipients/faq.md)
+- **Listeners:** Check the [Listener FAQ](recipients/faq.md)
 - **Everyone:** Visit our [GitHub Issues](https://github.com/mark-me/mixtape-society/issues)
 
 ---

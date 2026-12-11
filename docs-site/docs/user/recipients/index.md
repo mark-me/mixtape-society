@@ -2,338 +2,70 @@
 icon: lucide/headphones
 ---
 
-![Recipient](../../images/receiver.png){ align=right width="90" }
+![Listener](../../images/receiver.png){ align=right width="90" }
 
-# Recipient's Guide
+# Listening to a Mixtape
 
-Someone shared a mixtape with you—exciting! This guide will help you listen, enjoy, and get the most out of your musical gift.
+Someone made a mixtape and sent you its link. This guide is about listening to it: what you need, how to open it, and where to find what's on the page.
 
----
+## 🎧 What you need {#need}
 
-## 🎧 Quick Start
+A web browser on a phone, tablet or computer, and an internet connection the first time you open the mixtape. You don't need an account, an app or a password, and you don't fill anything in.
 
-### Got a Link or QR Code?
+The mixtape plays from the server of the person who made it. When that server is off or can't be reached, the mixtape doesn't play, except the tracks your device has kept for [offline listening](player.md#offline).
 
-1. **Click the link** or **scan the QR code**
-2. Your mixtape opens in your browser
-3. Hit play and enjoy!
+## 🔗 Opening the mixtape
 
-**No app needed. No login required. No signup.**
+The mixtape may reach you in one of three ways:
 
----
+- **A link**, such as `https://mixtape.example.com/play/share/summer-vibes`, in a message or an email. Tap or click it, and the mixtape opens in your browser.
+- **A QR code**, on a card or a gift. Point your phone's camera at it, and tap the link that appears.
+- **A gift link**, which opens a wrapped gift first. See [Unwrapping a gift](#gift).
 
-## 📚 Complete Listening Guide
+If the page says the mixtape is no longer shared, the person who made it has stopped sharing it, or shared it for a limited time that is now over. Ask them if you'd like to listen again: when they share it again, the same link works again.
 
-### Opening Your Mixtape
+### Unwrapping a gift {#gift}
 
-**[Getting Started](getting-started.md)**
+A gift link opens a page with a gift to unwrap before the mixtape. There are two kinds:
 
-Different ways you might receive a mixtape:
+- **Playful**: tap the gift box to unwrap it, and tap the cover that appears.
+- **Elegant**: click **Reveal**, wait for the photo to develop, and tap it.
 
-- Direct link in a text or email
-- Gift landing page (themed experience)
-- QR code on a card or gift
-- Social media share
+Both then show a card with the mixtape's title, who it is for, who it is from and a note. Click **Start Listening** to go to the mixtape.
 
-Each opens easily in any web browser on any device.
+<figure markdown="span">
+    ![The playful gift](../images/screenshot/gift-playful.jpg)
+</figure>
 
----
+<figure markdown="span">
+    ![The elegant gift](../images/screenshot/gift-elegant.jpg)
+</figure>
 
-### Using the Player
+## 📼 On the page
 
-**[Player Guide](player.md)**
+- **The cover and title**, with the number of tracks and the date the mixtape was made. Click the cover to see it large.
+- **Tape Talk**, under the title, when the maker wrote liner notes: click it to read them. A reference such as #3, or #2-4, is shown as the title of that track.
+- **Play mixtape**, to start at the first track, or where you left off last time.
+- **Share**, to pass the link on, as a link or a QR code.
+- **Download for offline**, to take the whole mixtape along without a connection. See [Offline listening](player.md#offline).
+- **Playlist for another player (.m3u8)**, to listen in VLC or another player. See [Play in your own player](player.md#playlist).
+- **The track list**. Click a track to play it.
 
-Master all the features:
+Once a track plays, the player bar appears at the bottom of the screen. The [Player Guide](player.md) explains each of its buttons.
 
-- Basic controls (play, pause, skip)
-- Advanced features (shuffle, repeat, seek)
-- Quality settings for your connection
-- Keyboard shortcuts
-- Lock screen controls
+## 📱 On the home screen
 
----
+You can put the mixtape on your phone's home screen, with its cover as the icon, so you don't have to find the link again:
 
-### Streaming to Devices
+- **iPhone and iPad**, in Safari: tap the share button, then **Add to Home Screen**.
+- **Android**, in Chrome: tap the menu (three dots), then **Add to Home screen** or **Install app**.
 
-**[Streaming Guide](streaming.md)**
+It then opens in a window of its own, like an app.
 
-Play on bigger screens and better speakers:
+## 📚 More
 
-- **Chromecast** - For Android, Chrome, Windows
-- **AirPlay** - For iPhone, iPad, Mac
-- **Android Auto** - In your car
+- [Player Guide](player.md): the player's buttons, sound quality, keyboard shortcuts and offline listening
+- [Playing on Other Devices](streaming.md): Chromecast, AirPlay and the car
+- [Listener FAQ](faq.md): privacy, data use, and what to do when something doesn't work
 
-Full instructions for each platform.
-
----
-
-### Troubleshooting
-
-**[Help & FAQ](faq.md)**
-
-Common issues and solutions:
-
-- Link won't open
-- Playback stutters
-- Connection problems
-- Quality settings
-
----
-
-## 🎯 Common Questions
-
-### Do I need to create an account?
-
-**No!** Just click the link and start listening. That's it.
-
-### Does it work on my phone?
-
-**Yes!** Works on any device with a modern web browser:
-
-- iPhone & iPad (Safari works best)
-- Android phones & tablets
-- Windows, Mac, Linux computers
-- Chromebooks
-
-### Can I download the songs?
-
-**No**, streaming only. This protects the creator's music library and respects copyright. But you can listen as many times as you want!
-
-### Will it use a lot of data?
-
-Mixtapes use about:
-
-- **Original quality:** ~10MB per song
-- **High quality:** ~7MB per song
-- **Medium quality:** ~5MB per song (default)
-- **Low quality:** ~3MB per song
-
-You can adjust quality in the player settings.
-
-### Can I listen offline?
-
-Yes. Click **Download for offline** under the cover while you are online, and the whole mixtape plays without a connection. Tracks you have played are kept as well. [More about offline listening →](player.md#offline)
-
-### Can I cast to my TV or speakers?
-
-**Yes!** If you have:
-
-- Chromecast (Android/Chrome/Windows)
-- AirPlay device (iPhone/iPad/Mac)
-- Android Auto (in-car)
-
-[Full casting guide →](streaming.md)
-
----
-
-## 🎁 Types of Mixtape Links
-
-### Direct Link
-
-Simple URL that opens straight to the player.
-
-**Example:** `https://mixtape.example.com/play/share/summer-vibes`
-
-**When you'll see this:**
-
-- Text messages
-- Emails
-- Social media posts
-- Group chats
-
-### Gift Experience
-
-Special landing page before the player.
-
-**What you'll see:**
-
-- Beautiful themed design (Playful or Elegant)
-- Cover art showcase
-- Personal message from creator
-- "Unwrap" or "Open" button to reveal player
-
-**When you'll see this:**
-
-- Birthday gifts
-- Anniversary presents
-- Special occasions
-- Heartfelt messages
-
-### QR Code
-
-Scan with your phone camera.
-
-**Where you'll find these:**
-
-- Greeting cards
-- Physical gifts
-- Event tables
-- Party materials
-
-**How to scan:**
-
-1. Open phone camera
-2. Point at QR code
-3. Tap the notification
-4. Mixtape opens in browser
-
----
-
-## 📱 Platform-Specific Tips
-
-### iPhone & iPad
-
-**Best Browser:** Safari (for AirPlay support)
-
-**Tips:**
-
-- Add to home screen for quick access
-- Use Control Center for playback controls
-- Lock screen controls work automatically
-- AirPlay to Apple TV or HomePod
-
-[iPhone guide →](player.md#-mobile--desktop-experience)
-
-### Android
-
-**Best Browser:** Chrome
-
-**Tips:**
-
-- Lock screen controls available
-- Notification controls for quick access
-- Cast to Chromecast devices
-- Android Auto support in cars
-
-[Android guide →](player.md#-mobile--desktop-experience)
-
-### Desktop
-
-Works in any browser
-
-**Tips:**
-
-- Keyboard shortcuts for control
-- Better for long listening sessions
-- Large album art display
-- Full track listing visible
-
-[Desktop guide →](player.md#-mobile--desktop-experience)
-
----
-
-## 🎵 Making the Most of It
-
-### First Listen Experience
-
-1. **Read the liner notes** - The creator often explains why they chose each song
-2. **See the flow** - Notice how songs connect and transition
-3. **Save it** - Bookmark or add to home screen
-4. **Share the love** - Thank the creator!
-
-### Repeated Listening
-
-- Try different quality settings
-- Cast to different devices
-- Listen in different contexts (workout, relaxation, driving)
-- Discover new favorites
-
-### Showing Appreciation
-
-- Send a thank you message
-- Tell them your favorite track
-- Share which moments hit hardest
-- Create one back!
-
----
-
-## 🔊 Audio Quality Guide
-
-The player defaults to **Medium (192k)** for balanced quality and data usage.
-
-**When to adjust:**
-
-**Use Original/High if:**
-
-- On WiFi
-- Have unlimited data
-- Want best quality
-- Using good headphones/speakers
-
-**Use Medium if:**
-
-- Normal mobile data
-- Balanced needs (default)
-- Standard headphones
-
-**Use Low if:**
-
-- Limited data plan
-- Slow connection
-- Playback keeps buffering
-- On cellular in remote areas
-
-[Detailed quality guide →](player.md#quality)
-
----
-
-## 🎁 If You Received a Gift Link
-
-Gift links have a special landing page before the player:
-
-**Playful Theme:**
-
-- Bright, energetic design
-- Fun for celebrations
-- "Unwrap Your Gift" button
-
-**Elegant Theme:**
-
-- Refined, sophisticated design
-- Perfect for heartfelt occasions
-- "Open Mixtape" button
-
-**Both include:**
-
-- Cover art showcase
-- Liner notes/personal message
-- Smooth reveal to player
-- Memorable first impression
-
-The creator chose the theme to match the mood of the mixtape!
-
----
-
-## 📖 Need More Help?
-
-### Detailed Guides
-
-- **[Getting Started](getting-started.md)** - Opening and accessing mixtapes
-- **[Player Guide](player.md)** - All features and controls
-- **[Streaming Guide](streaming.md)** - Chromecast, AirPlay, Android Auto
-- **[FAQ](faq.md)** - Common questions and troubleshooting
-
-### Still Stuck?
-
-- Ask the person who shared the mixtape
-- Check if your browser is up to date
-- Try a different browser
-- Ensure you have internet connection
-
----
-
-## 💭 Want to Create Your Own?
-
-You can't create mixtapes as a recipient—you'd need your own Mixtape Society server.
-
-**Options:**
-
-- Ask your friend if they can give you access to their server
-- Set up your own server (requires a music library and Docker)
-- Check if there's a shared server you can join
-
-[Creator setup guide →](../creators/index.md)
-
----
-
-Enjoy your mixtape! 🎵
+To make mixtapes yourself, you need a Mixtape Society server of your own, with your own music. The [Creator's Guide](../creators/index.md) explains how to set one up.
