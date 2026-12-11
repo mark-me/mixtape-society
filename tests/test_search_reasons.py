@@ -1,0 +1,66 @@
+"""The editor's search tells, under an artist or album, how many of its albums and tracks match too."""
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from musiclib._extractor import CollectionExtractor
+from musiclib.ui import MusicCollectionUI
+
+
+def _song(path: Path, title: str, artist: str, album: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+         "-metadata", f"title={title}", "-metadata", f"artist={artist}", "-metadata", f"album={album}",
+         "-y", str(path)],
+        check=True,
+    )  # fmt: skip
+
+
+@pytest.fixture(scope="module")
+def collection(tmp_path_factory):
+    root = tmp_path_factory.mktemp("search")
+    music, db = root / "music", root / "collection.db"
+    _song(music / "Love" / "Forever" / "01.mp3", "Love Me", "Love", "Forever")
+    _song(music / "Love" / "Forever" / "02.mp3", "Lovely Day", "Love", "Forever")
+    _song(music / "Love" / "Forever" / "03.mp3", "Other", "Love", "Forever")
+    _song(music / "Band" / "Love Songs" / "01.mp3", "Love Again", "Band", "Love Songs")
+    _song(music / "Band" / "Love Songs" / "02.mp3", "Nothing", "Band", "Love Songs")
+    extractor = CollectionExtractor(music, db)
+    extractor.rebuild()
+    extractor.stop()
+
+    collection = MusicCollectionUI(music_root=music, db_path=db)
+    yield collection
+    collection.close()
+
+
+def _result(results: list[dict], kind: str, key: str, name: str) -> dict:
+    return next(r for r in results if r["type"] == kind and r[key] == name)
+
+
+def test_an_artist_says_how_many_of_its_albums_and_tracks_match(collection):
+    artist = _result(collection.search_highlighting("love"), "artist", "raw_artist", "Love")
+
+    assert [r["text"] for r in artist["reasons"]] == ["1 matching album", "2 matching tracks"]
+
+
+def test_an_album_says_how_many_of_its_tracks_match(collection):
+    album = _result(collection.search_highlighting("love"), "album", "raw_album", "Love Songs")
+
+    assert [r["text"] for r in album["reasons"]] == ["1 matching track"]
+
+
+def test_a_result_whose_name_alone_matches_has_no_reasons(collection):
+    # The name is marked in the result; saying so again adds nothing
+    artist = _result(collection.search_highlighting("band"), "artist", "raw_artist", "Band")
+
+    assert artist["reasons"] == []
+
+
+def test_a_track_has_no_reasons(collection):
+    results = collection.search_highlighting("nothing")
+
+    assert _result(results, "track", "raw_artist", "Band")["reasons"] == []

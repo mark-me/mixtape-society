@@ -212,6 +212,19 @@ function formatDuration(duration) {
 }
 
 /**
+ * Why a result is there, such as "2 matching albums · 5 matching tracks", as the server
+ * gives the reasons; null when there are none. Text only: the reasons hold no markup.
+ */
+function createReasons(entry) {
+    const texts = (entry.reasons || []).map(reason => reason.text).filter(Boolean);
+    if (texts.length === 0) return null;
+    return createElement('span', {
+        className: 'search-reasons d-block small text-truncate',
+        textContent: texts.join(' · ')
+    });
+}
+
+/**
  * Creates an artist accordion element
  */
 function createArtistAccordion(entry) {
@@ -226,10 +239,12 @@ function createArtistAccordion(entry) {
     
     const header = createElement('h2', { className: 'accordion-header' });
     
-    const artistNameSpan = createElement('span', {
-        className: 'flex-grow-1'
-    });
+    const artistNameSpan = createElement('span');
     artistNameSpan.innerHTML = entry.artist;  // May contain <mark> tags from search
+    const artistText = createElement('span', {
+        className: 'flex-grow-1 min-w-0',
+        children: [artistNameSpan, createReasons(entry)]
+    });
     
     const button = createElement('button', {
         className: 'accordion-button collapsed bg-artist',
@@ -241,7 +256,7 @@ function createArtistAccordion(entry) {
         },
         children: [
             createIcon('bi bi-person-fill me-2'),
-            artistNameSpan,
+            artistText,
             createElement('span', {
                 className: 'ms-auto small',
                 children: [
@@ -323,7 +338,7 @@ function createAlbumAccordion(entry) {
     
     const textDiv = createElement('div', {
         className: 'flex-grow-1 min-w-0',
-        children: [albumTitleDiv, artistDiv]
+        children: [albumTitleDiv, artistDiv, createReasons(entry)]
     });
     buttonChildren.push(textDiv);
     

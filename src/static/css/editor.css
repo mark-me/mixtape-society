@@ -1038,6 +1038,14 @@ body.reorder-mode .floating-buttons { display: none !important; }
     margin-top: 2px;
 }
 
+/* Why a search result is there, in the result's own text color, as on every background */
+.accordion-button .search-reasons {
+    color: inherit !important;
+    opacity: 0.75;
+    line-height: 1.2;
+    margin-top: 2px;
+}
+
 /* Better spacing for track actions in mobile */
 .track-actions {
     white-space: nowrap;

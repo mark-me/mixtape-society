@@ -172,8 +172,8 @@ Each object has a `type` field and a shape appropriate for rendering.
   "artist": "<mark>Prince</mark>",
   "raw_artist": "Prince",
   "reasons": [
-    { "type": "album", "text": "3 album(s)" },
-    { "type": "track", "text": "12 nummer(s)" }
+    { "type": "album", "text": "3 matching albums" },
+    { "type": "track", "text": "12 matching tracks" }
   ],
   "load_on_demand": true,
   "clickable": true,
@@ -199,7 +199,7 @@ Each object has a `type` field and a shape appropriate for rendering.
   "is_compilation": false,
   "cover": "covers/prince_purplerain.jpg",
   "reasons": [
-    { "type": "track", "text": "5 nummer(s)" }
+    { "type": "track", "text": "5 matching tracks" }
   ],
   "load_on_demand": true,
   "clickable": true,
@@ -412,13 +412,12 @@ This behavior is **UI-specific** and not part of the core search engine.
 
 ## 💡 Match explanations
 
-Each result may include a `reasons` list explaining *why* it matched:
+An artist or album is found by its own name, which the result marks. Its `reasons` list says where else in it the search matches, so the owner sees it before opening the result:
 
-* Matching artist name
-* Number of matching albums
-* Number of matching tracks
+* an artist: how many of its albums, and how many of its tracks, match (`"1 matching album"`, `"5 matching tracks"`);
+* an album: how many of its tracks match.
 
-These are intended for UI hints, badges, or tooltips.
+A count of 0 gives no reason, and a track has none. The editor shows the texts under the result, joined with " · " (`createReasons()` in `static/js/editor/search.js`). The reasons come from `_count_reason()` in `musiclib/ui.py`, and `tests/test_search_reasons.py` and `tests/browser/test_editor_search.py` cover them.
 
 ---
 

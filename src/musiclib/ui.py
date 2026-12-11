@@ -183,32 +183,24 @@ class MusicCollectionUI(MusicCollection):
 
         return matched_albums, matched_tracks
 
-    def _build_artist_reasons(
-        self,
-        artist_name: str,
-        query_lower: str,
-        matched_albums: int,
-        matched_tracks: int,
-    ) -> list[dict]:
-        """Builds the list of reasons why an artist was matched.
+    @staticmethod
+    def _count_reason(kind: str, count: int) -> list[dict]:
+        """A reason for a result: how many of its albums or tracks match the search too.
+
+        An artist or album is found by its name, which the result marks. The editor shows
+        these reasons under it, so the owner sees where else in it the search matches,
+        such as the tracks with the word in their title, before opening it.
 
         Args:
-            artist_name: The artist name.
-            query_lower: Lowercase version of the search query.
-            matched_albums: Number of matched albums.
-            matched_tracks: Number of matched tracks.
+            kind: "album" or "track".
+            count: How many match; 0 gives no reason.
 
         Returns:
-            list[dict]: List of reason dictionaries with type and text.
+            list[dict]: One reason with its type and text, or none.
         """
-        reasons = []
-        if query_lower in artist_name.lower():
-            reasons.append({"type": "artist", "text": artist_name})
-        if matched_albums:
-            reasons.append({"type": "album", "text": f"{matched_albums} album(s)"})
-        if matched_tracks:
-            reasons.append({"type": "track", "text": f"{matched_tracks} track(s)"})
-        return reasons
+        if not count:
+            return []
+        return [{"type": kind, "text": f"{count} matching {kind}{'' if count == 1 else 's'}"}]
 
     def _process_artist_result(
         self, artist: dict, terms: dict, all_terms: list[str], query_lower: str
@@ -236,8 +228,8 @@ class MusicCollectionUI(MusicCollection):
         matched_albums, matched_tracks = self._get_artist_match_counts(
             artist_name, query_lower
         )
-        reasons = self._build_artist_reasons(
-            artist_name, query_lower, matched_albums, matched_tracks
+        reasons = self._count_reason("album", matched_albums) + self._count_reason(
+            "track", matched_tracks
         )
 
         return {
@@ -269,38 +261,10 @@ class MusicCollectionUI(MusicCollection):
                 WHERE SUBSTR(path, 1, LENGTH(path) - LENGTH(filename)) = ?
                 AND title LIKE ?
                 """,
-                (f"{release_dir}/", f"%{query_lower}%"),
+                # The release directory ends in "/" already, as SUBSTR gives it
+                (release_dir if release_dir.endswith("/") else f"{release_dir}/", f"%{query_lower}%"),
             )
             return cur.fetchone()[0] or 0
-
-    def _build_album_reasons(
-        self,
-        display_artist: str,
-        album_name: str,
-        query_lower: str,
-        matched_tracks: int,
-        is_compilation: bool,
-    ) -> list[dict]:
-        """Builds the list of reasons why an album was matched.
-
-        Args:
-            display_artist: The artist name to display.
-            album_name: The album name.
-            query_lower: Lowercase version of the search query.
-            matched_tracks: Number of matched tracks.
-            is_compilation: Whether this is a compilation album.
-
-        Returns:
-            list[dict]: List of reason dictionaries with type and text.
-        """
-        reasons = []
-        if query_lower in display_artist.lower() and not is_compilation:
-            reasons.append({"type": "artist", "text": display_artist})
-        if query_lower in album_name.lower():
-            reasons.append({"type": "album", "text": album_name})
-        if matched_tracks:
-            reasons.append({"type": "track", "text": f"{matched_tracks} nummer(s)"})
-        return reasons
 
     def _process_album_result(
         self, album: dict, terms: dict, all_terms: list[str], query_lower: str
@@ -336,9 +300,7 @@ class MusicCollectionUI(MusicCollection):
         highlighted_album = self._highlight_text(album_name, all_terms)
 
         matched_tracks = self._get_album_matched_track_count(release_dir, query_lower)
-        reasons = self._build_album_reasons(
-            display_artist, album_name, query_lower, matched_tracks, is_compilation
-        )
+        reasons = self._count_reason("track", matched_tracks)
 
         return {
             "type": "album",
@@ -384,7 +346,7 @@ class MusicCollectionUI(MusicCollection):
             "artist": highlighted_artist,
             "raw_album": track["album"],
             "album": highlighted_album,
-            "reasons": [{"type": "track", "text": track_name}],
+            "reasons": [],  # A track is found by its own title, artist or album
             "tracks": [self._track_display_dict(track)],
             "highlighted_tracks": [
                 {
