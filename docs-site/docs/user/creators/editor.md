@@ -6,60 +6,60 @@ icon: lucide/pencil
 
 # The Mixtape Editor
 
-The Mixtape Editor lets you craft personal mixtapes by searching your music library, adding tracks, reordering them, and customizing the cover and title. It evokes the joy of making a real cassette for a friend—simple, intuitive, and fun.
+How to put a mixtape together: find tracks, put them in order, and give the mixtape a cover, liner notes and a title.
 
-![Editing a Mixtape](../images/screenshot/editing.png)
+![The editor, with search results on the left and the mixtape on the right](../images/screenshot/editing.png)
 
-## ✨ Features
+## 🆕 Start a mixtape {#start}
 
-- Live search with result highlighting
-- Drag-and-drop track reordering (Sortable.js)
-- Automatic cover extraction from the available cover art.
-- Manual cover upload (drag or paste)
-- Title auto-sanitizes to create clean URLs
-- One-click “Save” → instantly get a public link
+On **My Mixtapes**, click **New**. To change a mixtape you made earlier, click its **Edit** button.
 
-## 🎶 How to Create a Mixtape
+## 🔍 Find and add tracks {#search}
 
-### 1. Start a New Mixtape {#start}
+Type at least two letters in **Search library...**. The results show artists, albums and tracks that match, with the matching letters marked.
 
-Log in and click "New Mixtape" on the browse page. This opens the blank editor.
+- The green plus button next to a track adds it to the end of the mixtape.
+- Open an album and click **Add whole album** to add all its tracks.
+- The play button next to a track plays it, so you can listen before you add it.
 
-### 2. Search and Add Tracks {#search}
+To search in one kind only, put a tag before the word. The ⓘ button next to the search field lists them:
 
-Type in the search bar to find songs, artists, or albums. Results highlight matches live for quick scanning.
+| Search | Finds |
+| ------ | ----- |
+| `artist:beatles` | Artists only |
+| `album:abbey` | Albums only |
+| `track:hey` | Tracks only |
+| `artist:radiohead album:ok` | Both at once |
 
-Click a track to add it to your mixtape.
+## 🔀 Order the tracks {#tracks}
 
-!!! tip "Pro Tip"
-    `Escape` – Clears the search field
+The **Tracks** tab lists the mixtape in order. Drag a track to move it. The expand button next to the tabs makes the list larger, which helps with a long mixtape.
 
-### 3. Reorder Tracks {#tracks}
+- The bin button on a track removes it.
+- **Empty mixtape** removes all tracks.
 
-Drag and drop tracks in the playlist to perfect the flow (powered by Sortable.js).
+## 🖼️ Choose a cover {#cover}
 
-!!! tip "Pro Tip"
-    Start with a strong opener track—the app uses its album art as the default cover for that perfect first impression.
+Without a cover of your own, the mixtape shows the app's default cover. The button on the cover gives two choices:
 
-### 4. Customize the Cover Art {#cover}
+- **Upload Image**: a JPG, PNG, GIF or WebP image of at most 32 MB. The app makes it at most 1200 pixels wide.
+- **Generate Composite**: a grid of the album covers of the tracks in the mixtape.
 
-The app auto-extracts cover art from the first track's album.
+## 📝 Write liner notes {#liner-notes}
 
-Upload manually: a JPG, PNG, GIF or WebP image of at most 32 MB. The app makes it at most 1200 pixels wide.
+The **Liner Notes** tab is for what you want the listener to know: why you chose these songs, or what they go with. Write in Markdown, or use the toolbar for bold, lists and links. **Preview** shows the notes as the player will.
 
-### 5. Add Liner Notes {#liner-notes}
+Refer to tracks by their number:
 
-What would you want your friend to know about the mixtape?
+- `#3` shows as the third track's title and artist, in bold.
+- `#2-4` shows tracks 2 to 4, one after the other.
 
-You can refer to tracks by using `#1` or ranges of tracks `#1-4`, which will turn into track titles and artist names when viewing the mixtape.
+A number that the mixtape doesn't have stays as you typed it. The references follow the order of the tracks, so moving a track changes what `#3` shows.
 
-### 6. Add a Title and Save {#save}
+## 💾 Give it a title and save {#save}
 
-Enter a title (it auto-generates a clean, URL-friendly slug).
+Type the title in **Name your mixtape...** and click **Save**. A mixtape needs at least one track; one without a title is saved as "Unnamed Mixtape".
 
-Click Save – your mixtape saves instantly, and you get a public share link.
+The first save also makes the mixtape's link, from its title. Changing the title later doesn't change the link. See [Sharing Mixtapes](sharing.md#link).
 
-!!! tip "Pro Tip"
-    `Ctrl + Enter` also saves your mixtape
-
-Once saved, head to the [Sharing page](sharing.md) to learn how to send your mixtape to friends. Enjoy the magic! 🚀
+After saving, the **Share** button appears next to **Save**. Changes you make later reach listeners as soon as you save them.

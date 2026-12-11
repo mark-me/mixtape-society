@@ -44,10 +44,11 @@ docker run -d \
   -v /path/to/your/music:/music:ro \
   -v /data/mixtape-society:/app/collection-data \
   -e PASSWORD=YourStrongPassword123! \
+  -e APP_ENV=production \
   ghcr.io/mark-me/mixtape-society:latest
 ```
 
-Open [http://localhost:5001](http://localhost:5001) – Done!
+The app runs as user `1000`: give it the data folder first, with `sudo chown -R 1000:1000 /data/mixtape-society`. Then open [http://localhost:5001](http://localhost:5001). The [installation guide](https://mark-me.github.io/mixtape-society/user/creators/installation.html) has the full setup.
 
 ## 📖 Project docs
 
