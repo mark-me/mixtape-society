@@ -374,7 +374,7 @@ class MixtapeManager:
             image.save(file_cover, "JPEG", quality=95, optimize=True)
             return f"covers/{file_cover.name}"
         except Exception as e:
-            self._logger.exception(f"Cover opslaan mislukt voor {slug}: {e}")
+            self._logger.exception(f"Could not save the cover of {slug}: {e}")
             return None
 
     def _cover_resize(self, image: Image, new_width: int = 1200) -> Image:

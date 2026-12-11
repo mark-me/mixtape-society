@@ -139,6 +139,29 @@ def test_no_page_shows_dutch_words():
     assert not found, f"Dutch in the interface: {found}"
 
 
+# Words that only Dutch has, for the code: comments, docstrings and log messages are English too
+DUTCH_IN_CODE = re.compile(
+    r"\b(wordt|worden|deze|zorgt|zodat|niet|nieuwe|aanmaken|gerenderde|mislukt|opslaan|eenvoudige|wachtwoord)\b",
+    re.IGNORECASE,
+)
+CODE = [
+    path
+    for pattern in ("*.py", "*.js", "*.html", "*.css")
+    for path in SRC.rglob(pattern)
+    if "vendor" not in path.parts and not path.name.endswith((".min.js", ".min.css"))
+]
+
+
+def test_the_code_is_in_english():
+    found = [
+        f"{path.relative_to(SRC)}:{number}"
+        for path in CODE
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+        if DUTCH_IN_CODE.search(line)
+    ]
+    assert CODE and not found, f"Dutch in the code: {found}"
+
+
 def test_no_page_has_an_inline_event_handler():
     # The Content-Security-Policy allows no inline scripts, onclick and the like included: once
     # it is enforced, such a handler does nothing.

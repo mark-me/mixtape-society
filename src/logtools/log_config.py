@@ -27,13 +27,13 @@ def get_logging_config(dir_output: str, base_file: str) -> dict:
                 "format": "%(asctime)s %(levelname)s %(message)s %(module)s %(funcName)s %(process)d",
                 "class": "pythonjsonlogger.jsonlogger.JsonFormatter",
             },
-            "simple": {  # ← NIEUWE eenvoudige formatter
+            "simple": {  # Readable lines for the console
                 "format": "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
                 "datefmt": "%H:%M:%S",
             },
         },
         "handlers": {
-            "console": {  # ← Deze zorgt dat Docker logs werken
+            "console": {  # To stderr, which is what `docker logs` shows
                 "class": "logging.StreamHandler",
                 "stream": "ext://sys.stderr",
                 "formatter": "simple",
