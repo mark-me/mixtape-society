@@ -18,6 +18,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Download a whole mixtape for offline listening, before a trip: **Download for offline** in the player says how much it downloads, counts the tracks as they come in, and then says **Available offline**. When the mixtape is opened again, it checks that the browser kept every track, and offers to download what is missing
 
+### 🗑️ Removed
+
+- The Gift tab no longer offers "Show full tracklist after unwrapping": it changed nothing, as a gift always opens the player with its tracklist
+
 ### 🐛 Fixed
 
 - Casting to a Chromecast works again: the **Cast** button didn't show, and a cast started from the browser's own menu stayed silent. Casting now carries on from the track and the moment you were at, instead of the first track

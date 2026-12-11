@@ -29,7 +29,6 @@ class MixtapeManager:
     DEFAULT_CREATOR_NAME = ""
     DEFAULT_GIFT_FLOW_ENABLED = False
     DEFAULT_UNWRAP_STYLE = "playful"
-    DEFAULT_SHOW_TRACKLIST = True
 
     # Allowed field names for updates
     ALLOWED_UPDATE_FIELDS = [
@@ -40,7 +39,6 @@ class MixtapeManager:
         "creator_name",
         "gift_flow_enabled",
         "unwrap_style",
-        "show_tracklist_after_completion",
         "client_id",
         "schema_version",
     ]
@@ -298,7 +296,6 @@ class MixtapeManager:
         data.setdefault("creator_name", self.DEFAULT_CREATOR_NAME)
         data.setdefault("gift_flow_enabled", self.DEFAULT_GIFT_FLOW_ENABLED)
         data.setdefault("unwrap_style", self.DEFAULT_UNWRAP_STYLE)
-        data.setdefault("show_tracklist_after_completion", self.DEFAULT_SHOW_TRACKLIST)
         return data
 
     def _save_with_slug(self, mixtape_data: dict, title: str, slug: str) -> str:

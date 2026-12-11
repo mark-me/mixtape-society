@@ -197,6 +197,28 @@ def test_gift_preferences_changed_here_are_kept(tmp_path):
     assert json.loads(new_prefs.read_text())["creator_name"] == "Set here"
 
 
+def test_a_setting_an_older_version_wrote_does_not_count_as_a_change(tmp_path):
+    # Older versions wrote "default_show_tracklist", for an option that is gone
+    old, old_prefs = _server(tmp_path / "old")
+    old_prefs.write_text(json.dumps({**DEFAULTS, "creator_name": "From the backup"}))
+    new, new_prefs = _server(tmp_path / "new")
+    new_prefs.write_text(json.dumps({**DEFAULTS, "default_show_tracklist": True}))
+
+    result = restore_backup(new, new_prefs, DEFAULTS, _backup(old, old_prefs), None)
+
+    assert result.preferences_restored
+    assert json.loads(new_prefs.read_text())["creator_name"] == "From the backup"
+
+
+def test_an_older_mixtape_with_the_tracklist_option_still_opens(tmp_path):
+    manager, _ = _server(tmp_path / "server")
+    _mixtape(manager, "old", "Old")
+    path = manager.path_mixtapes / "old.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "show_tracklist_after_completion": False}))
+
+    assert manager.get("old")["title"] == "Old"
+
+
 def test_a_playlist_links_each_track_to_its_stream():
     mixtape = {
         "title": "Summer\n2026",

@@ -16,7 +16,6 @@ class PreferencesManager:
         "creator_name": "",
         "default_gift_flow_enabled": False,
         "default_unwrap_style": "playful",
-        "default_show_tracklist": True,
     }
 
     def __init__(self, data_root: Path, logger: Logger | None = None):
@@ -64,8 +63,7 @@ class PreferencesManager:
             return {
                 "creator_name": "",
                 "default_gift_flow_enabled": False,
-                "default_unwrap_style": "playful",  # NEW in Phase 2
-                "default_show_tracklist": True
+                "default_unwrap_style": "playful",
             }
 
     def get_creator_name(self) -> str:
@@ -132,26 +130,6 @@ class PreferencesManager:
         self._save_preferences(prefs)
         self._logger.info(f"Updated default unwrap style to: {style}")
 
-    def get_default_show_tracklist(self) -> bool:
-        """Get the default show tracklist setting.
-
-        Returns:
-            Whether tracklist should be shown after completion by default
-        """
-        prefs = self.get_preferences()
-        return prefs.get("default_show_tracklist", True)
-
-    def set_default_show_tracklist(self, show: bool) -> None:
-        """Set the default show tracklist preference.
-
-        Args:
-            show: Whether to show tracklist after completion by default
-        """
-        prefs = self.get_preferences()
-        prefs["default_show_tracklist"] = show
-        self._save_preferences(prefs)
-        self._logger.info(f"Updated default show tracklist to: {show}")
-
     def update_preferences(self, updates: dict) -> dict:
         """Update multiple preferences at once.
 
@@ -167,8 +145,7 @@ class PreferencesManager:
         allowed_keys = {
             "creator_name",
             "default_gift_flow_enabled",
-            "default_unwrap_style",  # NEW in Phase 2
-            "default_show_tracklist"
+            "default_unwrap_style",
         }
 
         for key, value in updates.items():

@@ -12,8 +12,7 @@ let currentModalSlug = null;
 let currentShareMode = 'regular'; // 'regular' or 'gift'
 let giftSettings = {
     creator_name: '',
-    unwrap_style: 'playful',
-    show_tracklist_after_completion: true
+    unwrap_style: 'playful'
 };
 
 /**
@@ -415,9 +414,7 @@ function showGiftConfigForm() {
         
         const styleRadio = document.getElementById(`style-${giftSettings.unwrap_style}-modal`);
         if (styleRadio) styleRadio.checked = true;
-        
-        const tracklistCheckbox = document.getElementById('show-tracklist-modal');
-        if (tracklistCheckbox) tracklistCheckbox.checked = giftSettings.show_tracklist_after_completion;
+
     }
     
     if (qrDisplay) {
@@ -477,7 +474,6 @@ async function generateGiftQR() {
     const receiverInput = document.getElementById('gift-receiver-name-modal');
     const noteInput = document.getElementById('gift-note-modal');
     const style = getSelectedGiftStyle();
-    const tracklistCheckbox = document.getElementById('show-tracklist-modal');
     const saveDefaultsCheckbox = document.getElementById('save-gift-defaults-modal');
     
     // Update settings (storing for QR generation and copy link)
@@ -485,7 +481,6 @@ async function generateGiftQR() {
     giftSettings.receiver_name = receiverInput ? receiverInput.value.trim() : '';
     giftSettings.gift_note = noteInput ? noteInput.value.trim() : '';
     giftSettings.unwrap_style = style;
-    giftSettings.show_tracklist_after_completion = tracklistCheckbox ? tracklistCheckbox.checked : true;
     
     // Save defaults if requested (only save creator name, not receiver/note)
     if (saveDefaultsCheckbox && saveDefaultsCheckbox.checked) {
@@ -688,9 +683,6 @@ async function loadGiftPreferences() {
             if (prefs.default_unwrap_style) {
                 giftSettings.unwrap_style = prefs.default_unwrap_style;
             }
-            if (prefs.default_show_tracklist !== undefined) {
-                giftSettings.show_tracklist_after_completion = prefs.default_show_tracklist;
-            }
         }
     } catch (error) {
         console.warn('Failed to load gift preferences:', error);
@@ -707,8 +699,7 @@ async function saveGiftPreferences() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 creator_name: giftSettings.creator_name,
-                default_unwrap_style: giftSettings.unwrap_style,
-                default_show_tracklist: giftSettings.show_tracklist_after_completion
+                default_unwrap_style: giftSettings.unwrap_style
             })
         });
         
