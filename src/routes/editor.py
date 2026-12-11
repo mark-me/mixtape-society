@@ -100,12 +100,12 @@ def create_editor_blueprint(
     @require_auth
     def new_mixtape() -> str:
         """
-        Render de pagina voor het aanmaken van een nieuwe mixtape.
+        Renders the editor for a new mixtape.
 
-        Geeft het HTML-template terug voor het aanmaken van een nieuwe mixtape.
+        The editor starts empty, with the creator's name from the gift preferences.
 
         Returns:
-            str: De gerenderde HTML-pagina voor het aanmaken van een nieuwe mixtape.
+            str: The rendered editor page.
         """
         # Get user preferences for defaults
         prefs_manager = get_preferences_manager()
