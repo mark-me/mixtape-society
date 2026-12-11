@@ -16,6 +16,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Stop sharing a mixtape, or share it for a day, a week or a month: from the share button, on the browse page or in the player. A listener with the link then sees that the mixtape is no longer shared, and its gift links, playlist and tracks stop too; you can still play it yourself, and the browse page shows which mixtapes are not shared. A mixtape is shared without an end until you choose otherwise, so every link given away so far keeps working
 
+- In the editor's search, an artist or album says how many of its albums or tracks match the search too, such as "2 matching tracks", so you see where the word is before you open it
+
 - Download a whole mixtape for offline listening, before a trip: **Download for offline** in the player says how much it downloads, counts the tracks as they come in, and then says **Available offline**. When the mixtape is opened again, it checks that the browser kept every track, and offers to download what is missing
 
 ### 🗑️ Removed
