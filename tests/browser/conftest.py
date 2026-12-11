@@ -201,6 +201,25 @@ def context(browser, request):
     context.close()
 
 
+@pytest.fixture(scope="session")
+def owner_cookies(browser, app_url: str) -> list:
+    """The owner's login, made once for all tests.
+
+    The app allows 5 login attempts a minute from one address, and every test comes from
+    the same one: logging in for each test would be refused once the tests run fast enough.
+    """
+    context = browser.new_context()
+    try:
+        page = context.new_page()
+        page.goto(f"{app_url}/")
+        page.fill("input[name=password]", PASSWORD)
+        page.press("input[name=password]", "Enter")
+        page.wait_for_url("**/mixtapes/**")
+        return context.cookies()
+    finally:
+        context.close()
+
+
 @pytest.fixture
 def page(context, request) -> Page:
     """A page that fails the test when one of its scripts throws."""

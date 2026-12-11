@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import PASSWORD, SLUG, open_player, settle, wait_until_playing
+from conftest import SLUG, open_player, settle, wait_until_playing
 
 # Keeps what the page copies, as the clipboard can't be read in every browser
 RECORD_COPIES = """
@@ -17,12 +17,10 @@ Object.defineProperty(navigator, 'clipboard', {
 
 
 @pytest.fixture
-def owner(context, page: Page, app_url: str) -> Page:
+def owner(context, page: Page, app_url: str, owner_cookies) -> Page:
     context.add_init_script(RECORD_COPIES)
-    page.goto(f"{app_url}/")
-    page.fill("input[name=password]", PASSWORD)
-    page.press("input[name=password]", "Enter")
-    page.wait_for_url("**/mixtapes/**")
+    context.add_cookies(owner_cookies)
+    page.goto(f"{app_url}/mixtapes/")
     return page
 
 

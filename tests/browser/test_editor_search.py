@@ -3,15 +3,10 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import PASSWORD
-
 
 @pytest.fixture
-def editor(page: Page, app_url: str) -> Page:
-    page.goto(f"{app_url}/")
-    page.fill("input[name=password]", PASSWORD)
-    page.press("input[name=password]", "Enter")
-    page.wait_for_url("**/mixtapes/**")
+def editor(context, page: Page, app_url: str, owner_cookies) -> Page:
+    context.add_cookies(owner_cookies)
     page.goto(f"{app_url}/editor/")
     return page
 
