@@ -237,3 +237,21 @@ def test_each_button_a_keyboard_shortcut_presses_is_on_the_player(app, mixtape):
     missing = sorted(i for i in pressed if f'id="{i}"' not in page)
     assert pressed and not missing, f"Not on the player: {missing}"
     assert "initKeyboardShortcuts();" in (SRC / "static" / "js" / "player" / "index.js").read_text()
+
+
+def test_the_player_says_when_the_mixtape_last_changed_in_english(app, mixtape):
+    mixtape["updated_at"] = "2026-11-02T14:30:00"
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    assert "Last changes: 2026-11-02 at 14:30" in page
+
+
+def test_an_elegant_gift_without_a_cover_shows_the_default_cover(app, mixtape):
+    # Not an image from elsewhere: the page must work without other sites, and offline
+    mixtape["cover"] = None
+    with app.test_request_context("/play/gift-elegant/test-tape"):
+        page = render_template("gift-elegant.html", mixtape=mixtape)
+
+    assert "url('/static/images/default_cover.jpg')" in page
+    assert "placeholder.com" not in page

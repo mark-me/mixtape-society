@@ -16,6 +16,14 @@ body {
     z-index: 1;
 }
 
+/* The footer's container gets z-index 1 too, and comes later: without its own lower layer it
+   would lie over the player bar, which is fixed within the page's container, and take the
+   clicks meant for the bar's buttons */
+footer {
+    position: relative;
+    z-index: 0;
+}
+
 /* --- 1. Global & Body Overrides --- */
 /* Don't override background properties set above */
 body {

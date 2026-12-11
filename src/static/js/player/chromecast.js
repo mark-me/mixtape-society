@@ -99,6 +99,34 @@ function initializeCastApi() {
     setupCastEventListeners();
     
     console.log('✅ Cast SDK initialized');
+    // The page shows its Cast button now: this browser can cast
+    document.dispatchEvent(new CustomEvent('cast:ready'));
+}
+
+/**
+ * Asks the listener which device to cast to. Once connected, playerControls.js loads the
+ * mixtape on it (onCastStart), as it does when a session is started from the browser's menu.
+ *
+ * @returns {Promise<boolean>} Whether a session was started
+ */
+export async function requestCastSession() {
+    try {
+        await cast.framework.CastContext.getInstance().requestSession();
+        return true;
+    } catch (error) {
+        // The listener closed the device list, or no device could be reached
+        console.warn('⚠️ No cast session:', error);
+        return false;
+    }
+}
+
+/**
+ * Whether the cast device already plays something of ours: a session joined again after a
+ * reload keeps playing, and isn't loaded again
+ */
+export function hasCastMedia() {
+    const session = cast.framework.CastContext.getInstance().getCurrentSession();
+    return Boolean(session?.getMediaSession());
 }
 
 /**
@@ -428,8 +456,9 @@ export function castJumpToTrack(index) {
  * 
  * @param {Array} tracks - Array of track objects: [{url, title, artist, album, coverUrl}, ...]
  * @param {number} startIndex - Index to start playing from (default: 0)
+ * @param {number} startTime - Seconds into that track to start at (default: 0)
  */
-export function loadPlaylistAndCast(tracks, startIndex = 0) {
+export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0) {
     console.log(`🎵 Loading ${tracks.length} tracks to Chromecast, starting at ${startIndex}`);
     
     // Store playlist for reference
@@ -466,6 +495,11 @@ export function loadPlaylistAndCast(tracks, startIndex = 0) {
         return queueItem;
     });
     
+    // Carry on where the listener was
+    if (queueItems[startIndex] && startTime > 0) {
+        queueItems[startIndex].startTime = startTime;
+    }
+
     // Create queue load request
     const queueLoadRequest = new chrome.cast.media.QueueLoadRequest(queueItems);
     queueLoadRequest.startIndex = startIndex;
@@ -496,7 +530,8 @@ export function extractTracksFromDOM() {
     
     trackItems.forEach((item) => {
         const track = {
-            url: item.dataset.path, // Adjust based on your HTML structure
+            // The cast device fetches the track itself: it needs the whole address
+            url: new URL(item.dataset.path, window.location.href).href,
             title: item.dataset.title,
             artist: item.dataset.artist,
             album: item.dataset.album,

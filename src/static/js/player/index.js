@@ -5,7 +5,7 @@ import { initLinerNotes } from './linerNotes.js';
 import { initAdaptiveTheming } from './adaptiveTheming.js';
 import { initCassettePlayer } from './cassettePlayer.js';
 import { initQRShare } from '../common/qrShare.js';
-import { initializeCast, loadPlaylistAndCast, extractTracksFromDOM, stopCasting } from './chromecast.js';
+import { initializeCast, requestCastSession, stopCasting } from './chromecast.js';
 import { initSleepTimer } from './sleepTimer.js';
 import { initKeyboardShortcuts } from './keyboardShortcuts.js';
 import { initCoverLightbox } from './coverLightbox.js';
@@ -54,9 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (castBtn.classList.contains('connected')) {
                     stopCasting();  // Stop if already casting
                 } else {
-                    // Start casting with tracks from DOM
-                    const tracks = extractTracksFromDOM();
-                    loadPlaylistAndCast(tracks, 0);
+                    // Once connected, the player loads the mixtape from where it is
+                    requestCastSession();
                 }
             });
         }

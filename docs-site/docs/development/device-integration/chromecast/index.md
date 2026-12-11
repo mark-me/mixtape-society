@@ -57,23 +57,22 @@ graph TB
 
 ```mermaid
 sequenceDiagram
-    participant Browser as Browser player
+    participant Page as Player page
     participant JS as chromecast.js
     participant SDK as Cast SDK
     participant Device as Chromecast
     participant Server as Flask
 
-    Browser->>JS: Cast button:<br/>load tracks
-    alt Existing cast session
-        JS->>SDK: loadQueue(session)
-    else No active session
-        JS->>SDK: requestSession()
-        SDK-->>JS: New session
-        JS->>SDK: loadQueue(session)
-    end
-
-    JS->>JS: Silence player,<br/>clear session
-    SDK->>Device: QueueLoadRequest with tracks
+    SDK->>JS: __onGCastApiAvailable(true)
+    JS->>Page: cast:ready (show the Cast button)
+    Page->>JS: Cast button: requestCastSession()
+    JS->>SDK: requestSession()
+    SDK-->>JS: Connected (IS_CONNECTED_CHANGED)
+    JS->>Page: onCastStart
+    Page->>Page: Note track and time,<br/>silence the local player
+    Page->>JS: loadPlaylistAndCast(tracks, index, time)
+    JS->>SDK: QueueLoadRequest, absolute track addresses
+    SDK->>Device: Load the queue
 
     loop For each track
         Device->>Server: GET /play/...
@@ -82,10 +81,10 @@ sequenceDiagram
 
     Device->>SDK: Media state updates
     SDK->>JS: Player state callbacks
-    JS->>Browser: Update UI state
-
-    Note over Browser,Device: Controls stay on the phone or computer,<br/>audio plays on the Chromecast
+    JS->>Page: Update the UI
 ```
+
+A session started from the browser's own Cast menu takes the same path from `onCastStart`. A session the SDK joins again after a reload (`ORIGIN_SCOPED`) already has media: `hasCastMedia()` is then true, and nothing is loaded again.
 
 ---
 
@@ -563,147 +562,25 @@ def _get_serving_path(full_path, quality):
 
 ### Cast Button
 
-The cast button appears automatically when the Cast SDK loads successfully.
+`#cast-button` in the player bar is hidden until `initializeCastApi()` dispatches `cast:ready`: only a browser that can cast shows it, which in practice is Chrome or Edge on Android or a computer. `index.js` wires it:
 
-**HTML:**
+- not casting: `requestCastSession()`, which opens the browser's device list. Once a device connects, `onCastStart` in `playerControls.js` loads the mixtape from the track and the moment the listener is at;
+- casting (the button has the class `connected`): `stopCasting()`. `onCastEnd` then loads the track into the page's own player again and plays on.
 
-```html
-<button id="cast-button" class="btn btn-outline-secondary" hidden>
-    <i class="bi bi-cast"></i>
-    <span class="cast-label">Cast</span>
-</button>
-```
+`extractTracksFromDOM()` gives each track's address as a whole URL: the Chromecast fetches the tracks itself, and can't resolve an address relative to the page. The addresses carry no quality, so the server sends Medium.
 
-**JavaScript initialization:**
-
-```javascript
-import {
-    initializeCast,
-    loadPlaylistAndCast,
-    extractTracksFromDOM,
-    stopCasting,
-    isCasting
-} from './chromecast.js';
-
-// Initialize Chromecast
-initializeCast();
-
-document.addEventListener('cast:ready', () => {
-    const castBtn = document.getElementById('cast-button');
-    if (castBtn) {
-        castBtn.hidden = false;
-        castBtn.addEventListener('click', () => {
-            if (isCasting()) {
-                stopCasting();  // Stop if currently casting
-            } else {
-                // Extract tracks and start casting
-                const tracks = extractTracksFromDOM();
-                const currentIndex = window.currentTrackIndex || 0;
-                loadPlaylistAndCast(tracks, currentIndex);
-            }
-        });
-    }
-});
-```
-
-**Key Functions:**
-
-- `initializeCast()` - Initialize Chromecast (replaces old `initChromecast()`)
-- `loadPlaylistAndCast(tracks, startIndex)` - Start casting (replaces old `castMixtapePlaylist()`)
-- `extractTracksFromDOM()` - Get track list from page
-- `isCasting()` - Check if currently casting
-- `stopCasting()` - End cast session
-
-**State classes:**
-
-- `.connected` - Applied when casting is active
-- Default state - Ready to cast
-
-### Visual Feedback
-
-**When casting starts:**
-
-1. Cast button shows "connected" state
-2. Local player UI dims/hides
-3. "Casting to [Device Name]" indicator appears
-4. Track controls remain active
-
-**During playback:**
-
-- Progress bar updates from Chromecast state
-- Play/pause button reflects Chromecast state
-- Track changes update UI automatically
+While casting, the page's audio element is silenced (`silenceLocalPlayer()`): the bar's buttons control the Chromecast.
 
 ---
 
 ## 📱 Platform Support
 
-### Desktop (Chrome, Edge)
-
-**Full support:**
-
-- ✅ Cast button
-- ✅ Device picker
-- ✅ Full queue management
-- ✅ Media Session controls
-- ✅ Seeking and scrubbing
-
-### Android
-
-**Full support:**
-
-- ✅ Native Cast integration
-- ✅ Notification controls
-- ✅ Lock screen controls
-- ✅ Background playback
-- ✅ Hardware button support
-
-### iOS
-
-**Limited support - requires workarounds:**
-
-⚠️ **Safari limitations:**
-
-- Cast SDK not supported in Safari
-- Users must use Chrome for iOS
-
-✅ **Chrome for iOS:**
-
-- Full Cast support
-- Requires Google Home app installed
-- Both devices must be on same WiFi network
-
-**Helper message for iOS users:**
-
-```javascript
-function showiOSCastHelp() {
-    const helpHtml = `
-        <div class="alert alert-info">
-            <h6>📱 Casting from iPhone</h6>
-            <small>
-                <strong>To cast to Chromecast:</strong><br>
-                1. Install Google Home app<br>
-                2. Use Chrome browser (not Safari)<br>
-                3. Connect to same WiFi network<br>
-                <br>
-                <strong>For best experience:</strong><br>
-                Add this page to your Home Screen (PWA mode)
-            </small>
-        </div>
-    `;
-    // Display in modal or banner
-}
-```
-
-**Detection and help display:**
-
-```javascript
-const iOS = detectiOS();
-if (iOS && !('chrome' in window)) {
-    // User is on iOS Safari - show help message
-    showiOSCastHelp();
-}
-```
+| Platform | Casting |
+| -------- | ------- |
+| Chrome or Edge on a computer | Cast button, device list, queue, Media Session controls |
+| Chrome on Android | The same, with the notification and lock screen controls |
+| iPhone and iPad | No browser there can use the Cast SDK, so the button stays hidden. Listeners use AirPlay from Safari's audio controls instead |
+| Firefox, Safari | No Cast SDK: the button stays hidden |
 
 ---
 
@@ -1007,41 +884,7 @@ if (window.__CHROMECAST_DEBUG__) {
 
 ### iOS Casting Issues
 
-**Symptoms:**
-
-- Cast button not appearing on iOS
-- "Chromecast not found" error
-
-**Common causes:**
-
-1. **Using Safari browser**
-
-   ```text
-   Safari doesn't support Cast SDK
-   Solution: Switch to Chrome for iOS
-   ```
-
-2. **Google Home app not installed**
-
-   ```text
-   Required for iOS Chromecast support
-   Solution: Install Google Home app
-   ```
-
-3. **Different WiFi networks**
-
-   ```text
-   iPhone and Chromecast must be on same network
-   Solution: Connect both to same WiFi
-   ```
-
-**Solution checklist:**
-
-- ✅ Switch to Chrome for iOS
-- ✅ Install Google Home app
-- ✅ Verify same WiFi network
-- ✅ Show helper message for iOS users
-- ✅ Recommend PWA mode for better experience
+No browser on an iPhone or iPad can use the Cast SDK, so the Cast button stays hidden there. That is expected: listeners use AirPlay instead.
 
 ### Queue Not Loading Completely
 
