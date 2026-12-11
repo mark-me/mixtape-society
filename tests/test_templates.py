@@ -121,6 +121,24 @@ def test_no_page_shows_text_that_was_saved_in_the_wrong_encoding():
     assert OWN_FILES and not found, f"Mangled characters: {found}"
 
 
+# Dutch words that slipped into the interface before; the app speaks English
+DUTCH = re.compile(
+    r"\b(opslaan|opgeslagen|wachtwoord|afspelen|bewerken|verwijderen|annuleren|mislukt|inloggen|zoeken|gedeeld)\b",
+    re.IGNORECASE,
+)
+
+
+def test_no_page_shows_dutch_words():
+    comment = re.compile(r"^\s*(//|\*|/\*|<!--|\{#)")
+    found = [
+        f"{path.relative_to(SRC)}:{number}"
+        for path in OWN_FILES
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+        if DUTCH.search(line) and not comment.match(line)
+    ]
+    assert not found, f"Dutch in the interface: {found}"
+
+
 def test_no_page_has_an_inline_event_handler():
     # The Content-Security-Policy allows no inline scripts, onclick and the like included: once
     # it is enforced, such a handler does nothing.
