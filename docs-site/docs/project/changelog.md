@@ -24,6 +24,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - At the bottom of the player page, the footer lay over the player bar and took the clicks meant for its audio controls
 - The player page said when a mixtape last changed with a Dutch word ("om") in the English text
 - An elegant gift for a mixtape without a cover tried to load a picture from another website; it shows the default cover now
+- A gift QR code saved with **Download QR** opened the gift without the names and the note; it opens the gift as you made it now, as the code in the dialog and the copied link already did
 
 - Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
 
