@@ -1,4 +1,5 @@
-"""The editor's search tells, under an artist or album, how many of its albums and tracks match too."""
+"""The editor's search: it finds words by how they start, and tells, under an artist or album,
+how many of its albums and tracks match too."""
 
 import subprocess
 from pathlib import Path
@@ -26,8 +27,12 @@ def collection(tmp_path_factory):
     _song(music / "Love" / "Forever" / "01.mp3", "Love Me", "Love", "Forever")
     _song(music / "Love" / "Forever" / "02.mp3", "Lovely Day", "Love", "Forever")
     _song(music / "Love" / "Forever" / "03.mp3", "Other", "Love", "Forever")
+    _song(music / "Love" / "Forever" / "04.mp3", "Glove Box", "Love", "Forever")
     _song(music / "Band" / "Love Songs" / "01.mp3", "Love Again", "Band", "Love Songs")
     _song(music / "Band" / "Love Songs" / "02.mp3", "Nothing", "Band", "Love Songs")
+    _song(music / "Band" / "Love Songs" / "03.mp3", "Gloves Off", "Band", "Love Songs")
+    _song(music / "Tester" / "Browser Album" / "01.mp3", "Second", "Tester", "Browser Album")
+    _song(music / "Tester" / "Other Album" / "01.mp3", "Seven", "Tester", "Other Album")
     extractor = CollectionExtractor(music, db)
     extractor.rebuild()
     extractor.stop()
@@ -41,13 +46,37 @@ def _result(results: list[dict], kind: str, key: str, name: str) -> dict:
     return next(r for r in results if r["type"] == kind and r[key] == name)
 
 
+def _found(results: list[dict]) -> set[tuple[str, str]]:
+    return {(r["type"], r["tracks"][0]["track"] if r["type"] == "track" else r["raw_album"]) for r in results if r["type"] != "artist"}
+
+
+def test_a_search_finds_a_word_by_how_it_starts(collection):
+    # "se" starts Second and Seven; inside "Browser" it is no match, so the album doesn't
+    # show up in place of its track
+    assert _found(collection.search_highlighting("se")) == {("track", "Second"), ("track", "Seven")}
+
+
+def test_letters_inside_a_word_find_nothing(collection):
+    assert collection.search_highlighting("ser") == []
+    assert collection.search_highlighting("ove") == []
+
+
+def test_only_the_start_of_a_word_is_marked(collection):
+    track = _result(collection.search_highlighting("se"), "track", "raw_album", "Browser Album")
+
+    assert track["highlighted_tracks"][0]["highlighted"] == "<mark>Se</mark>cond"
+    assert track["album"] == "Browser Album"
+
+
 def test_an_artist_says_how_many_of_its_albums_and_tracks_match(collection):
+    # Not Glove Box: "love" is inside a word there
     artist = _result(collection.search_highlighting("love"), "artist", "raw_artist", "Love")
 
     assert [r["text"] for r in artist["reasons"]] == ["1 matching album", "2 matching tracks"]
 
 
 def test_an_album_says_how_many_of_its_tracks_match(collection):
+    # Not Gloves Off: "love" is inside a word there
     album = _result(collection.search_highlighting("love"), "album", "raw_album", "Love Songs")
 
     assert [r["text"] for r in album["reasons"]] == ["1 matching track"]

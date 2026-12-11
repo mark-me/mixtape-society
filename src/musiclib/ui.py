@@ -26,7 +26,7 @@ class MusicCollectionUI(MusicCollection):
 
     @staticmethod
     def _highlight_text(text: str, terms: list[str]) -> str:
-        """Highlights all occurrences of search terms in the given text for UI display.
+        """Highlights the search terms where a word of the text starts, for UI display.
         Wraps matching terms in <mark> tags to visually emphasize them in the interface.
 
         Args:
@@ -39,7 +39,7 @@ class MusicCollectionUI(MusicCollection):
         if not terms:
             return text
         sorted_terms = sorted(terms, key=len, reverse=True)
-        pattern = "|".join(re.escape(t) for t in sorted_terms if t)
+        pattern = "|".join(MusicCollection._word_start(t) for t in sorted_terms if t)
         return re.sub(f"({pattern})", r"<mark>\1</mark>", text, flags=re.I)
 
     def _track_display_dict(self, track: dict) -> dict:
@@ -126,7 +126,7 @@ class MusicCollectionUI(MusicCollection):
                 f'"{term_lower}"' in query_lower
                 and artist_lower == term_lower
                 or f'"{term_lower}"' not in query_lower
-                and term_lower in artist_lower
+                and self._score_text(artist_lower, [term_lower]) > 0
             ):
                 return True
         return False
@@ -151,37 +151,36 @@ class MusicCollectionUI(MusicCollection):
                 f'"{term_lower}"' in query_lower
                 and album_lower == term_lower
                 or f'"{term_lower}"' not in query_lower
-                and term_lower in album_lower
+                and self._score_text(album_lower, [term_lower]) > 0
             ):
                 return True
         return False
 
-    def _get_artist_match_counts(
-        self, artist_name: str, query_lower: str
-    ) -> tuple[int, int]:
+    def _get_artist_match_counts(self, artist_name: str, terms: dict) -> tuple[int, int]:
         """Gets the count of matched albums and tracks for an artist.
+
+        A track matches as the search scores it: by its title. An album matches by its
+        name, or by a matching track.
 
         Args:
             artist_name: The artist name to query.
-            query_lower: Lowercase version of the search query.
+            terms: Dictionary of parsed search terms.
 
         Returns:
             tuple[int, int]: (matched_albums, matched_tracks) counts.
         """
         with self._get_conn() as conn:
-            cur = conn.execute(
-                "SELECT COUNT(DISTINCT album) FROM tracks WHERE artist = ? AND (album LIKE ? OR title LIKE ?)",
-                (artist_name, f"%{query_lower}%", f"%{query_lower}%"),
-            )
-            matched_albums = cur.fetchone()[0] or 0
+            rows = conn.execute(
+                "SELECT album, title FROM tracks WHERE artist = ?", (artist_name,)
+            ).fetchall()
 
-            cur = conn.execute(
-                "SELECT COUNT(*) FROM tracks WHERE artist = ? AND title LIKE ?",
-                (artist_name, f"%{query_lower}%"),
-            )
-            matched_tracks = cur.fetchone()[0] or 0
-
-        return matched_albums, matched_tracks
+        tracks = [row for row in rows if self._score_track(row["title"] or "", terms) > 0]
+        albums = {row["album"] for row in tracks} | {
+            row["album"]
+            for row in rows
+            if self._score_text(row["album"] or "", terms.get("general", [])) > 0
+        }
+        return len(albums), len(tracks)
 
     @staticmethod
     def _count_reason(kind: str, count: int) -> list[dict]:
@@ -225,9 +224,7 @@ class MusicCollectionUI(MusicCollection):
             return None
 
         highlighted_artist = self._highlight_text(artist_name, all_terms)
-        matched_albums, matched_tracks = self._get_artist_match_counts(
-            artist_name, query_lower
-        )
+        matched_albums, matched_tracks = self._get_artist_match_counts(artist_name, terms)
         reasons = self._count_reason("album", matched_albums) + self._count_reason(
             "track", matched_tracks
         )
@@ -244,27 +241,26 @@ class MusicCollectionUI(MusicCollection):
             "click_query": f"artist:{self._escape_for_query(artist['artist'])}",
         }
 
-    def _get_album_matched_track_count(self, release_dir: str, query_lower: str) -> int:
-        """Gets the count of matched tracks for an album.
+    def _get_album_matched_track_count(self, release_dir: str, terms: dict) -> int:
+        """Gets the count of matched tracks for an album, by their titles as the search scores them.
 
         Args:
             release_dir: The release directory path.
-            query_lower: Lowercase version of the search query.
+            terms: Dictionary of parsed search terms.
 
         Returns:
             int: Number of matched tracks.
         """
         with self._get_conn() as conn:
-            cur = conn.execute(
+            rows = conn.execute(
                 """
-                SELECT COUNT(*) FROM tracks
+                SELECT title FROM tracks
                 WHERE SUBSTR(path, 1, LENGTH(path) - LENGTH(filename)) = ?
-                AND title LIKE ?
                 """,
                 # The release directory ends in "/" already, as SUBSTR gives it
-                (release_dir if release_dir.endswith("/") else f"{release_dir}/", f"%{query_lower}%"),
-            )
-            return cur.fetchone()[0] or 0
+                (release_dir if release_dir.endswith("/") else f"{release_dir}/",),
+            ).fetchall()
+        return sum(self._score_track(row["title"] or "", terms) > 0 for row in rows)
 
     def _process_album_result(
         self, album: dict, terms: dict, all_terms: list[str], query_lower: str
@@ -299,7 +295,7 @@ class MusicCollectionUI(MusicCollection):
         )
         highlighted_album = self._highlight_text(album_name, all_terms)
 
-        matched_tracks = self._get_album_matched_track_count(release_dir, query_lower)
+        matched_tracks = self._get_album_matched_track_count(release_dir, terms)
         reasons = self._count_reason("track", matched_tracks)
 
         return {

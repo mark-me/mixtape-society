@@ -36,6 +36,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - A gift page showed the liner notes as written, with the Markdown marks and the track references such as `#3`; it shows them as the player does now
 - A gift QR code saved with **Download QR** opened the gift without the names and the note; it opens the gift as you made it now, as the code in the dialog and the copied link already did
 - A QR code link with a `size` that is no whole number, such as `?size=abc`, gave a server error; it gives the code in its usual size now
+- The editor's search sometimes matched letters inside a word, such as `se` in *Browser*: an album could then show up in place of the track you looked for, while the same letters found nothing in another search. The search now finds words by how they start, and marks and counts only those matches
 
 - Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
 
