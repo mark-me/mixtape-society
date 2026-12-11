@@ -35,6 +35,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - In the editor, the search help and the empty preview player showed garbled characters (`â€“`, `â€”`) where dashes belong
 - A gift page showed the liner notes as written, with the Markdown marks and the track references such as `#3`; it shows them as the player does now
 - A gift QR code saved with **Download QR** opened the gift without the names and the note; it opens the gift as you made it now, as the code in the dialog and the copied link already did
+- A QR code link with a `size` that is no whole number, such as `?size=abc`, gave a server error; it gives the code in its usual size now
 
 - Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
 

@@ -36,6 +36,11 @@ def create_qr_blueprint(
             return None
         return Response(status=410, headers={"Cache-Control": "no-store"})
 
+    def _size(default: int, largest: int) -> int:
+        """The request's ``size`` between 1 and ``largest``; the default when it isn't a number."""
+        size = request.args.get("size", default, type=int)
+        return max(1, min(size, largest))
+
     @qr.route("/qr/<slug>.png")
     def generate_qr(slug: str) -> Response:
         """
@@ -66,7 +71,7 @@ def create_qr_blueprint(
             return refused
 
         # Get parameters
-        size = min(int(request.args.get("size", 400)), 800)
+        size = _size(400, 800)
         include_logo = request.args.get("logo", "true").lower() != "false"
         url_type = request.args.get("type", "share")
 
@@ -159,7 +164,7 @@ def create_qr_blueprint(
             return refused
 
         # Get parameters
-        qr_size = min(int(request.args.get("size", 800)), 1200)
+        qr_size = _size(800, 1200)
         include_cover = request.args.get("include_cover", "true").lower() != "false"
         include_title = request.args.get("include_title", "true").lower() != "false"
         url_type = request.args.get("type", "share")
