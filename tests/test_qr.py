@@ -85,3 +85,36 @@ def test_no_shared_cache_keeps_a_qr_code(owner, mixtape, encoded):
     response = owner.get(f"/qr/{SLUG}.png")
 
     assert response.headers["Cache-Control"].startswith("private")
+
+
+@pytest.fixture
+def sizes(monkeypatch):
+    """The sizes asked of the QR code functions, in place of the images."""
+    asked = []
+
+    def remember(url, size=None, qr_size=None, **_):
+        asked.append(size or qr_size)
+        return b"PNG"
+
+    monkeypatch.setattr(qr_blueprint, "generate_mixtape_qr", remember)
+    monkeypatch.setattr(qr_blueprint, "generate_mixtape_qr_with_cover", remember)
+    return asked
+
+
+@pytest.mark.parametrize(
+    ("route", "default", "largest"),
+    [(f"/qr/{SLUG}.png", 400, 800), (f"/qr/{SLUG}/download", 800, 1200)],
+)
+@pytest.mark.parametrize("size", ["abc", "", "1.5"])
+def test_a_size_that_is_no_number_gives_the_default_size(owner, mixtape, sizes, route, default, largest, size):
+    assert owner.get(route, query_string={"size": size}).status_code == 200
+    assert sizes == [default]
+
+
+@pytest.mark.parametrize(
+    ("route", "largest"), [(f"/qr/{SLUG}.png", 800), (f"/qr/{SLUG}/download", 1200)]
+)
+@pytest.mark.parametrize(("size", "expected"), [("-5", 1), ("0", 1), ("99999", None)])
+def test_a_size_out_of_range_is_kept_within_it(owner, mixtape, sizes, route, largest, size, expected):
+    assert owner.get(route, query_string={"size": size}).status_code == 200
+    assert sizes == [expected or largest]
