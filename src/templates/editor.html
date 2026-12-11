@@ -313,7 +313,6 @@
             "created_at": preload_mixtape.get("created_at"),
             "updated_at": preload_mixtape.get("updated_at"),
             "creator_name": preload_mixtape.get("creator_name") or "",
-            "gift_flow_enabled": preload_mixtape.get("gift_flow_enabled", false),
             "unwrap_style": preload_mixtape.get("unwrap_style") or "playful",
         } | tojson -}}
     </script>

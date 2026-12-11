@@ -27,7 +27,6 @@ class MixtapeManager:
     # Default values for gift flow fields
     CURRENT_SCHEMA_VERSION = 2
     DEFAULT_CREATOR_NAME = ""
-    DEFAULT_GIFT_FLOW_ENABLED = False
     DEFAULT_UNWRAP_STYLE = "playful"
 
     # Allowed field names for updates
@@ -37,7 +36,6 @@ class MixtapeManager:
         "liner_notes",
         "cover",
         "creator_name",
-        "gift_flow_enabled",
         "unwrap_style",
         "client_id",
         "schema_version",
@@ -284,8 +282,8 @@ class MixtapeManager:
     def _ensure_gift_flow_fields(self, data: dict) -> dict:
         """Ensures all gift flow fields exist with proper defaults.
 
-        Applies default values for creator name, gift flow settings, unwrap style,
-        and tracklist visibility to maintain backward compatibility with older mixtapes.
+        Applies default values for the creator name and the unwrap style, to maintain
+        backward compatibility with older mixtapes.
 
         Args:
             data (dict): The mixtape data dictionary to normalize.
@@ -294,7 +292,6 @@ class MixtapeManager:
             dict: The mixtape data with gift flow fields populated.
         """
         data.setdefault("creator_name", self.DEFAULT_CREATOR_NAME)
-        data.setdefault("gift_flow_enabled", self.DEFAULT_GIFT_FLOW_ENABLED)
         data.setdefault("unwrap_style", self.DEFAULT_UNWRAP_STYLE)
         return data
 
