@@ -142,8 +142,9 @@ A library loaded from a CDN must have a fixed version and an `integrity` hash; a
 ## 📚 Documentation
 
 If your PR adds a feature or changes behavior:
-- Update relevant docs in `/docs`
-- Add a brief note in `docs/project/changelog.md` (I'll handle version numbering)
+
+- Update the docs in `docs-site/docs` that describe it, following the [docs style guide](style-guide.md)
+- Add a brief note under Unreleased in the [changelog](changelog.md) (I'll handle version numbering)
 
 ## ❓ Questions?
 

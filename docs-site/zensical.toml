@@ -132,6 +132,7 @@ nav = [
       { "The Idea Behind It" = "project/ideas/design_implementation_map.md" },
     ] },
     { "Contributing" = "project/contributing.md" },
+    { "Docs Style Guide" = "project/style-guide.md" },
     { "About" = "project/about.md" },
   ] },
 ]

@@ -29,5 +29,6 @@ Mixtape Society is a self-hosted Flask app for sharing mixtapes from your own mu
 
 ## Docs
 
+- Write docs as [docs-site/docs/project/style-guide.md](docs-site/docs/project/style-guide.md) says: for the page's reader, only what the app does, one home per fact, no marketing tone.
 - The docs are in `docs-site/docs`, built with Zensical. Check a docs change with a strict build: `uv run python -m zensical build --strict` from `docs-site`, in a copy without `docs-site/.cache`, since the cache hides warnings.
 - Add user-facing changes to the changelog (`docs-site/docs/project/changelog.md`) under Unreleased.
