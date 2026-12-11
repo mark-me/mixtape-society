@@ -22,6 +22,10 @@ PUBLIC_FILES = [
     f"/play/share/{SLUG}/playlist.m3u8",
     f"/play/share/{SLUG}/manifest.json",
     f"/play/share/{SLUG}/offline.json",
+    # The QR codes show the title and the cover, which a withdrawn mixtape no longer gives away
+    f"/qr/{SLUG}.png",
+    f"/qr/{SLUG}.png?type=gift-elegant&to=Sam",
+    f"/qr/{SLUG}/download",
 ]
 
 
@@ -128,7 +132,7 @@ def test_a_withdrawn_mixtape_tells_listeners_it_is_no_longer_shared(client, mixt
 
 
 @pytest.mark.parametrize("url", PUBLIC_FILES)
-def test_a_withdrawn_mixtape_gives_no_playlist_or_manifest(client, mixtape, url):
+def test_a_withdrawn_mixtape_gives_none_of_its_files(client, mixtape, url):
     set_sharing(mixtape, {"withdrawn": True})
 
     response = client.get(url)

@@ -78,3 +78,10 @@ def test_a_downloaded_gift_qr_code_is_named_as_a_gift(owner, mixtape, encoded):
     response = owner.get(f"/qr/{SLUG}/download", query_string={"type": "gift-elegant"})
 
     assert "QR test-gift-qr-code.png" in response.headers["Content-Disposition"]
+
+
+def test_no_shared_cache_keeps_a_qr_code(owner, mixtape, encoded):
+    # The owner gets the codes of mixtapes that are not shared; a listener may not
+    response = owner.get(f"/qr/{SLUG}.png")
+
+    assert response.headers["Cache-Control"].startswith("private")

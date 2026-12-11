@@ -28,6 +28,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - At the bottom of the player page, the footer lay over the player bar and took the clicks meant for its audio controls
 - The player page said when a mixtape last changed with a Dutch word ("om") in the English text
 - An elegant gift for a mixtape without a cover tried to load a picture from another website; it shows the default cover now
+- The QR code of a mixtape that is no longer shared could still be fetched without a login, with its title and cover; like the mixtape's other files, it now answers that the mixtape is no longer shared
 - The login field said "Wachtwoord", and the editor's **Save** button had the tooltip "Playlist opslaan": both are in English now
 - In the editor, the search help and the empty preview player showed garbled characters (`â€“`, `â€”`) where dashes belong
 - A gift page showed the liner notes as written, with the Markdown marks and the track references such as `#3`; it shows them as the player does now
