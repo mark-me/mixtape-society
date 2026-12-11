@@ -101,6 +101,26 @@ def test_the_owners_play_link_goes_to_the_public_player(owner):
 PAGES = [*(SRC / "templates").rglob("*.html"), *(SRC / "static").rglob("*.html")]
 
 
+# UTF-8 read as Windows-1252 and saved again: "–" becomes "â€“", "é" becomes "Ã©"
+MOJIBAKE = re.compile("â€|Ã[\u0080-\u00bf]|Â[\u00a0-\u00bf]|ðŸ")
+OWN_FILES = [
+    path
+    for pattern in ("*.html", "*.js", "*.css")
+    for path in [*(SRC / "templates").rglob(pattern), *(SRC / "static").rglob(pattern)]
+    if "vendor" not in path.parts and not path.name.endswith(".min.js")
+]
+
+
+def test_no_page_shows_text_that_was_saved_in_the_wrong_encoding():
+    found = [
+        f"{path.relative_to(SRC)}:{number}"
+        for path in OWN_FILES
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+        if MOJIBAKE.search(line)
+    ]
+    assert OWN_FILES and not found, f"Mangled characters: {found}"
+
+
 def test_no_page_has_an_inline_event_handler():
     # The Content-Security-Policy allows no inline scripts, onclick and the like included: once
     # it is enforced, such a handler does nothing.
