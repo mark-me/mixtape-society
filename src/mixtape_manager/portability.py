@@ -261,7 +261,11 @@ def _restore_preferences(
         current = default_preferences
     except (OSError, ValueError):
         return False
-    if current != default_preferences:
+    if not isinstance(current, dict):
+        return False
+    # Only the settings this app knows count: a file can hold one an older version wrote
+    known = {key: current.get(key, value) for key, value in default_preferences.items()}
+    if known != default_preferences:
         # Changed on this server: those are kept
         return False
     try:
@@ -275,7 +279,7 @@ def _restore_preferences(
         key: saved[key] if isinstance(saved.get(key), type(value)) else value
         for key, value in default_preferences.items()
     }
-    if preferences == current:
+    if preferences == known:
         return False
     _write_new_file(preferences_path, json.dumps(preferences, indent=2, ensure_ascii=False).encode("utf-8"))
     return True
