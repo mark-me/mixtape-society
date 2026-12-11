@@ -493,7 +493,7 @@ No! Edits appear immediately for everyone who has the link. The URL never change
 
 - **[Editor Guide](editor.md)** - Learn to create amazing mixtapes
 - **[Collection Management](collection-management.md)** - Manage your music library
-- **[Recipient's Guide](../recipients/index.md)** - How friends experience your mixtapes
+- **[Listener's Guide](../recipients/index.md)** - How friends experience your mixtapes
 
 ---
 

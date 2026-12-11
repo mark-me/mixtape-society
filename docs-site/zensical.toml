@@ -32,12 +32,11 @@ nav = [
       { "Backup & Export" = "user/creators/backup.md" },
       { "Creator FAQ" = "user/creators/faq.md" },
     ] },
-    { "For Recipients" = [
-      { "Recipient's Guide" = "user/recipients/index.md" },
-      { "Getting Started" = "user/recipients/getting-started.md" },
+    { "For Listeners" = [
+      { "Listener's Guide" = "user/recipients/index.md" },
       { "Player Guide" = "user/recipients/player.md" },
-      { "Streaming to Devices" = "user/recipients/streaming.md" },
-      { "Recipient FAQ" = "user/recipients/faq.md" },
+      { "Playing on Other Devices" = "user/recipients/streaming.md" },
+      { "Listener FAQ" = "user/recipients/faq.md" },
     ] },
   ] },
   { "Architecture & Development" = [
