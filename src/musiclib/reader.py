@@ -1,11 +1,9 @@
 from contextlib import contextmanager
 import re
 from collections import defaultdict
-from dataclasses import dataclass
 from pathlib import Path
 import sqlite3
 from threading import Thread
-from time import time
 
 from common.logging import Logger, NullLogger
 
@@ -17,28 +15,6 @@ from .indexing_status import clear_indexing_status, get_indexing_status
 class DatabaseCorruptionError(Exception):
     """Raised when database corruption is detected."""
     pass
-
-@dataclass
-class SearchSession:
-    """Represents the state of a single search operation within the music collection.
-    Stores the original query, parsed terms, candidate results, and timing information for the search.
-
-    Attributes:
-        query: The raw search query string entered by the user.
-        terms: A dictionary of parsed search terms grouped by category (e.g., artist, album, track, general).
-        artist_candidates: A mapping of artist names to their computed relevance scores.
-        album_candidates: A mapping of album identifiers to their associated metadata and relevance scores.
-        track_candidates: A list of track candidate entries considered during scoring.
-        timestamp: The time at which the search session was created or last updated.
-    """
-
-    query: str
-    terms: dict
-    artist_candidates: dict
-    album_candidates: dict
-    track_candidates: list
-    timestamp: float
-
 
 class MusicCollection:
     """Manages a music collection database and provides search and detail retrieval functionality.
@@ -97,7 +73,6 @@ class MusicCollection:
         if track_count == 0:
             self._extractor.wait_for_indexing_start()
 
-        self._last_search_session: SearchSession | None = None
 
         self.covers = CoverCache(self.music_root, self.db_path.parent / "cache" / "covers", logger=self._logger)
 
@@ -502,29 +477,15 @@ class MusicCollection:
         has_album = bool(terms["album"])
         is_free_text = not has_artist and not has_album and not terms["track"]
 
-        reuse_session = self._last_search_session
-        can_reuse = self._can_reuse_session(reuse_session, query, terms)
-
-        if can_reuse:
-            artist_candidates, album_candidates, track_candidates = (
-                self._collect_pass_two_candidates(
-                    reuse_session=reuse_session,
-                    terms=terms,
-                    has_artist=has_artist,
-                    has_album=has_album,
-                    is_free_text=is_free_text,
-                )
+        artist_candidates, album_candidates, track_candidates = (
+            self._collect_candidates(
+                terms=terms,
+                limit=limit,
+                has_artist=has_artist,
+                has_album=has_album,
+                is_free_text=is_free_text,
             )
-        else:
-            artist_candidates, album_candidates, track_candidates = (
-                self._collect_pass_one_candidates(
-                    terms=terms,
-                    limit=limit,
-                    has_artist=has_artist,
-                    has_album=has_album,
-                    is_free_text=is_free_text,
-                )
-            )
+        )
 
         grouped = self._build_hierarchical_results(
             artist_candidates=artist_candidates,
@@ -533,65 +494,9 @@ class MusicCollection:
             limit=limit,
         )
 
-        self._last_search_session = SearchSession(
-            query=query,
-            terms=terms,
-            artist_candidates=artist_candidates,
-            album_candidates=album_candidates,
-            track_candidates=track_candidates,
-            timestamp=time(),
-        )
-
         return grouped, terms
 
-    def _collect_pass_two_candidates(
-        self,
-        reuse_session: SearchSession,
-        terms: dict,
-        has_artist: bool,
-        has_album: bool,
-        is_free_text: bool,
-    ) -> tuple[dict[str, int], dict[str, dict], list[dict]]:
-        """Refines existing search session candidates by re-scoring them with new terms.
-        Avoids re-querying the database when the query is a refinement of a previous search.
-
-        Args:
-            reuse_session: The previous search session to reuse.
-            terms: The new parsed search terms.
-            has_artist: Whether the query includes explicit artist terms.
-            has_album: Whether the query includes explicit album terms.
-            is_free_text: Whether the query is purely free-text without explicit tags.
-
-        Returns:
-            tuple[dict[str, int], dict[str, dict], list[dict]]: Updated mappings of artist, album, and track candidates.
-        """
-        artist_candidates: dict[str, int] = {}
-        album_candidates: dict[str, dict] = {}
-        track_candidates: list[dict] = []
-
-        for artist, _ in reuse_session.artist_candidates.items():
-            score = self._score_artist(artist, terms, has_artist, is_free_text)
-            if score > 0:
-                artist_candidates[artist] = score
-
-        for release_dir, album in reuse_session.album_candidates.items():
-            score = self._score_album(album["album"], terms, has_album, is_free_text)
-            if score > 0:
-                album_candidates[release_dir] = {
-                    **album,
-                    "score": score,
-                }
-
-        for track in reuse_session.track_candidates:
-            score = self._score_track(track["track"], terms)
-            if score > 0:
-                t = dict(track)
-                t["score"] = score
-                track_candidates.append(t)
-
-        return artist_candidates, album_candidates, track_candidates
-
-    def _collect_pass_one_candidates(
+    def _collect_candidates(
         self,
         terms: dict,
         limit: int,
@@ -599,7 +504,11 @@ class MusicCollection:
         has_album: bool,
         is_free_text: bool,
     ) -> tuple[dict[str, int], dict[str, dict], list[dict]]:
-        """Collects and scores artist, album, and track candidates for the first search pass.
+        """Collects and scores artist, album, and track candidates for a search.
+
+        Each search fetches its own candidates, also when it extends the previous one: reusing
+        those would miss what lies beyond the rows they were cut off at, and what the library
+        gained since.
         Queries the database using FTS when available and converts matching rows into scored result candidates.
 
         Args:
@@ -636,7 +545,7 @@ class MusicCollection:
     def _fetch_candidate_rows(
         self, terms: dict, limit: int
     ) -> list[dict[str, str | float]]:
-        """Fetches raw candidate rows from the database for the first search pass.
+        """Fetches raw candidate rows from the database for a search.
         Uses full-text search when available, falling back to ordered scans otherwise.
 
         Args:
@@ -992,58 +901,6 @@ class MusicCollection:
             tracks.append(track)
 
         return tracks
-
-    def _terms_compatible(self, old: dict, new: dict) -> bool:
-        """Checks whether a new set of parsed search terms is compatible with a previous set.
-        Ensures the new terms only refine the old terms without introducing independent new prefixes.
-
-        Args:
-            old: The previous set of parsed terms grouped by category.
-            new: The new set of parsed terms to compare against the previous set.
-
-        Returns:
-            bool: True if the new terms are compatible refinements of the old terms, False otherwise.
-        """
-        for key in ("artist", "album", "track", "general"):
-            old_terms = old.get(key, [])
-            new_terms = new.get(key, [])
-
-            # cannot add new independent terms
-            if len(new_terms) < len(old_terms):
-                return False
-
-            for i, old_term in enumerate(old_terms):
-                if not new_terms[i].startswith(old_term):
-                    return False
-
-        return True
-
-    def _can_reuse_session(
-        self, session: SearchSession, query: str, terms: dict
-    ) -> bool:
-        """Determines whether a previous search session can be reused for the current query.
-        Checks that the new query extends the previous one and that the term structure remains compatible.
-
-        Args:
-            session: The previous search session to compare against.
-            query: The new search query string.
-            terms: The parsed terms for the new query.
-
-        Returns:
-            bool: True if the previous session can be reused, False otherwise.
-        """
-        if not session:
-            return False
-
-        if not query.startswith(session.query):
-            return False
-
-        # Same tag structure
-        for key in ("artist", "album", "track"):
-            if bool(session.terms[key]) != bool(terms[key]):
-                return False
-
-        return self._terms_compatible(session.terms, terms)
 
     @staticmethod
     def _word_start(term: str) -> str:
