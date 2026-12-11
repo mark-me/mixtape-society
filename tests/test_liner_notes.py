@@ -36,8 +36,8 @@ def _render(text, tracks=TRACKS) -> str:
     ).stdout
 
 
-@pytest.mark.parametrize("user", ["player/linerNotes.js", "editor/editorNotes.js"])
-def test_the_player_and_the_editor_use_the_same_renderer(user):
+@pytest.mark.parametrize("user", ["player/linerNotes.js", "editor/editorNotes.js", "player/giftLinerNotes.js"])
+def test_the_player_the_editor_and_the_gifts_use_the_same_renderer(user):
     # Each had a copy of its own, so a fix to one missed the other, and the editor's previews
     # left the track references out
     source = (JS / user).read_text()

@@ -1,0 +1,16 @@
+{# The liner notes on a gift page, as the player shows them: Markdown, with the track references
+   (#3, #2-4) as the tracks' titles and artists. The page shows them as plain text until the
+   script has run, and without JavaScript. Included by gift-playful.html and gift-elegant.html. #}
+{% if not gift_note and mixtape.liner_notes and mixtape.liner_notes.strip() %}
+    {%- set references = [] -%}
+    {%- for track in mixtape.tracks or [] -%}
+        {%- set _ = references.append({"track": track.track, "artist": track.artist}) -%}
+    {%- endfor %}
+    {# Data, not a script: a JSON block is never run, so the Content-Security-Policy allows it. #}
+    <script type="application/json" id="gift-liner-notes-data">
+        {{- {"notes": mixtape.liner_notes, "tracks": references} | tojson -}}
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous" defer></script>
+    <script type="module" src="{{ url_for('static', filename='js/player/giftLinerNotes.js') }}"></script>
+{% endif %}

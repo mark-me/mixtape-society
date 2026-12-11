@@ -123,7 +123,7 @@ def app_url(tmp_path_factory) -> str:
     (data / "mixtapes" / f"{SLUG}.json").write_text(
         json.dumps({
             "title": "Browser test",
-            "liner_notes": "Made by the browser tests",
+            "liner_notes": "Made by the **browser tests**, starting with #1",
             "created_at": "2026-01-01T12:00:00",
             "updated_at": "2026-01-01T12:00:00",
             "cover": f"covers/{SLUG}.jpg",

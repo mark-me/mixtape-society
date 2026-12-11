@@ -255,3 +255,48 @@ def test_an_elegant_gift_without_a_cover_shows_the_default_cover(app, mixtape):
 
     assert "url('/static/images/default_cover.jpg')" in page
     assert "placeholder.com" not in page
+
+
+GIFTS = ["gift-playful.html", "gift-elegant.html"]
+
+
+def _gift_notes_data(page: str):
+    block = re.search(r'<script type="application/json" id="gift-liner-notes-data">(.*?)</script>', page, re.S)
+    return json.loads(block.group(1)) if block else None
+
+
+@pytest.mark.parametrize("gift", GIFTS)
+def test_a_gift_gets_its_liner_notes_to_show_as_the_player_does(app, mixtape, gift):
+    mixtape["liner_notes"] = "Start with **#1**"
+    with app.test_request_context(f"/play/{gift[:-5]}/test-tape"):
+        page = render_template(gift, mixtape=mixtape)
+
+    # As plain text first, for without JavaScript; then rendered by the gift's script
+    assert re.search(r'id="gift-liner-notes">Start with \*\*#1\*\*<', page)
+    assert _gift_notes_data(page) == {
+        "notes": "Start with **#1**",
+        "tracks": [{"track": "Track", "artist": "Artist"}],
+    }
+    assert "/static/js/player/giftLinerNotes.js" in page
+
+
+@pytest.mark.parametrize("gift", GIFTS)
+def test_liner_notes_cannot_end_a_gifts_data_block(app, mixtape, gift):
+    mixtape["liner_notes"] = "</script><script>alert(1)</script>"
+    with app.test_request_context(f"/play/{gift[:-5]}/test-tape"):
+        page = render_template(gift, mixtape=mixtape)
+
+    assert _gift_notes_data(page)["notes"] == mixtape["liner_notes"]
+    assert "<script>alert(1)" not in page
+
+
+@pytest.mark.parametrize("gift", GIFTS)
+def test_a_gift_note_takes_the_place_of_the_liner_notes(app, mixtape, gift):
+    mixtape["liner_notes"] = "The liner notes"
+    with app.test_request_context(f"/play/{gift[:-5]}/test-tape"):
+        page = render_template(gift, mixtape=mixtape, gift_note="For you, **Sam**")
+
+    assert "For you, **Sam**" in page
+    assert "The liner notes" not in page
+    assert _gift_notes_data(page) is None
+    assert "giftLinerNotes.js" not in page

@@ -92,6 +92,16 @@ def test_a_gift_is_unwrapped_and_played(owner: Page, browser):
         listener_context.close()
 
 
+@pytest.mark.parametrize("style", ["playful", "elegant"])
+def test_a_gift_shows_its_liner_notes_as_the_player_does(page: Page, app_url: str, style: str):
+    page.goto(f"{app_url}/play/gift-{style}/{SLUG}")
+
+    notes = page.locator("#gift-liner-notes")
+    expect(notes.locator("strong").first).to_have_text("browser tests")
+    expect(notes).to_contain_text("starting with 1. First — Tester")
+    expect(notes).not_to_contain_text("**")
+
+
 def test_a_downloaded_gift_qr_code_opens_the_gift_with_its_names(owner: Page):
     open_share_dialog(owner)
     owner.click("#gift-share-tab")
