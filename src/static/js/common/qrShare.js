@@ -434,6 +434,20 @@ function getSelectedGiftStyle() {
 }
 
 /**
+ * The names and the note of the gift form, as the gift page reads them from its link.
+ * The QR code in the dialog, the downloaded one and the copied link all carry these.
+ */
+function giftParams() {
+    const params = new URLSearchParams();
+    const fields = { to: 'gift-receiver-name-modal', note: 'gift-note-modal', from: 'gift-creator-name-modal' };
+    for (const [key, id] of Object.entries(fields)) {
+        const value = document.getElementById(id)?.value.trim();
+        if (value) params.append(key, value);
+    }
+    return params;
+}
+
+/**
  * Open gift preview window
  */
 function openGiftPreview(style) {
@@ -494,12 +508,7 @@ async function generateGiftQR() {
     if (giftInfo) giftInfo.style.display = 'none';
     if (giftEditLink) giftEditLink.style.display = 'none';
     
-    // Build gift URL with query parameters for personalization
-    const params = new URLSearchParams();
-    if (giftSettings.receiver_name) params.append('to', giftSettings.receiver_name);
-    if (giftSettings.gift_note) params.append('note', giftSettings.gift_note);
-    if (giftSettings.creator_name) params.append('from', giftSettings.creator_name);
-    
+    const params = giftParams();
     const urlType = style === 'elegant' ? 'gift-elegant' : 'gift-playful';
     const baseQrUrl = `/qr/${encodeURIComponent(slug)}.png?size=400&logo=true&type=${urlType}`;
     
@@ -577,14 +586,13 @@ async function downloadQRCode(slug, mode) {
     downloadBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Generating...';
     
     try {
-        let urlType = 'share';
+        const query = new URLSearchParams({ size: 800, include_cover: true, include_title: true, type: 'share' });
         if (mode === 'gift') {
-            urlType = giftSettings.unwrap_style === 'elegant' ? 'gift-elegant' : 'gift-playful';
+            query.set('type', `gift-${getSelectedGiftStyle()}`);
+            for (const [key, value] of giftParams()) query.append(key, value);
         }
-        
-        const response = await fetch(
-            `/qr/${encodeURIComponent(slug)}/download?size=800&include_cover=true&include_title=true&type=${urlType}`
-        );
+
+        const response = await fetch(`/qr/${encodeURIComponent(slug)}/download?${query}`);
         
         if (!response.ok) {
             throw new Error('Download failed');
@@ -634,21 +642,7 @@ async function copyShareLink(slug, mode) {
         const currentStyle = getSelectedGiftStyle();
         const baseUrl = `${window.location.origin}/play/gift-${currentStyle}/${encodedSlug}`;
         
-        // Read current form values directly (don't rely on cached giftSettings)
-        const receiverInput = document.getElementById('gift-receiver-name-modal');
-        const noteInput = document.getElementById('gift-note-modal');
-        const creatorInput = document.getElementById('gift-creator-name-modal');
-        
-        const receiverName = receiverInput ? receiverInput.value.trim() : '';
-        const giftNote = noteInput ? noteInput.value.trim() : '';
-        const creatorName = creatorInput ? creatorInput.value.trim() : '';
-        
-        // Add personalization parameters
-        const params = new URLSearchParams();
-        if (receiverName) params.append('to', receiverName);
-        if (giftNote) params.append('note', giftNote);
-        if (creatorName) params.append('from', creatorName);
-        
+        const params = giftParams();
         shareUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
     } else {
         shareUrl = `${window.location.origin}/play/share/${encodedSlug}`;

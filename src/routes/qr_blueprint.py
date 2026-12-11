@@ -1,5 +1,5 @@
 from pathlib import Path
-from urllib.parse import unquote, quote
+from urllib.parse import unquote, urlencode
 
 from flask import Blueprint, Response, abort, current_app, request, url_for
 
@@ -56,11 +56,6 @@ def create_qr_blueprint(
         include_logo = request.args.get("logo", "true").lower() != "false"
         url_type = request.args.get("type", "share")
 
-        # Get gift personalization parameters
-        gift_to = request.args.get("to", "")
-        gift_from = request.args.get("from", "")
-        gift_note = request.args.get("note", "")
-
         # Generate QR code
         try:
             # Get logo path if requested
@@ -72,21 +67,7 @@ def create_qr_blueprint(
                     if not logo_path.exists():
                         logo_path = None
 
-            # Build share URL with gift parameters if applicable
             share_url = _get_url(slug=slug, url_type=url_type)
-
-            # Add gift parameters to URL if present
-            if url_type in ["gift-playful", "gift-elegant"]:
-                params = []
-                if gift_to:
-                    params.append(f"to={quote(gift_to)}")
-                if gift_from:
-                    params.append(f"from={quote(gift_from)}")
-                if gift_note:
-                    params.append(f"note={quote(gift_note)}")
-
-                if params:
-                    share_url = f"{share_url}?{'&'.join(params)}"
 
             qr_bytes = generate_mixtape_qr(
                 url=share_url,
@@ -115,19 +96,22 @@ def create_qr_blueprint(
             logger.exception(f"QR code generation failed: {e}")
             abort(500, description="Failed to generate QR code")
 
-    def _get_url(slug: str, url_type: str=""):
-        if url_type not in ["share", "gift-playful", "gift-elegant"]:
-            url_type = "share"
+    def _get_url(slug: str, url_type: str = "") -> str:
+        """The link the QR code opens: the share link, or a gift link.
 
-        # Build the appropriate URL based on type
+        A gift link carries the names and the note of the request's ``to``, ``from`` and
+        ``note``, as the gift page reads them, so a code opens the gift as the owner made it.
+        """
         if url_type == "gift-playful":
-            share_url = url_for("play.gift_playful", slug=slug, _external=True)
+            endpoint = "play.gift_playful"
         elif url_type == "gift-elegant":
-            share_url = url_for("play.gift_elegant", slug=slug, _external=True)
+            endpoint = "play.gift_elegant"
         else:
-            share_url = url_for("play.public_play", slug=slug, _external=True)
+            return url_for("play.public_play", slug=slug, _external=True)
 
-        return share_url
+        gift = {key: request.args[key] for key in ("to", "from", "note") if request.args.get(key)}
+        url = url_for(endpoint, slug=slug, _external=True)
+        return f"{url}?{urlencode(gift)}" if gift else url
 
     @qr.route("/qr/<slug>/download")
     def download_qr(slug: str) -> Response:
@@ -138,7 +122,10 @@ def create_qr_blueprint(
             size: QR code size in pixels (default 800, max 1200)
             include_cover: Include mixtape cover art (default true)
             include_title: Include mixtape title banner (default true)
-            type: URL type - 'share' for public player or 'gift' for gift experience (default 'share')
+            type: URL type - 'share' for public player or 'gift-playful'/'gift-elegant' for gift experience (default 'share')
+            to: Gift recipient name (for gift URLs)
+            from: Gift sender name (for gift URLs)
+            note: Gift personal message (for gift URLs)
 
         Args:
             slug: The mixtape slug identifier (URL-encoded)
@@ -158,7 +145,7 @@ def create_qr_blueprint(
         qr_size = min(int(request.args.get("size", 800)), 1200)
         include_cover = request.args.get("include_cover", "true").lower() != "false"
         include_title = request.args.get("include_title", "true").lower() != "false"
-        url_type = request.args.get("type", "share")  # 'share' or 'gift'
+        url_type = request.args.get("type", "share")
 
         try:
             # Get logo path
@@ -192,7 +179,7 @@ def create_qr_blueprint(
             safe_title = "".join(c if c.isalnum() or c in " -_" else "_" for c in title)
 
             # Create filename based on type
-            type_suffix = "gift" if url_type == "gift" else "mixtape"
+            type_suffix = "gift" if url_type.startswith("gift") else "mixtape"
             filename = f"{safe_title}-{type_suffix}-qr-code.png"
 
             response = Response(qr_bytes, mimetype="image/png")

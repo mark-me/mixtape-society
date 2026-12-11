@@ -56,7 +56,7 @@ A gift link opens a page that unwraps the mixtape first, with your name, theirs 
 3. Write a **Gift Note**, if you like. It replaces the mixtape's liner notes on the gift page.
 4. Choose an **Unwrap Style**: 🎉 **Playful** or ✨ **Elegant**. **Preview Style** shows it.
 5. Click **Generate Gift QR**.
-6. Click **Copy Link** to send the link.
+6. Click **Copy Link** to send the link, or **Download QR** to print the code.
 
 **Save "From" name as default** fills in your name for the next gift. **Edit gift settings** goes back to the form.
 
@@ -73,9 +73,6 @@ The two styles:
 Without a gift note, the gift page shows the mixtape's liner notes as plain text. Without either, it shows a short default line.
 
 The names and the note are part of the gift link, so anyone who has the link can read them.
-
-!!! warning "Download QR leaves out the names and the note"
-    On the **Gift** tab, **Download QR** saves a code that opens the gift page without **From**, **To** and the gift note. To keep them, send the link from **Copy Link**, or let the listener scan the code shown in the dialog.
 
 ## ⏸️ Stop sharing, or share for a while {#withdraw}
 

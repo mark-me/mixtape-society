@@ -1,5 +1,7 @@
 """The owner shares a mixtape, as a link or as a gift, and a listener opens it."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -88,6 +90,24 @@ def test_a_gift_is_unwrapped_and_played(owner: Page, browser):
         assert not errors, f"Errors in the page: {errors}"
     finally:
         listener_context.close()
+
+
+def test_a_downloaded_gift_qr_code_opens_the_gift_with_its_names(owner: Page):
+    open_share_dialog(owner)
+    owner.click("#gift-share-tab")
+    owner.fill("#gift-creator-name-modal", "Mark")
+    owner.fill("#gift-receiver-name-modal", "Sam & Kim")
+    owner.fill("#gift-note-modal", "For the long drive")
+    owner.check("#style-elegant-modal")
+    owner.click("#generate-gift-qr")
+    expect(owner.locator("#gift-qr-code-img")).to_be_visible()
+
+    with owner.expect_request("**/qr/**/download?**") as download:
+        owner.click("#qr-download-btn")
+
+    asked = parse_qs(urlsplit(download.value.url).query)
+    assert asked["type"] == ["gift-elegant"]
+    assert (asked["from"], asked["to"], asked["note"]) == (["Mark"], ["Sam & Kim"], ["For the long drive"])
 
 
 def test_the_owner_withdraws_the_link_and_shares_it_again(owner: Page, browser, app_url: str):
