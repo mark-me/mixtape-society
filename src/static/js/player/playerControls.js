@@ -11,7 +11,10 @@ import {
     castPrevious,
     castJumpToTrack,
     isCastPlaying,
-    setCastControlCallbacks
+    setCastControlCallbacks,
+    hasCastMedia,
+    loadPlaylistAndCast,
+    extractTracksFromDOM
 } from './chromecast.js';
 
 import {
@@ -56,51 +59,7 @@ const TIMING = {
     IOS_HELP_DISMISS: 10000,
 };
 
-// Global flag to prevent duplicate iOS help setup
-let iOSHelpInitialized = false;
-
-const iOS = detectiOS();
 const androidInfo = detectAndroid();
-
-/**
- * Show iOS-specific help message for Chromecast
- */
-function showiOSCastHelp() {
-    if (!iOS || iOSHelpInitialized) return;
-    
-    iOSHelpInitialized = true;
-    
-    const helpHtml = `
-        <div class="alert alert-info alert-dismissible fade show" role="alert" style="position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: 90%; width: 400px;">
-            <h6 class="alert-heading">📱 Casting from iPhone</h6>
-            <small>
-                <strong>To cast to Chromecast:</strong><br>
-                1. Install Google Home app<br>
-                2. Use Chrome browser (not Safari)<br>
-                3. Connect to same WiFi network<br>
-                <br>
-                <strong>For AirPlay (recommended):</strong><br>
-                Use Safari and tap the AirPlay icon in audio controls
-            </small>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    `;
-    
-    const castBtn = document.getElementById('cast-button');
-    
-    if (castBtn) {
-        castBtn.addEventListener('click', () => {
-            setTimeout(() => {
-                if (!isCasting()) {
-                    const existingHelp = document.querySelector('.alert-info');
-                    if (!existingHelp) {
-                        document.body.insertAdjacentHTML('afterbegin', helpHtml);
-                    }
-                }
-            }, 3000);
-        }, { once: true });
-    }
-}
 
 /**
  * Main initialization function
@@ -157,9 +116,6 @@ export function initPlayerControls() {
     logDeviceInfo();
     if (androidInfo) {
         logAndroidAutoStatus();
-    }
-    if (iOS) {
-        showiOSCastHelp();
     }
     
     console.log('🎮 PlayerControls initialized (v3.0 - Refactored)');
@@ -996,14 +952,22 @@ export function initPlayerControls() {
             onCastStart: () => {
                 console.log('🚀 Cast session started');
                 isCurrentlyCasting = true;
+                document.getElementById('cast-button')?.classList.add('connected');
+                // The cast device carries on from the track and the moment the listener is at
+                const startIndex = Math.max(playbackManager.getCurrentIndex(), 0);
+                const startTime = player.currentTime || 0;
                 crossfadeManager.cancel();
                 silenceLocalPlayer();
+                if (!hasCastMedia()) {
+                    loadPlaylistAndCast(extractTracksFromDOM(), startIndex, startTime);
+                }
                 clearMediaSession();
                 syncPlayIcons();
             },
             onCastEnd: () => {
                 console.log('🛑 Cast session ended');
                 isCurrentlyCasting = false;
+                document.getElementById('cast-button')?.classList.remove('connected');
                 enableLocalPlayer();
                 
                 const currentIndex = playbackManager.getCurrentIndex();

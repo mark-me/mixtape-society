@@ -23,7 +23,7 @@ For a TV or speaker with Chromecast built in, or a Chromecast plugged into one. 
 2. Click the **Cast** button in the player bar. It only shows when your browser can cast.
 3. Choose your TV or speaker.
 
-The mixtape then plays on the Chromecast from its first track, at Medium quality and with its normal sound, also in cassette mode. The player bar's Previous, Next, play and pause control the Chromecast; set the volume on the TV or speaker, or in your phone's cast controls. Click **Cast** again to stop casting.
+The mixtape then plays on the Chromecast from the track and the moment you were at, at Medium quality and with its normal sound, also in cassette mode. The player bar's Previous, Next, play and pause control the Chromecast; set the volume on the TV or speaker, or in your phone's cast controls. Click **Cast** again to stop casting.
 
 **The Cast button doesn't show:** your browser can't cast. Use Chrome or Edge, not Firefox or Safari.
 

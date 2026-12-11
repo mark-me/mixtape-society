@@ -38,7 +38,7 @@
         <!-- Step 2: Polaroid Development -->
         <div class="polaroid-container" id="polaroid-container">
             <div class="polaroid" id="polaroid">
-                <div class="polaroid-image" id="polaroid-image" style="background-image: url('{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) if mixtape.cover else 'https://via.placeholder.com/300' }}');"></div>
+                <div class="polaroid-image" id="polaroid-image" style="background-image: url('{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) if mixtape.cover else url_for('static', filename='images/default_cover.jpg') }}');"></div>
                 <div class="polaroid-caption">{{ mixtape.title }}</div>
                 <div class="tap-to-continue">
                     <i class="bi bi-hand-index"></i> Tap to continue

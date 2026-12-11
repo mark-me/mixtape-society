@@ -84,3 +84,22 @@ def test_keyboard_shortcuts_control_the_player(player: Page):
 
     player.keyboard.press("k")
     player.wait_for_function("() => document.getElementById('main-player').paused")
+
+
+def test_the_footer_doesnt_cover_the_player_bar(player: Page):
+    player.locator('.track-item[data-title="First"] .play-overlay-btn').click()
+    wait_until_playing(player, "First")
+    player.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+
+    # A click on a button of the bar, or on its audio controls, doesn't land on the footer that
+    # lies behind the bar. (A message may lie over the bar for a moment: that one may.)
+    covered = player.evaluate(
+        """() => [...document.querySelectorAll('#bottom-player-container button:not([hidden]), #main-player')]
+            .filter((button) => {
+                const box = button.getBoundingClientRect();
+                const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+                return hit?.closest('footer');
+            })
+            .map((button) => button.id || button.className)"""
+    )
+    assert covered == []
