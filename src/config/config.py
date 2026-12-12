@@ -10,6 +10,17 @@ if os.getenv("APP_ENV", "development") != "production":
 
 BASE_DIR = Path(__file__).parent.parent  # src/
 
+
+def _paths_under(data_root: Path) -> dict[str, Path]:
+    """The paths the app works out from its data root."""
+    mixtape_dir = data_root / "mixtapes"
+    return {
+        "DB_PATH": data_root / "collection.db",
+        "MIXTAPE_DIR": mixtape_dir,
+        "COVER_DIR": mixtape_dir / "covers",
+        "AUDIO_CACHE_DIR": data_root / "cache" / "audio",
+    }
+
 class BaseConfig:
     """Base configuration shared by all application environments.
 
@@ -28,13 +39,18 @@ class BaseConfig:
         )
     )
 
-    # Derived paths — never override these directly
-    DB_PATH = DATA_ROOT / "collection.db"
-    MIXTAPE_DIR = DATA_ROOT / "mixtapes"
-    COVER_DIR = MIXTAPE_DIR / "covers"
+    # Derived paths — never override these directly. A subclass that sets its own DATA_ROOT
+    # gets them worked out again from it (see __init_subclass__).
+    DB_PATH = _paths_under(DATA_ROOT)["DB_PATH"]
+    MIXTAPE_DIR = _paths_under(DATA_ROOT)["MIXTAPE_DIR"]
+    COVER_DIR = _paths_under(DATA_ROOT)["COVER_DIR"]
+    AUDIO_CACHE_DIR = _paths_under(DATA_ROOT)["AUDIO_CACHE_DIR"]
 
-    # Cache directory audio
-    AUDIO_CACHE_DIR = DATA_ROOT / "cache" / "audio"
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if "DATA_ROOT" in cls.__dict__:
+            for name, path in _paths_under(cls.DATA_ROOT).items():
+                setattr(cls, name, path)
 
     # Keep password handling clean
     PASSWORD = os.getenv("PASSWORD", "dev-password")

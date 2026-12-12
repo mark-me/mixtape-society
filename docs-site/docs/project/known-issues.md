@@ -51,7 +51,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The test configuration changes `DATA_ROOT`, but the database, mixtape, cover and audio cache paths are worked out from the normal one. | Medium | Running with `APP_ENV=test` reads and writes the normal data folder instead of a separate one. | [Flask app](../development/web-application/flask-app.md#gaps) |
 | The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
 | The configuration page gives the wrong default for `DATA_ROOT`. | Low | A developer looks for the data in the wrong folder. | [Configuration](../development/configuration.md) |
 | Three audio cache settings in the configuration are read by nothing. | Low | Setting them changes nothing. | [Quality and caching](../development/audio-playback/backend/quality-caching.md#gaps) |
