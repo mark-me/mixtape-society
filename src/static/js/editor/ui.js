@@ -308,10 +308,6 @@ export function initUI() {
                 icon.classList.replace('bi-arrows-angle-contract', 'bi-arrows-angle-expand');
                 reorderBtn.title = 'Expand for reordering';
             }
-
-            if (window.renderPlaylist) {
-                window.renderPlaylist();
-            }
         });
     }
 
