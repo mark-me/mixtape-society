@@ -2,40 +2,34 @@
 icon: lucide/lock
 ---
 
-![Authentication](../../../images/authentication.png){ align=right width="90" }
-
 # Authentication
 
-The `routes/authentication.py` file defines the authentication subsystem for the Flask app as a reusable blueprint. it's purpose is to centralize login/logout behavior, enforce rate limiting on login attempts, and provide a blueprint that can be registered on the main Flask app to enable password-based access control using a single shared secret.
+![Authentication](../../../images/authentication.png){ align=right width="90" }
 
-Functionally, it:
+How the owner logs in: the `authenticator` blueprint in `src/routes/authentication.py`, registered at `/auth`, and the helpers in `src/auth.py`. There is one owner with one password and no accounts ([D1](../../../project/decisions.md#d1)); listeners need no login for a shared mixtape ([D7](../../../project/decisions.md#d7)).
 
-- Creates an authentication blueprint
-    - `create_authentication_blueprint(limiter, logger=None)` constructs and returns a Blueprint named "authenticator".
-    - It accepts:
-        - A `Limiter` instance (from `flask_limiter`) used to rate-limit login attempts.
-        - An optional `Logger` for recording authentication-related events (with a `NullLogger` fallback, though the current code doesn’t explicitly log yet).
-- Implements login logic (`POST /login`)
-    - Exposed as `/login` on the authentication blueprint.
-    - Protected by `@limiter.limit("5 per minute")`, meaning each client can only attempt login five times per minute.
-    - Reads the `password` field from `request.form`.
-    - Compares the submitted password to `current_app.config["PASSWORD"]` in constant time (`auth.password_matches`):
-        - If they match: sets `session["authenticated"] = True`.
-        - If they do not match: uses `flash("Invalid password", "danger")` to send an error message to the UI.
-    - Always redirects to `/` afterward (both success and failure).
-- Implements logout logic (`GET /logout`)
-    - Exposed as `/logout` on the `authentication` blueprint.
-    - Removes the authenticated flag from the session (`session.pop("authenticated", None)`).
-    - Redirects the user back to `/` (the landing or main page).
+## 🔑 Logging in and out {#login}
 
-The file `src/auth.py` defines simple authentication utilities for a Flask application. Its primary purpose is to:
+| Route | What it does |
+| ----- | ------------ |
+| `POST /auth/login` | Compares the form field `password` with `PASSWORD` in constant time (`password_matches`). If it matches, it sets `session["authenticated"] = True`; if not, it flashes "Invalid password". Either way it redirects to `/`. At most 5 attempts a minute per visitor |
+| `GET /auth/logout` | Removes the flag from the session and redirects to `/` |
 
-- Provide a helper to check whether the current user is authenticated based on the Flask session.
-- Provide a decorator to protect view functions, ensuring only authenticated users can access them and redirecting unauthenticated users to a landing page.
+The login form is on the landing page, `landing.html`, which `/` shows to a visitor who isn't logged in. The limit is kept in memory, per visitor address; behind a reverse proxy that address comes from `X-Forwarded-For` only when `TRUSTED_PROXIES` is set (see [Configuration](../../configuration.md#settings)).
 
-In the larger system, this module centralizes basic auth checks so route handlers can easily enforce authentication without duplicating logic.
+## 🛡️ Protecting a route {#protecting}
 
-## 🔌 API
+- `check_auth()` is true when the session has the flag.
+- `@require_auth` sends a visitor without it to the landing page.
+- The session cookie is signed with a key from `derive_session_key()`: an HMAC of the password with the random key in `DATA_ROOT/session_key`, which is made at the first start and readable by its owner only. A cookie therefore says nothing about the password, and changing the password logs everyone out.
+
+The other checks on every request, such as refusing a change from another site, are on [Flask App Structure](../flask-app.md).
+
+## 🧪 Tests {#tests}
+
+`tests/test_auth.py`: the right password and anything else, the derived key and its file, and the app refusing to start without a password. `tests/test_security.py`: the session cookie stays on this site. `tests/test_streaming_access.py`: behind a proxy each visitor has a login limit of their own. `tests/test_routes.py`: the owner's pages and the maintenance routes ask for a login.
+
+## 🔌 API {#api}
 
 ### ::: src.routes.authentication
 
