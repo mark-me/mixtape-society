@@ -23,8 +23,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
-| The check for a connected Android Auto is true in almost any Chrome, and both branches it picks between do the same. | Low | None for listeners. Developers may trust a check that tells them nothing. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
-| Android gets only the smallest cover, declared as large. | Low | The cover on an Android lock screen or car display can look blurry. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
 
 ## 📲 Offline and the installed app {#offline}
 
