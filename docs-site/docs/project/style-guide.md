@@ -117,6 +117,8 @@ Every change a user notices gets one entry in the [changelog](changelog.md), und
 - Write it for the owner and the listeners: what they can do now, or what works now, in a sentence or two.
 - Not how it was built; that is in the pull request.
 - A change only to docs, tests or CI gets no entry.
+- In **Fixed**, put it under the heading of the part of the app it is about: Player, Sharing & gifts, Editor & search, Casting & Android, Offline & the installed app, or Installation. A new part gets a heading of its own.
+- At a release, **Unreleased** becomes the new version, and the version before it goes into a collapsed `??? note "What changed in vX"` block under its heading and date, as the older ones are.
 
 ## Before a pull request
 
