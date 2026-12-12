@@ -2,328 +2,39 @@
 icon: lucide/audio-lines
 ---
 
-![Mixtape playback](../../images/player.png){ align=right width="90" }
-
 # Playback Routes Overview
 
-The playback system is the core of Mixtape Society's audio streaming infrastructure. It handles audio file delivery, quality management, range requests for seeking, and integrates with various playback technologies (Chromecast, Android Auto, AirPlay).
-
----
-
-## 🎯 Purpose
-
-The `play` Flask blueprint provides:
-
-- **Audio streaming** with quality selection and caching
-- **HTTP range support** for seeking and Chromecast
-- **Public mixtape pages** for sharing
-- **Cover image serving** with size optimization
-- **Cache management** endpoints for administrators
-- **QR code generation** for easy sharing
-
-All routes live under the Flask Blueprint named `play`.
-
----
-
-## 🗺️ Routes Reference
-
-```python
-play = Blueprint("play", __name__)   # registered in the main Flask app
-```
-
-| HTTP Method | URL Pattern | Handler | Description | Documentation |
-| ----------- | ----------- | ------- | ----------- | ------------- |
-| `GET` | `/play/<path:file_path>` | `stream_audio(file_path)` | Streams audio file with quality & range support | [Audio Streaming](backend/audio-streaming.md) |
-| `GET` | `/share/<slug>` | `public_play(slug)` | Renders public mixtape player page | [Audio Streaming](../mixtape-system/sharing.md#routes) |
-| `GET` | `/covers/<filename>` | `serve_cover(filename)` | Serves cover images | [Covers Route](../media-assets/cover-art/routes.md) |
-| `GET` | `/qr/<slug>.png` | `qr.generate_qr(slug)` | Simple QR code PNG | [QR Codes](../web-application/routes/qr-codes.md) |
-| `GET` | `/qr/<slug>/download` | `qr.download_qr(slug)` | Enhanced QR with cover art | [QR Codes](../web-application/routes/qr-codes.md) |
-| `GET` | `/play/admin/cache/stats` | `cache_stats()` | Returns cache statistics JSON | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
-| `POST` | `/play/admin/cache/clear` | `clear_cache()` | Clears audio cache | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
-
----
-
-## 🔄 High-Level Request Flow
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Route as stream_audio()
-    participant Cache as AudioCache
-    participant Send as Response helpers
-
-    Client->>Route: GET /play/#lt;file_path#gt;?quality=medium
-    Route->>Route: Validate path (or abort 403/404)
-    Route->>Route: Guess MIME type
-    Route->>Cache: Cached file for this quality?
-    Cache-->>Route: Path to serve
-    alt Range header present
-        Route->>Send: _handle_range_request()
-        Send-->>Client: 206 Partial Content
-    else No Range header
-        Route->>Send: send_file()
-        Send-->>Client: 200 OK
-    end
-```
-
----
-
-## 📚 Detailed Documentation
-
-### Core Streaming
-
-**[Audio Streaming](backend/audio-streaming.md)** - Complete audio streaming implementation
-
-- Path validation and security
-- MIME type detection
-- File serving logic
-- Public mixtape pages
-- Response headers and CORS
-- Error handling
-- Logging
-
-### Advanced Features
-
-**[Range Requests](backend/range-requests.md)** - HTTP range support for seeking
-
-- Range header parsing
-- Partial content responses (206)
-- Chromecast requirements
-- Error handling (416)
-
-**[Quality & Caching](backend/quality-caching.md)** - Quality selection and caching system
-
-- Quality levels (high, medium, low, original)
-- Cache lookup and serving
-- Admin cache management endpoints
-- Performance optimization
-
-**[Media Integration](media-integration.md)** - Playback technology overview
-
-- Local playback
-- Chromecast casting
-- Android Auto integration
-- Mode comparison and coordination
-
----
-
-## 🚀 Quick Reference
-
-### Common Tasks
-
-| task | example request |
-| ---- | --------------- |
-| **Stream audio file** | `GET /play/artist/album/track.mp3?quality=medium` |
-| **Stream with seeking** | `GET /play/artist/album/track.mp3 Range: bytes=1000-2000` |
-| **Get cache stats** | `GET /admin/cache/stats` |
-| **Clear audio cache** | `POST /admin/cache/clear` |
-
-### Response Codes
-
-| Code | Meaning | When |
-| ---- | ------- | ---- |
-| 200 | OK | Full file served successfully |
-| 206 | Partial Content | Range request served successfully |
-| 403 | Forbidden | Path outside MUSIC_ROOT (security) |
-| 404 | Not Found | File doesn't exist |
-| 416 | Range Not Satisfiable | Invalid range request |
-| 500 | Internal Server Error | Unexpected error |
-
-### Key Headers
-
-**Request:**
-
-- `Range: bytes=start-end` - Request partial content
-
-**Response:**
-
-- `Accept-Ranges: bytes` - Server supports range requests
-- `Access-Control-Allow-Origin: *` - CORS for Chromecast
-- `Cache-Control: public, max-age=3600` - Enable caching
-- `Content-Range: bytes start-end/total` - Partial content info (206 only)
-
----
-
-## 🏗️ Architecture Components
-
-### Flask Blueprint (`routes/play.py`)
-
-Core implementation of all playback routes.
-
-**Key responsibilities:**
-
-- Route registration and request handling
-- Path validation and security
-- MIME type detection
-- Quality and cache management
-- Range request processing
-- Response construction
-
-**Dependencies:**
-
-- `AudioCache` - Audio caching and transcoding
-- `MixtapeManager` - Mixtape metadata and file management
-- `Logger` - Structured logging
-
-### Audio Cache (`audio_cache/`)
-
-Handles audio transcoding and caching.
-
-**Features:**
-
-- Quality-based transcoding (FLAC → MP3)
-- Cache hit/miss tracking
-- Automatic cache management
-- Size and age-based cleanup
-
-See: [Audio Caching Documentation](backend/quality-caching.md)
-
-### Player Integration
-
-Frontend JavaScript that consumes these routes.
-
-**Modules:**
-
-- `playerControls.js` - Playback orchestration
-- `chromecast.js` - Cast SDK integration
-- `androidAuto.js` - Enhanced Media Session
-- `sleepTimer.js` - Automatic playback shutdown
-
----
-
-## 🔗 Related Documentation
-
-### Backend Services
-
-- **[Audio Caching](backend/quality-caching.md)** - Transcoding and cache management
-- **[Mixtape Manager](../mixtape-system/manager-backend.md)** - Mixtape CRUD operations
-- **[Cover Art System](../media-assets/cover-art/index.md)** - Image optimization
-- **[QR Code Generation](../web-application/routes/qr-codes.md)** - QR code routes
-
-### Frontend Integration
-
-- **[Player Controls](frontend/player-controls.md)** - Playback orchestration
-- **[Sleep Timer](frontend/sleep-timer.md)** - Automatic playback shutdown
-- **[Player Utilities](frontend/player-utilities.md)** - Uniforming platform experiences
-- **[Chromecast Integration](../device-integration/chromecast/index.md)** - Cast SDK setup
-- **[Android Auto](../device-integration/android-auto/index.md)** - Enhanced Media Session
-
-### Configuration
-
-- **[Configuration](../configuration.md)** - MUSIC_ROOT, DATA_ROOT, cache settings
-
----
-
-## 🎓 For Developers
-
-### Understanding the System
-
-**New to the codebase?** Read in this order:
-
-1. This overview (you are here)
-2. [Audio Streaming](backend/audio-streaming.md) - Understand basic streaming
-3. [Quality & Caching](backend/quality-caching.md) - Learn cache system
-4. [Range Requests](backend/range-requests.md) - Understand seeking
-5. [Media Integration](media-integration.md) - See how it all fits together
-
-### Common Development Tasks
-
-**Adding a new quality level:**
-
-- Update `QUALITY_LEVELS` in frontend
-- Update cache directory structure
-- See: [Quality & Caching](backend/quality-caching.md)
-
-**Debugging streaming issues:**
-
-- Check logs for path validation errors
-- Verify CORS headers for Chromecast
-- Test range requests with curl
-- See: [Audio Streaming](backend/audio-streaming.md#answer)
-
-**Performance optimization:**
-
-- Monitor cache hit rates
-- Adjust cache cleanup schedule
-- Pre-populate cache for popular tracks
-- See: [Quality & Caching](backend/quality-caching.md#admin-endpoints)
-
-### Testing
-
-**Manual testing:**
-
-```bash
-# Test basic streaming
-curl -I http://localhost:5000/play/artist/album/track.mp3
-
-# Test range request
-curl -I -H "Range: bytes=0-1023" http://localhost:5000/play/artist/album/track.mp3
-
-# Test quality parameter
-curl -I http://localhost:5000/play/artist/album/track.flac?quality=medium
-
-# Get cache stats
-curl http://localhost:5000/admin/cache/stats
-```
-
----
-
-## 📊 System Flow Diagram
-
-### Complete Request Flow
-
-```mermaid
-graph TB
-    Client[Client Request]
-
-    Route{Route Pattern}
-
-    Stream[stream_audio]
-    Other["Other routes:<br/>/share/*, /covers/*, /admin/cache/*"]
-
-    Validate[Path Validation]
-    MIME[MIME Detection]
-    Quality[Quality Selection]
-    Cache[Cache Lookup]
-    RangeCheck{Range Header?}
-    Range[Range Request Handler]
-    Full[Full File Sender]
-
-    Response200[200 OK]
-    Response206[206 Partial]
-    Response403[403 Forbidden]
-    Response404[404 Not Found]
-    Response416[416 Range Error]
-
-    Client --> Route
-
-    Route -->|/play/*| Stream
-    Route --> Other
-
-    Stream --> Validate
-    Validate -->|Valid| MIME
-    Validate -->|Invalid| Response403
-    Validate -->|Not Found| Response404
-
-    MIME --> Quality
-    Quality --> Cache
-    Cache --> RangeCheck
-
-    RangeCheck -->|Yes| Range
-    RangeCheck -->|No| Full
-
-    Range -->|Valid| Response206
-    Range -->|Invalid| Response416
-    Full --> Response200
-
-    style Stream fill:#4a6fa5,color:#fff
-    style Response200 fill:#4a8c5f,color:#fff
-    style Response206 fill:#4a8c5f,color:#fff
-    style Response403 fill:#c65d5d,color:#fff
-    style Response404 fill:#c65d5d,color:#fff
-    style Response416 fill:#c65d5d,color:#fff
-```
-
----
-
-*This overview provides a high-level understanding of the playback system. For implementation details, see the detailed documentation pages linked above.*
+![Mixtape playback](../../images/player.png){ align=right width="90" }
+
+How a mixtape gets from the server to a listener's ears, and which page describes each part. The server side is the `play` blueprint in `src/routes/play.py`, registered at `/play`; the player in the browser is in `static/js/player/`.
+
+## 🗺️ The routes of the `play` blueprint {#routes}
+
+| Route | What it does | Home |
+| ----- | ------------ | ---- |
+| `GET /play/<path>` | Streams a track, in the quality asked for, with byte ranges | [Audio Streaming](backend/audio-streaming.md) |
+| `GET /play/share/<slug>` | The player page | [Sharing](../mixtape-system/sharing.md#routes) |
+| `GET /play/gift-playful/<slug>`, `GET /play/gift-elegant/<slug>` | The gift pages | [Sharing](../mixtape-system/sharing.md#routes) |
+| `GET /play/share/<slug>/playlist.m3u8` | The mixtape as an M3U playlist | [Sharing](../mixtape-system/sharing.md#routes) |
+| `GET /play/share/<slug>/offline.json` | What to download to play the mixtape offline | [PWA](../web-application/pwa/index.md#download) |
+| `GET /play/share/<slug>/manifest.json` | The page's web app manifest, with the mixtape's title and cover | [PWA](../web-application/pwa/index.md) |
+| `GET /play/covers/<file>` | A mixtape's own cover, from `DATA_ROOT/mixtapes/covers` | [Mixtape Manager](../mixtape-system/manager-backend.md) |
+| `GET /play/admin/cache/stats`, `POST /play/admin/cache/clear` | The size of the audio cache, and clearing it; owner only | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
+
+Album covers are served by another blueprint, at `/covers/<file>` ([Cover Art Routes](../media-assets/cover-art/routes.md)), and the QR codes at `/qr/` ([QR Codes](../web-application/routes/qr-codes.md)).
+
+## 🔄 From a click on play to sound {#flow}
+
+1. The player page lists the tracks; `playerControls.js` plays them in an `<audio>` element and asks for each track at `/play/<path>?quality=<quality>`. See [Player Controls](frontend/player-controls.md).
+2. The server checks that the file is in the music folder, and that a listener without a login may stream it; see [Audio Streaming](backend/audio-streaming.md).
+3. It sends the version made for that quality when there is one, else the original; see [Quality & Caching](backend/quality-caching.md). How versions are made is on [Server Cache System](backend/server-cache-system.md).
+4. A seek asks for a byte range and gets `206 Partial Content`; see [Range Requests](backend/range-requests.md).
+5. The lock screen, a Chromecast or Android Auto show and control what plays; see [Media Session Integration](media-integration.md).
+
+## 📚 The pages {#pages}
+
+| Page | What it covers |
+| --- | --- |
+| [Backend (Streaming)](backend/index.md) | Streaming, range requests, qualities and the audio cache |
+| [Frontend (Player)](frontend/index.md) | The player's scripts, its shared utilities and the sleep timer |
+| [Media Session Integration](media-integration.md) | Which playback mode does what: in the browser, on a Chromecast, on Android Auto |
