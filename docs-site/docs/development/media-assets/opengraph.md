@@ -14,11 +14,11 @@ Takes a mixtape's own cover from `COVER_DIR` (only the file name counts, so it c
 
 | Parameter | Default | What it does |
 | --------- | ------- | ------------ |
-| `scale` | `0.4` | The logo's longest side, as a share of the picture's short side; must be above 0 |
+| `scale` | `0.4` | The logo's longest side, as a share of the picture's short side; above 0 and at most 1 |
 | `corner` | `center` | `center`, `top_left`, `top_right`, `bottom_left` or `bottom_right` |
-| `margin` | `10` | Pixels from the edge, for a corner; must be 0 or more |
+| `margin` | `10` | Pixels from the edge, for a corner; from 0 to 300 |
 
-A missing cover gets `404`, a parameter out of range `400`. The player page asks for `scale=0.20`, `corner=center`, `margin=20`. A mixtape without a cover of its own names `static/images/default_cover.jpg` instead, without a logo.
+A missing cover gets `404`, a parameter out of range `400`, before anything is drawn: the logo is drawn at its full size, so without the limit on `scale` a request could make the server draw an image of any size. The player page asks for `scale=0.20`, `corner=center`, `margin=20`. A mixtape without a cover of its own names `static/images/default_cover.jpg` instead, without a logo.
 
 The picture is made again on every request; nothing is cached.
 
@@ -28,7 +28,8 @@ The picture is made again on every request; nothing is cached.
 
 ## 🧪 Tests {#tests}
 
-`tests/test_images.py`: the picture fits the 1200 × 630 card, and the logo is drawn from the SVG. The route itself, its parameters and its 404 and 400 answers have no test.
+- `tests/test_og_cover.py`: the picture the player page asks for, a missing cover, and every parameter out of range refused before the logo is drawn.
+- `tests/test_images.py`: the picture fits the 1200 × 630 card, and the logo is drawn from the SVG.
 
 ## 🔌 API {#api}
 

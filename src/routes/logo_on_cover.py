@@ -1,4 +1,5 @@
 # utils/og_image.py
+import math
 from io import BytesIO
 from pathlib import Path
 
@@ -7,6 +8,10 @@ from flask import Blueprint, abort, current_app, request, send_file
 from PIL import Image, ImageDraw, ImageFilter
 
 from common.logging import Logger, NullLogger
+
+# The logo at most as large as the picture's short side, and at most this far from its edge
+MAX_LOGO_SCALE = 1.0
+MAX_MARGIN = 300
 
 
 def create_og_cover_blueprint(
@@ -379,10 +384,12 @@ def _validate_query_params(logo_scale: float, corner: str, margin: int) -> None:
     Raises:
         Aborts with a 400 error if any parameter is invalid.
     """
-    if logo_scale <= 0:
-        abort(400, description="Scale must be positive")
-    if margin < 0:
-        abort(400, description="Margin must be non-negative")
+    # The logo is drawn at its full size before it is placed: without a limit, anyone could
+    # make the server draw a logo of any size, as the route needs no login
+    if not (math.isfinite(logo_scale) and 0 < logo_scale <= MAX_LOGO_SCALE):
+        abort(400, description=f"Scale must be above 0 and at most {MAX_LOGO_SCALE}")
+    if not 0 <= margin <= MAX_MARGIN:
+        abort(400, description=f"Margin must be from 0 to {MAX_MARGIN}")
     allowed_corners = {"bottom_right", "bottom_left", "top_right", "top_left", "center"}
     if corner not in allowed_corners:
         abort(400, description=f"Corner must be one of {', '.join(allowed_corners)}")

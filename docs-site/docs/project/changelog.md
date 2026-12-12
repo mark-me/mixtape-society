@@ -24,6 +24,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Saving a mixtape in the editor took its slug as sent, so a request from a logged-in owner with `..` in the slug could overwrite a JSON file outside the mixtapes folder and write a cover next to it. Every mixtape file is now kept in its folder.
 - The cover address `/api/covers/<folder>` could be led out of the music folder with `..` in the folder: anyone, without a login, could then read a cover image or the art in an audio file from any folder the app can read, and have it kept in the cover cache. It now only looks in the music folder.
+- The share picture of a mixtape, `/og/cover/<file>`, drew its logo at any size asked for with `scale`, without a login, so one request could keep the server busy and take a lot of memory. `scale` is now at most 1 and `margin` at most 300; anything else is refused before drawing.
 
 ### 🗑️ Removed
 
