@@ -1,4 +1,5 @@
 import json
+import os
 import posixpath
 import re
 from base64 import b64decode
@@ -62,6 +63,34 @@ class MixtapeManager:
         self.path_cover.mkdir(exist_ok=True)
         self.collection = collection
 
+    @staticmethod
+    def _file_in(folder: Path, slug: str, suffix: str) -> Path | None:
+        """The file of a mixtape in a folder, or None if the slug would lead out of it.
+
+        A slug can come from a request, such as the editor's save. realpath follows '..' and
+        links first, and only a file right in the folder is taken.
+
+        Args:
+            folder: The mixtapes folder, or its covers folder.
+            slug: The mixtape's slug.
+            suffix: ".json" or ".jpg".
+
+        Returns:
+            Path | None: The file, which need not exist yet.
+        """
+        root = os.path.realpath(folder)
+        path = os.path.realpath(os.path.join(root, f"{slug}{suffix}"))
+        # startswith is the check CodeQL knows; dirname keeps out a file in a folder below
+        if not path.startswith(root + os.sep) or os.path.dirname(path) != root:
+            return None
+        return Path(path)
+
+    def _json_file(self, slug: str) -> Path:
+        """The JSON file of a mixtape; FileNotFoundError if the slug would lead out of the folder."""
+        if (path := self._file_in(self.path_mixtapes, slug, ".json")) is None:
+            raise FileNotFoundError(f"Mixtape with slug '{slug}' not found.")
+        return path
+
     def _sanitize_title(self, title: str) -> str:
         """Convert title to a URL-safe slug."""
         # Convert to lowercase
@@ -101,7 +130,7 @@ class MixtapeManager:
         slug = base_slug
         counter = 1
         while True:
-            json_path = self.path_mixtapes / f"{slug}.json"
+            json_path = self._json_file(slug)
             if not json_path.exists() or (current_slug and slug == current_slug):
                 return slug
             slug = f"{base_slug}-{counter}"
@@ -210,7 +239,7 @@ class MixtapeManager:
         Raises:
             FileNotFoundError: If a mixtape with the given slug does not exist.
         """
-        old_json_path = self.path_mixtapes / f"{slug}.json"
+        old_json_path = self._json_file(slug)
         if not old_json_path.exists():
             raise FileNotFoundError(f"Mixtape with slug '{slug}' not found.")
 
@@ -281,7 +310,7 @@ class MixtapeManager:
         Returns:
             str: The slug under which the mixtape was saved.
         """
-        json_path = self.path_mixtapes / f"{slug}.json"
+        json_path = self._json_file(slug)
 
         if cover_value := mixtape_data.pop("cover", None):
             if cover_value.startswith("data:image"):
@@ -343,7 +372,9 @@ class MixtapeManager:
                 image = image.convert("RGB")
 
             image = self._cover_resize(image=image)
-            file_cover = self.path_cover / f"{slug}.jpg"
+            file_cover = self._file_in(self.path_cover, slug, ".jpg")
+            if file_cover is None:
+                return None
             image.save(file_cover, "JPEG", quality=95, optimize=True)
             return f"covers/{file_cover.name}"
         except Exception as e:
@@ -380,11 +411,12 @@ class MixtapeManager:
         Args:
             slug (str): The slug of the mixtape to delete.
         """
-        json_path = self.path_mixtapes / f"{slug}.json"
-        json_path.unlink(missing_ok=True)
-
-        cover_path = self.path_cover / f"{slug}.jpg"
-        cover_path.unlink(missing_ok=True)
+        for path in (
+            self._file_in(self.path_mixtapes, slug, ".json"),
+            self._file_in(self.path_cover, slug, ".jpg"),
+        ):
+            if path is not None:
+                path.unlink(missing_ok=True)
 
     def shared_track_paths(self) -> frozenset[str]:
         """
@@ -431,7 +463,9 @@ class MixtapeManager:
         Returns:
             dict | None: As sharing.share_state gives it, or None if there is no such mixtape.
         """
-        path = self.path_mixtapes / f"{slug}.json"
+        path = self._file_in(self.path_mixtapes, slug, ".json")
+        if path is None:
+            return None
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -528,8 +562,8 @@ class MixtapeManager:
         Returns:
             dict | None: The validated and normalized mixtape data, or None if the mixtape is missing or invalid.
         """
-        path = self.path_mixtapes / f"{slug}.json"
-        if not path.exists():
+        path = self._file_in(self.path_mixtapes, slug, ".json")
+        if path is None or not path.exists():
             return None
 
         try:
