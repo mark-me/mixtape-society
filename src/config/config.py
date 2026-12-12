@@ -72,9 +72,6 @@ class BaseConfig:
     HELP_DIR = Path(os.getenv("HELP_DIR", BASE_DIR.parent / "docs-site" / "site"))
 
     # Audio caching settings
-    AUDIO_CACHE_ENABLED = True
-    AUDIO_CACHE_DEFAULT_QUALITY = "medium"
-    AUDIO_CACHE_MAX_WORKERS = 4
     AUDIO_CACHE_PRECACHE_ON_UPLOAD = True
     # Every quality the player offers but the original, so each plays at the even volume.
     # "cassette" is the tape sound of the player's cassette mode. Per track they are made in
