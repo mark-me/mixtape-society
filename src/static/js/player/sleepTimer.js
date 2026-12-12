@@ -228,11 +228,10 @@ function stopPlayback() {
     
     const player = document.getElementById('main-player');
     // While casting the page's own player is silent and paused: the cast device plays
-    const casting = isCasting();
-    const playing = casting ? isCastPlaying() : (player && !player.paused);
+    const playing = isCasting() ? isCastPlaying() : (player && !player.paused);
     
     const stop = () => {
-        if (casting) {
+        if (isCasting()) {
             castPause();
         } else if (player) {
             player.pause();
@@ -242,17 +241,38 @@ function stopPlayback() {
     };
     
     if (sleepTimerState.waitForTrackEnd && playing) {
-        // Wait for track to end: on the cast device, until it moves on to the next track
-        const target = casting ? document : player;
-        const event = casting ? 'cast-track-changed' : 'ended';
-        target.addEventListener(event, stop, { once: true });
-        cancelTrackEndWait = () => target.removeEventListener(event, stop);
+        cancelTrackEndWait = waitForTrackEnd(player, stop);
         stoppingAtTrackEnd = true;
         
         showInfoToast('Waiting for current track to finish...', { duration: 3000 });
     } else {
         stop();
     }
+}
+
+/**
+ * Calls stop when the track playing now ends: on the cast device, when it moves on to the
+ * next track; on the page, when its player ends. When casting starts or stops during the
+ * wait, the wait moves along with the music.
+ * @returns {Function} Takes the wait away
+ */
+function waitForTrackEnd(player, stop) {
+    let unlisten = () => {};
+    const follow = () => {
+        unlisten();
+        const target = isCasting() ? document : player;
+        const event = isCasting() ? 'cast-track-changed' : 'ended';
+        target.addEventListener(event, stop, { once: true });
+        unlisten = () => target.removeEventListener(event, stop);
+    };
+    follow();
+    document.addEventListener('cast-started', follow);
+    document.addEventListener('cast-ended', follow);
+    return () => {
+        unlisten();
+        document.removeEventListener('cast-started', follow);
+        document.removeEventListener('cast-ended', follow);
+    };
 }
 
 /**
