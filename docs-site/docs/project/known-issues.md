@@ -18,7 +18,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | The sleep timer doesn't stop a Chromecast. While casting the local player is paused, so the timer "stops" a player that is already silent. | Medium | A listener who falls asleep while casting finds the music still playing. | [Sleep timer](../development/audio-playback/frontend/sleep-timer.md#gaps) |
-| Cancelling the sleep timer while it waits for the end of a track leaves that wait in place. | Medium | Playback still stops at the end of the track after the listener cancelled the timer, and the crossfade into the next track stays off. | [Sleep timer](../development/audio-playback/frontend/sleep-timer.md#gaps) |
 | The player exports a Media Session helper that nothing calls; three other files set the state themselves. | Low | None for listeners. Developers find two ways to do one thing. | [Player utilities](../development/audio-playback/frontend/player-utilities.md) |
 | A toast asked for while another is closing can be shown next to the next one, and then stays on screen. A PWA toast drops the toast it replaces. | Low | A message in the player or the share dialog that doesn't go away, or one that is never seen. | [Toast system](../development/web-application/ui-components/toast-system.md#gaps) |
 
