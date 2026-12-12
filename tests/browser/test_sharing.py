@@ -170,3 +170,56 @@ def test_a_gift_opened_before_is_not_shown_once_the_link_is_withdrawn(
         listener_context.close()
         # The other tests share this mixtape: it is shared without an end again
         owner.request.post(f"{app_url}/mixtapes/sharing/{SLUG}", data={"term": "forever"})
+
+
+# A share menu of the device's own, as phones have: keeps what it was asked to share, or closes
+# without a choice, as when the owner changes their mind
+SHARE_MENU = """
+window.__shared = [];
+Object.defineProperty(navigator, 'share', {
+    value: async (data) => {
+        window.__shared.push(data);
+        if (window.__closeShareMenu) throw new DOMException('Share canceled', 'AbortError');
+    },
+    configurable: true,
+});
+"""
+
+
+def test_the_share_menu_shares_the_link_or_the_gift(owner: Page, app_url: str):
+    owner.add_init_script(SHARE_MENU)
+    owner.reload()
+    open_share_dialog(owner)
+    owner.click("#qr-native-share-btn")
+    owner.wait_for_function("() => window.__shared.length === 1")
+
+    owner.click("#gift-share-tab")
+    owner.fill("#gift-receiver-name-modal", "Sam")
+    owner.click("#qr-native-share-btn")
+    owner.wait_for_function("() => window.__shared.length === 2")
+
+    shared = owner.evaluate("() => window.__shared")
+    assert shared[0] == {"url": f"{app_url}/play/share/{SLUG}"}
+    assert "/play/gift-playful/" in shared[1]["url"] and "to=Sam" in shared[1]["url"]
+    # The same links Copy Link gives
+    assert copied_link(owner) == shared[1]["url"]
+
+
+def test_closing_the_share_menu_without_a_choice_shows_no_error(owner: Page):
+    owner.add_init_script(SHARE_MENU + "window.__closeShareMenu = true;")
+    owner.reload()
+    open_share_dialog(owner)
+    owner.click("#qr-native-share-btn")
+    owner.wait_for_function("() => window.__shared.length === 1")
+
+    owner.wait_for_timeout(300)
+    expect(owner.locator("#toast-container .toast")).to_have_count(0)
+
+
+def test_without_a_share_menu_the_dialog_offers_only_its_own_buttons(owner: Page):
+    owner.add_init_script("delete Navigator.prototype.share; delete navigator.share;")
+    owner.reload()
+    open_share_dialog(owner)
+
+    expect(owner.locator("#qr-copy-link-btn")).to_be_visible()
+    expect(owner.locator("#qr-native-share-btn")).to_be_hidden()

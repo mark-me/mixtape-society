@@ -357,6 +357,17 @@ function setupModalControls(modal, getSlugFn) {
         });
     }
     
+    const shareMenuBtn = document.getElementById('qr-native-share-btn');
+    if (shareMenuBtn && typeof navigator.share === 'function') {
+        shareMenuBtn.hidden = false;
+        shareMenuBtn.addEventListener('click', async () => {
+            const slug = getCurrentSlug(getSlugFn);
+            if (slug) {
+                await openShareMenu(slug, currentShareMode);
+            }
+        });
+    }
+
     const copyLinkBtn = document.getElementById('qr-copy-link-btn');
     if (copyLinkBtn) {
         copyLinkBtn.addEventListener('click', async () => {
@@ -626,23 +637,41 @@ async function downloadQRCode(slug, mode) {
 }
 
 /**
- * Copy share link to clipboard
+ * The link to share: the player page, or the gift as the gift tab sets it up
  */
-async function copyShareLink(slug, mode) {
+function shareLink(slug, mode) {
     const encodedSlug = encodeURIComponent(slug);
-    let shareUrl;
-    
     if (mode === 'gift') {
         // Get current style from form (in case user changed it after generating QR)
         const currentStyle = getSelectedGiftStyle();
         const baseUrl = `${window.location.origin}/play/gift-${currentStyle}/${encodedSlug}`;
-        
         const params = giftParams();
-        shareUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
-    } else {
-        shareUrl = `${window.location.origin}/play/share/${encodedSlug}`;
+        return params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
     }
-    
+    return `${window.location.origin}/play/share/${encodedSlug}`;
+}
+
+/**
+ * Open the device's own share menu with the link. A chat app shows the mixtape's title and cover
+ * from the page's link preview.
+ */
+async function openShareMenu(slug, mode) {
+    try {
+        await navigator.share({ url: shareLink(slug, mode) });
+    } catch (error) {
+        // Closing the menu without choosing an app is no error
+        if (error.name === 'AbortError') return;
+        console.warn('Share menu failed:', error);
+        showToast('Could not open the share menu. Copy the link instead', 'danger');
+    }
+}
+
+/**
+ * Copy share link to clipboard
+ */
+async function copyShareLink(slug, mode) {
+    const shareUrl = shareLink(slug, mode);
+
     try {
         await navigator.clipboard.writeText(shareUrl);
         const message = mode === 'gift' ? 'Gift link copied to clipboard!' : 'Link copied to clipboard!';
