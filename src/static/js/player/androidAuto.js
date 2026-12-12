@@ -9,14 +9,6 @@
 // This prevents duplicates while allowing reattachment to new elements
 let listenersAttachedTo = null;
 
-const ANDROID_AUTO_ARTWORK_SIZES = [
-    { size: '96x96', type: 'image/jpeg' },    // Required minimum
-    { size: '128x128', type: 'image/jpeg' },  // Recommended
-    { size: '192x192', type: 'image/jpeg' },  // Optimal
-    { size: '256x256', type: 'image/jpeg' },  // High quality
-    { size: '512x512', type: 'image/jpeg' }   // Maximum
-];
-
 /**
  * Detect Android Auto connection
  */
@@ -46,8 +38,8 @@ export function setupAndroidAutoMediaSession(metadata, playerControls, audioElem
 
     console.log('🚗 Setting up Android Auto Media Session');
 
-    // 1. Set metadata with optimized artwork
-    const artwork = prepareArtwork(metadata.artwork);
+    // 1. Set metadata, with the cover in each size extractMetadataFromDOM asked for
+    const artwork = metadata.artwork || [];
 
     navigator.mediaSession.metadata = new MediaMetadata({
         title: metadata.title || 'Unknown Track',
@@ -69,26 +61,6 @@ export function setupAndroidAutoMediaSession(metadata, playerControls, audioElem
     setupAudioEventListeners(audioElement);
 
     console.log('✅ Android Auto Media Session ready');
-}
-
-/**
- * Prepare artwork in multiple sizes for Android Auto
- */
-function prepareArtwork(originalArtwork) {
-    if (!originalArtwork || originalArtwork.length === 0) {
-        return [];
-    }
-
-    // Get the first artwork URL
-    const artworkUrl = originalArtwork[0].src;
-
-    // Android Auto requires multiple sizes
-    // Return same image at different declared sizes
-    return ANDROID_AUTO_ARTWORK_SIZES.map(spec => ({
-        src: artworkUrl,
-        sizes: spec.size,
-        type: spec.type
-    }));
 }
 
 /**
