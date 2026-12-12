@@ -80,9 +80,6 @@ nav = [
       ] },
       { "Android Auto" = [
         { "Integration Overview" = "development/device-integration/android-auto/index.md" },
-        { "Frontend Implementation" = "development/device-integration/android-auto/frontend.md" },
-        { "Backend Implementation" = "development/device-integration/android-auto/backend.md" },
-        { "Testing Guide" = "development/device-integration/android-auto/testing.md" },
       ] },
     ] },
     { "Media Assets" = [

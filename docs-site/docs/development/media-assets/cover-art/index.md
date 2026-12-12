@@ -373,7 +373,7 @@ def serve_cover_by_size(release_dir_encoded):
 
 - [Cover Art Routes](routes.md) - HTTP endpoint documentation
 - [Playback Routes](../../audio-playback/backend/audio-streaming.md) - Audio streaming context
-- [Android Auto](../../device-integration/android-auto/backend.md)
+- [Android Auto](../../device-integration/android-auto/index.md#artwork)
 
 ---
 

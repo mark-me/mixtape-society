@@ -12,7 +12,7 @@ icon: lucide/wrench
 
 `detectiOS()` and `detectAndroid()` read the user agent and return `null` on other devices. On a match they return the system version, whether it supports the Media Session (iOS 15 and up, Android 5 and up) and whether the page runs as an installed app. `detectAndroid()` also sets `isAndroidAuto` when the user agent mentions a vehicle or automotive system. `logDeviceInfo()` writes what it found to the console when the player starts.
 
-The player uses the result to pick a Media Session: on any Android device it calls `setupAndroidAutoMediaSession()` from `androidAuto.js` (see [Android Auto](../../device-integration/android-auto/frontend.md)), on iOS and desktop browsers `setupLocalMediaSession()` from this module.
+The player uses the result to pick a Media Session: on any Android device it calls `setupAndroidAutoMediaSession()` from `androidAuto.js` (see [Android Auto](../../device-integration/android-auto/index.md)), on iOS and desktop browsers `setupLocalMediaSession()` from this module.
 
 ## The local player while casting
 
