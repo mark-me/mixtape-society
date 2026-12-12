@@ -363,63 +363,6 @@ class AudioCache:
             # Clean up the partial file, whatever stopped the job
             partial_path.unlink(missing_ok=True)
 
-    def get_cached_or_original(
-        self, original_path: Path, quality: QualityLevel = "medium"
-    ) -> Path:
-        """
-        Get the cached version if available, otherwise return original path.
-
-        This method does NOT generate a cache if it doesn't exist.
-        Use transcode_file() for that purpose.
-
-        Args:
-            original_path: Path to the original audio file.
-            quality: Quality level to retrieve.
-
-        Returns:
-            Path to cached version if available, otherwise original path.
-        """
-        if quality == "original" or not self.should_transcode(original_path, quality):
-            return original_path
-
-        cache_path = self.get_cache_path(original_path, quality)
-
-        return cache_path if self.is_cached(original_path, quality) else original_path
-
-    def precache_file(
-        self,
-        original_path: Path,
-        qualities: list[QualityLevel] = None
-    ) -> dict[QualityLevel, Path]:
-        """
-        Pre-generate cached versions at multiple quality levels.
-
-        Args:
-            original_path: Path to the original audio file.
-            qualities: List of quality levels to generate. Defaults to ["medium"].
-
-        Returns:
-            Dictionary mapping quality levels to their cached paths.
-        """
-        if qualities is None:
-            qualities = ["medium"]
-
-        results = {}
-
-        for quality in qualities:
-            if quality == "original":
-                results[quality] = original_path
-                continue
-
-            try:
-                cached_path = self.transcode_file(original_path, quality)
-                results[quality] = cached_path
-            except Exception as e:
-                self.logger.error(f"Failed to precache {quality} version: {e}")
-                results[quality] = original_path
-
-        return results
-
     def get_cache_size(self) -> int:
         """
         Calculate total size of the cache directory in bytes.

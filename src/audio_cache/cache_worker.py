@@ -75,48 +75,6 @@ class CacheWorker:
 
         return results
 
-    def cache_mixtape(
-        self,
-        track_paths: list[Path],
-        qualities: list[QualityLevel] = None,
-        progress_callback: Callable[[int, int], None] | None = None,
-    ) -> dict[str, dict]:
-        """
-        Cache all audio files in a mixtape.
-
-        Args:
-            track_paths: List of paths to audio files in the mixtape.
-            qualities: Quality levels to cache. Defaults to ["medium"].
-            progress_callback: Optional callback function(current, total) for progress updates.
-
-        Returns:
-            Dictionary with results for each file.
-        """
-        if qualities is None:
-            qualities = ["medium"]
-
-        total_files = len(track_paths)
-        results = {}
-
-        self.logger.debug(
-            f"Starting cache generation for {total_files} tracks at {qualities} quality levels"
-        )
-
-        for idx, file_path in enumerate(track_paths, 1):
-            if not any(self.audio_cache.should_transcode(file_path, q) for q in qualities):
-                self.logger.debug(f"Skipping {file_path.name} (no transcoding needed)")
-                results[str(file_path)] = {"skipped": True}
-                continue
-
-            file_results = self.cache_single_file(file_path, qualities)
-            results[str(file_path)] = file_results
-
-            if progress_callback:
-                progress_callback(idx, total_files)
-
-        self.logger.debug(f"Cache generation complete for {total_files} tracks")
-        return results
-
     def cache_mixtape_async(
         self,
         track_paths: list[Path],
@@ -203,27 +161,6 @@ class CacheWorker:
         self.logger.debug(f"Parallel cache generation complete for {total_files} tracks")
         return results
 
-    def verify_mixtape_cache(
-        self, track_paths: list[Path], quality: QualityLevel = "medium"
-    ) -> dict[str, bool]:
-        """
-        Verify which tracks in a mixtape have valid cached versions.
-
-        Args:
-            track_paths: List of paths to audio files in the mixtape.
-            quality: Quality level to check.
-
-        Returns:
-            Dictionary mapping file paths to cache availability status.
-        """
-        results = {
-            str(path): (
-                self.audio_cache.is_cached(path, quality) if self.audio_cache.should_transcode(path, quality) else True
-            )
-            for path in track_paths
-        }
-        return results
-
     def regenerate_outdated_cache(
         self, track_paths: list[Path], qualities: list[QualityLevel] = None
     ) -> dict[str, dict]:
@@ -278,7 +215,6 @@ def schedule_mixtape_caching(
     audio_cache: AudioCache,
     logger: Logger | None = None,
     qualities: list[QualityLevel] = None,
-    async_mode: bool = True,
     progress_callback: Callable[[int, int], None] | None = None,
 ) -> dict:
     """
@@ -290,7 +226,6 @@ def schedule_mixtape_caching(
         audio_cache: AudioCache instance.
         logger: Optional logger.
         qualities: Quality levels to cache. Defaults to ["medium"].
-        async_mode: If True, use parallel processing.
         progress_callback: Optional callback function(current, total) for progress updates.
 
     Returns:
@@ -313,7 +248,4 @@ def schedule_mixtape_caching(
     # Create worker and cache files
     worker = CacheWorker(audio_cache, logger)
 
-    if async_mode:
-        return worker.cache_mixtape_async(valid_paths, qualities, progress_callback)
-    else:
-        return worker.cache_mixtape(valid_paths, qualities, progress_callback)
+    return worker.cache_mixtape_async(valid_paths, qualities, progress_callback)

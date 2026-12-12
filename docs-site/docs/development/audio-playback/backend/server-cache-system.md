@@ -27,10 +27,6 @@ A version counts as made (`is_cached`) when its file exists and is newer than th
 
 `clear_cache()` deletes every version, or with `older_than_days` only older ones; `.part` files left by a stopped job go once they are an hour old. `get_cache_size()` adds up the files. The owner reaches both through the [admin endpoints](quality-caching.md#admin-endpoints).
 
-## ⚠️ Known gaps {#gaps}
-
-- `AudioCache.get_cached_or_original()`, `AudioCache.precache_file()`, `CacheWorker.verify_mixtape_cache()` and `CacheWorker.cache_mixtape()` (the one-at-a-time path of `schedule_mixtape_caching()` with `async_mode=False`) are called by nothing.
-
 ## 🧪 Tests {#tests}
 
 `tests/test_even_volume.py` and `tests/test_cassette.py` make versions with ffmpeg: the level, the bitrate, the temporary files, and making missing versions at startup.

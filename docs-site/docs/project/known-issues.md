@@ -49,5 +49,4 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | ----- | ---- | ------ | ---- |
 | The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
 | The configuration page gives the wrong default for `DATA_ROOT`. | Low | A developer looks for the data in the wrong folder. | [Configuration](../development/configuration.md) |
-| Code nothing calls: bulk edit mode and the full-text bootstrap in the indexer, four audio cache methods, and `src/corrupt_db.py`, a script that breaks the database at a path on one machine. | Low | None for you. Developers read code that does nothing, and the script could break a database by accident. | [Creating the database](../development/music-collection/loading.md#gaps), [Audio caching](../development/audio-playback/backend/server-cache-system.md#gaps) |
 | No test covers saving a mixtape, its slug, or reading it with the collection's tags. | Low | A change there can break without a test noticing. | [Mixtape Manager](../development/mixtape-system/manager-backend.md#gaps) |
