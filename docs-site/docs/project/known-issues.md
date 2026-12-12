@@ -37,7 +37,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The player page names a relative address as the preview picture of a mixtape without a cover, and has the Twitter card tags twice. | Low | A shared link to such a mixtape may show no picture in a chat app. | [Open Graph](../development/media-assets/opengraph.md#gaps) |
 
 ## ⚙️ Running and developing the app {#running}
 

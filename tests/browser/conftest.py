@@ -49,6 +49,8 @@ from playwright.sync_api import Error, Page, sync_playwright
 REPO = Path(__file__).resolve().parents[2]
 PASSWORD = "browser-test-password"
 SLUG = "browser-test"
+# Where the app under test keeps its data, once app_url has started it
+APP_DATA: dict[str, Path] = {}
 # Long enough for a crossfade (a quarter of the track) to begin well before the end: Firefox
 # without a sound card, as in CI, skips the last two seconds or so of a track
 SECONDS = 16
@@ -135,6 +137,7 @@ def _wait_for_mixtape(url: str, server: subprocess.Popen, log: Path) -> None:
 def app_url(tmp_path_factory) -> str:
     root = tmp_path_factory.mktemp("browser")
     music, data = root / "music", root / "data"
+    APP_DATA["root"] = data
     tracks = _make_tracks(music / "Tester" / "Browser Album")
     _make_search_album(music / "Owl" / "Night Songs")
     (data / "mixtapes" / "covers").mkdir(parents=True)
