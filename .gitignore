@@ -25,3 +25,6 @@ collection-data
 
 # Traces of browser tests that failed
 test-results/
+
+# The browser tests' copies of CDN files keep the CDN's paths, dist/ included
+!tests/browser/cdn/**/dist/
