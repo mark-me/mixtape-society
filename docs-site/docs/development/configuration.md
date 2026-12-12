@@ -43,10 +43,6 @@ Set in the code, not by a variable:
 
 The session cookie is signed with a key made from `DATA_ROOT/session_key`, a random key made at the first start, and the password (`derive_session_key` in `src/auth.py`). Changing the password or deleting the file logs everyone out.
 
-## ⚠️ Known gaps {#gaps}
-
-- `AUDIO_CACHE_ENABLED`, `AUDIO_CACHE_DEFAULT_QUALITY` and `AUDIO_CACHE_MAX_WORKERS` are read by nothing.
-
 ## 🧪 Tests {#tests}
 
 `tests/test_config.py` checks that each configuration works out its paths from its own `DATA_ROOT`, so `TestConfig` writes only in its own data folder. The tests themselves don't use `TestConfig`: `tests/conftest.py` sets `APP_ENV=development` with folders of its own.
