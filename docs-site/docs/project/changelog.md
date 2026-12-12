@@ -28,6 +28,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🗑️ Removed
 
+- The address `/mixtapes/play/<slug>`, which sent the owner on to the player page: no page linked to it. The player page is at `/play/share/<slug>`
 - The cover address by folder, `/api/covers/<folder>?size=<size>`: nothing in the app used it. Covers stay at `/covers/<file>`, in the same sizes
 
 - The Gift tab no longer offers "Show full tracklist after unwrapping": it changed nothing, as a gift always opens the player with its tracklist
