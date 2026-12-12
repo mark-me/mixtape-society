@@ -38,6 +38,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - A QR code link with a `size` that is no whole number, such as `?size=abc`, gave a server error; it gives the code in its usual size now
 - The editor's search sometimes matched letters inside a word, such as `se` in *Browser*: an album could then show up in place of the track you looked for, while the same letters found nothing in another search. The search now finds words by how they start, and marks and counts only those matches
 - In a large library, the editor's search could miss tracks while you typed on: `sec` typed after `se` found less than `sec` typed at once. Each search now looks through the whole library
+- The editor's search found nothing for a name typed without its accents, such as `beyonce` for *Beyoncé*; accents don't count now, and the match is marked
 
 - Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
 

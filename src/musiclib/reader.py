@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 import re
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 import sqlite3
@@ -903,6 +904,31 @@ class MusicCollection:
         return tracks
 
     @staticmethod
+    def _fold_with_origins(text: str) -> tuple[str, list[int]]:
+        """``text`` in lower case and without accents, as the search index compares it.
+
+        The index (``remove_diacritics``) finds "Beyoncé" for "beyonce", so scoring, marking
+        and counting compare folded text too.
+
+        Returns:
+            tuple[str, list[int]]: The folded text, and for each of its characters the index
+                of the character in ``text`` it comes from, for marking the original.
+        """
+        folded: list[str] = []
+        origins: list[int] = []
+        for index, char in enumerate(text):
+            for part in unicodedata.normalize("NFD", char.lower()):
+                if not unicodedata.combining(part):
+                    folded.append(part)
+                    origins.append(index)
+        return "".join(folded), origins
+
+    @classmethod
+    def _fold(cls, text: str) -> str:
+        """``text`` in lower case and without accents, as the search index compares it."""
+        return cls._fold_with_origins(text)[0]
+
+    @staticmethod
     def _word_start(term: str) -> str:
         """A regular expression for ``term`` at the start of a word.
 
@@ -927,12 +953,12 @@ class MusicCollection:
         if not text or not terms:
             return 0
 
-        text_l = text.lower()
+        text_l = self._fold(text)
         best = 0
         matched_terms = 0
 
         for term in terms:
-            term_l = term.lower()
+            term_l = self._fold(term)
             term_matched = False
 
             if text_l == term_l:
