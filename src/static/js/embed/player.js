@@ -26,12 +26,20 @@ function showPlaying(playing) {
     playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
 
+function showTrack() {
+    const track = tracks[current];
+    if (track) now.textContent = `${track.dataset.title} – ${track.dataset.artist}`;
+}
+
 function playFailed(error) {
     // Another track chosen before this one started: not a failure
     if (error?.name === 'AbortError') return;
     console.warn('Play failed:', error);
+    // Firefox without a sound card reports an error of its audio output and plays on: a player
+    // that isn't paused and has data to play hasn't failed. A track the server refused has none.
+    if (!audio.paused && audio.readyState > HTMLMediaElement.HAVE_NOTHING) return;
     now.textContent = "This track can't be played now";
-    // Firefox fires play before the track fails to load, and no pause after it
+    // Firefox fires play before a track fails to load, and no pause after it
     showPlaying(false);
 }
 
@@ -40,7 +48,7 @@ function play(index) {
     current = index;
     const track = tracks[index];
     tracks.forEach((item, i) => item.classList.toggle('active', i === index));
-    now.textContent = `${track.dataset.title} – ${track.dataset.artist}`;
+    showTrack();
     audio.src = track.dataset.src;
     audio.play().catch(playFailed);
 }
@@ -64,6 +72,11 @@ tracks.forEach((track, index) => track.addEventListener('click', () => {
 }));
 
 audio.addEventListener('play', () => showPlaying(true));
+// Playing after all, also after a failure was shown
+audio.addEventListener('playing', () => {
+    showPlaying(true);
+    showTrack();
+});
 audio.addEventListener('pause', () => showPlaying(false));
 // On to the next track; after the last one the player stops. The browser fires pause before
 // ended, so the play button is back to Play then. An ended that arrives after the listener chose
