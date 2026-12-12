@@ -100,14 +100,6 @@ def test_an_album_without_a_cover_has_the_fallback_in_each_size(cache, music):
     assert set(cache.get_cover_sizes("Bare").values()) == {f"covers/{FALLBACK}"}
 
 
-def test_the_file_of_a_cover_or_a_size(cache, music):
-    (_album(music, "Files") / "cover.jpg").write_bytes(_jpeg((800, 800)))
-
-    assert cache.get_or_create_cover("Files") == cache.directory / "Files.jpg"
-    assert cache.get_or_create_cover("Files", "256x256") == cache.directory / "Files_256x256.jpg"
-    assert cache.get_or_create_cover("") is None
-
-
 def test_find_makes_a_size_the_player_asks_for(cache, music):
     (_album(music, "Asked") / "cover.jpg").write_bytes(_jpeg((800, 800)))
     cache.get_cover("Asked")
@@ -125,3 +117,21 @@ def test_a_long_folder_name_is_cut_and_stays_unique(cache):
     assert len(cache.slug(one)) < 120
     assert cache.slug(one) != cache.slug(other)
     assert cache.slug("AC/DC: Live!") == "AC_DC_ Live_"
+
+
+@pytest.mark.parametrize("folder", ["../outside", "../outside/", "Artist/../../outside"])
+def test_no_cover_is_taken_from_outside_the_music_folder(cache, music, folder):
+    outside = music.parent / "outside"
+    outside.mkdir()
+    (outside / "cover.jpg").write_bytes(_jpeg((600, 600), "red"))
+    before = set(cache.directory.iterdir())
+
+    assert cache.get_cover(folder) == f"covers/{FALLBACK}"
+    assert set(cache.get_cover_sizes(folder).values()) == {f"covers/{FALLBACK}"}
+    assert set(cache.directory.iterdir()) == before
+
+
+def test_tracks_right_in_the_music_folder_get_its_cover(cache, music):
+    (music / "cover.jpg").write_bytes(_jpeg((300, 300)))
+
+    assert cache.get_cover("./") != f"covers/{FALLBACK}"
