@@ -12,6 +12,7 @@ set -euo pipefail
 
 release="${1:?Name the release, such as v0.12.0}"
 ref="${2:-$release}"
+[[ "$release" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release name: $release" >&2; exit 1; }
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 worktree="$(mktemp -d)/release"
 

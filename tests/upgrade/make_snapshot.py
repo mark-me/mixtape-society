@@ -20,6 +20,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -29,6 +30,9 @@ import time
 from pathlib import Path
 
 OUT = Path(sys.argv[1]).resolve()
+# Only ever a release's own folder in tests/upgrade: the folder is replaced as a whole
+if OUT.parent != Path(__file__).resolve().parent or not re.fullmatch(r"v\d+\.\d+\.\d+", OUT.name):
+    sys.exit(f"Not a release folder in tests/upgrade: {OUT}")
 PASSWORD = "upgrade-snapshot"
 WORK = Path(tempfile.mkdtemp(prefix="upgrade-snapshot-"))
 MUSIC = WORK / "music"
@@ -151,23 +155,30 @@ def main() -> None:
         ]
     expected["preferences"] = chosen
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
-    shutil.copytree(MUSIC, OUT / "music")
+    # Written beside the folder first, so a run that stops halfway leaves the old snapshot whole
+    new = OUT.with_name(f".{OUT.name}.new")
+    shutil.rmtree(new, ignore_errors=True)
+    new.mkdir()
+    shutil.copytree(MUSIC, new / "music")
     # The audio cache is the app's own work, made again from the music; logs aren't data; the
     # session key is a secret, which a new one replaces (the owner logs in again); the database
     # is copied whole below, as part of it may still be in its write-ahead log
     shutil.copytree(
         DATA,
-        OUT / "data",
+        new / "data",
         ignore=shutil.ignore_patterns("cache", "logs", "*.log", "session_key", "*.db", "*.db-*"),
     )
     for database in DATA.glob("*.db"):
-        with sqlite3.connect(database) as source, sqlite3.connect(OUT / "data" / database.name) as copy:
+        with sqlite3.connect(database) as source, sqlite3.connect(new / "data" / database.name) as copy:
             source.backup(copy)
-    (OUT / "backup.zip").write_bytes(backup.data)
-    (OUT / "expected.json").write_text(json.dumps(expected, indent=2, ensure_ascii=False) + "\n")
+    (new / "backup.zip").write_bytes(backup.data)
+    (new / "expected.json").write_text(json.dumps(expected, indent=2, ensure_ascii=False) + "\n")
+    old = OUT.with_name(f".{OUT.name}.old")
+    shutil.rmtree(old, ignore_errors=True)
+    if OUT.exists():
+        OUT.rename(old)
+    new.rename(OUT)
+    shutil.rmtree(old, ignore_errors=True)
     print(f"Snapshot written to {OUT}", flush=True)
 
 
