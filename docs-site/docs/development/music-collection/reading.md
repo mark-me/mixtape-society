@@ -49,10 +49,6 @@ So a match on an artist doesn't also list each of its albums and tracks. An albu
 - **Reasons**: an artist says how many of its albums and tracks match the search too (`"1 matching album"`, `"5 matching tracks"`), an album how many of its tracks; a count of 0 gives no reason, and a track has none (`_count_reason()`).
 - **Details later**: an artist or album comes without its albums or tracks. The editor fetches them when the owner opens it, with `get_artist_details()` and `get_album_details()`.
 
-## ⚠️ Known gaps {#gaps}
-
-Results carry `click_query`, `artist_click_query`, `clickable` and `load_on_demand`, which the editor doesn't read; `click_query` for an album is `release_dir:…`, a tag the query doesn't know.
-
 ## 🧪 Tests {#tests}
 
 - `tests/test_search.py`: matching by the start of words, marking, accents, escaped names, the reasons, and a longer query finding what the whole word finds.
