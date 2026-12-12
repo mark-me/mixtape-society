@@ -51,3 +51,14 @@ def test_a_track_the_browser_dropped_is_downloaded_again(page: Page, app_url: st
     page.reload()
 
     expect(button).to_have_attribute("data-state", "download", timeout=15_000)
+
+
+def test_the_play_button_stays_where_it_is_when_the_download_button_shows(page: Page, app_url: str):
+    page.goto(f"{app_url}/play/share/{SLUG}")
+    play = page.locator("#big-play-btn")
+    expect(play).to_be_enabled()
+    before = play.bounding_box()
+
+    expect(page.locator("#download-mixtape-btn")).to_be_visible(timeout=15_000)
+
+    assert play.bounding_box() == before

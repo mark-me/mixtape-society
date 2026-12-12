@@ -18,24 +18,6 @@ const ANDROID_AUTO_ARTWORK_SIZES = [
 ];
 
 /**
- * Detect Android Auto connection
- */
-export function isAndroidAutoConnected() {
-    // Android Auto sets specific user agent strings
-    const ua = navigator.userAgent.toLowerCase();
-    const isAndroidAuto = ua.includes('android') && (
-        ua.includes('vehicle') ||
-        ua.includes('automotive') ||
-        document.referrer.includes('android-auto')
-    );
-
-    // Also check for Android Auto specific APIs
-    const hasAutoAPIs = 'getInstalledRelatedApps' in navigator;
-
-    return isAndroidAuto || hasAutoAPIs;
-}
-
-/**
  * Setup comprehensive Media Session for Android Auto
  */
 export function setupAndroidAutoMediaSession(metadata, playerControls, audioElement) {
@@ -244,46 +226,4 @@ function setupAudioEventListeners(audioElement) {
     audioElement.addEventListener('ratechange', () => {
         updatePositionState(audioElement);
     });
-}
-
-/**
- * Clear Media Session (when switching modes, e.g., to Chromecast)
- */
-export function clearAndroidAutoMediaSession() {
-    if (!('mediaSession' in navigator)) return;
-
-    console.log('🚗 Clearing Android Auto Media Session');
-
-    navigator.mediaSession.playbackState = 'none';
-    navigator.mediaSession.metadata = null;
-
-    const actions = [
-        'play', 'pause', 'stop',
-        'previoustrack', 'nexttrack',
-        'seekbackward', 'seekforward', 'seekto'
-    ];
-
-    actions.forEach(action => {
-        try {
-            navigator.mediaSession.setActionHandler(action, null);
-        } catch (_e) {
-            // Action may not be supported, that's fine
-        }
-    });
-}
-
-/**
- * Log Android Auto connection status
- */
-export function logAndroidAutoStatus() {
-    const isConnected = isAndroidAutoConnected();
-
-    console.log('🚗 Android Auto Status:');
-    console.log(`   Connected: ${isConnected ? 'Yes ✅' : 'No'}`);
-    console.log(`   Media Session API: ${'mediaSession' in navigator ? 'Available ✅' : 'Not Available ❌'}`);
-    console.log(`   User Agent: ${navigator.userAgent}`);
-
-    if (isConnected) {
-        console.log('💡 Tip: Keep phone screen unlocked for best Android Auto experience');
-    }
 }
