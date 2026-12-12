@@ -74,6 +74,16 @@ Without a gift note, the gift page shows the mixtape's liner notes, as the playe
 
 The names and the note are part of the gift link, so anyone who has the link can read them.
 
+## 🖼️ Put it on a website {#embed}
+
+A mixtape can play inside a page of your own website or blog, in a small player: the cover, the title, the tracklist, play and pause, the previous and next track, and a link that opens the full player.
+
+1. In the **Share Mixtape** dialog, open the **Embed** tab.
+2. Click **Copy Code**.
+3. Paste the code into the page, where your website takes HTML.
+
+The tab shows a preview of the player. Any website can show it, and a visitor plays it there without leaving the page. It plays while the mixtape is shared: when you [stop sharing](#withdraw), it says that the mixtape is no longer shared, also to you.
+
 ## ⏸️ Stop sharing, or share for a while {#withdraw}
 
 A link you gave away can be taken back, without deleting the mixtape.
@@ -85,7 +95,7 @@ A link you gave away can be taken back, without deleting the mixtape.
     - Pick **For 1 day**, **For 1 week** or **For 1 month** and click **Share** (or **Change**): the link works until then, counted from now.
     - Pick **Without an end** to share it for as long as you like again.
 
-When a mixtape is no longer shared, or its time is over, listeners see a page that says so, without its title or tracks. The gift links, the playlist for other players and the tracks themselves stop working too.
+When a mixtape is no longer shared, or its time is over, listeners see a page that says so, without its title or tracks. The gift links, the player on other websites, the playlist for other players and the tracks themselves stop working too.
 
 You can still play the mixtape yourself. The player tells you that it is not shared, and on **My Mixtapes** the mixtape says **Not shared**, or **Shared until** with the date when it is shared for a while.
 
@@ -101,5 +111,7 @@ On **My Mixtapes**, the **Delete** button of a mixtape removes it after you conf
 ## 👁️ What the app knows about listeners {#listeners}
 
 The app keeps no list of who listened, and counts no plays. Listeners don't log in and give no name or email address.
+
+A website that shows the [player](#embed) sees its own visitors, as it always does; the app tells it nothing about who plays the mixtape.
 
 Your server does see each listener's internet address with every request, as any website does. Whether it is written down depends on your server's logs and on a reverse proxy in front of it.

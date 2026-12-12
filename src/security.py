@@ -20,24 +20,30 @@ _MAX_REPORT_BYTES = 16 * 1024
 # What a page may load, besides itself. Only reported for now, in the browser's console and to
 # the app's log: the pages no longer have inline scripts, but until the log stays quiet in use,
 # an enforced policy could still stop something that was missed.
-_REPORTED_POLICY = "; ".join(
-    [
-        "default-src 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com",
-        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
-        "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
-        "img-src 'self' data: blob:",
-        "media-src 'self' blob:",
-        # The service worker fetches the CDN files the player needs, to keep them for offline use
-        "connect-src 'self' https://cdn.jsdelivr.net",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "frame-ancestors 'none'",
-        f"report-uri {CSP_REPORT_PATH}",
-        "report-to csp",
-    ]
-)
+def _reported_policy(frame_ancestors: str) -> str:
+    return "; ".join(
+        [
+            "default-src 'self'",
+            "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.gstatic.com",
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+            "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
+            "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
+            # The service worker fetches the CDN files the player needs, to keep them for offline use
+            "connect-src 'self' https://cdn.jsdelivr.net",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            f"frame-ancestors {frame_ancestors}",
+            f"report-uri {CSP_REPORT_PATH}",
+            "report-to csp",
+        ]
+    )
+
+
+_REPORTED_POLICY = _reported_policy("'none'")
+# For a page made to be shown in a frame on another site, as the embedded player
+_FRAMEABLE_POLICY = _reported_policy("*")
 
 # Cross-Origin-Opener-Policy stays out: it can cut off the window the Cast SDK talks to.
 _HEADERS = {
@@ -79,6 +85,17 @@ def allow_upload(max_bytes: int):
         return view
 
     return mark
+
+
+def allow_framing(view):
+    """
+    Lets any site show the route's page in a frame, as the embedded player is made to be.
+
+    Every other page stays out of frames, so another site can't lay its own over the app's
+    buttons. Put it right below the route decorator, so it marks the function the route calls.
+    """
+    view.allow_framing = True
+    return view
 
 
 def refuse_oversized_uploads() -> None:
@@ -168,10 +185,14 @@ def add_security_headers(response):
     Returns:
         Response: The same response, with the headers added.
     """
+    frameable = getattr(current_app.view_functions.get(request.endpoint), "allow_framing", False)
     for name, value in _HEADERS.items():
-        response.headers.setdefault(name, value)
+        if not (frameable and name == "X-Frame-Options"):
+            response.headers.setdefault(name, value)
     if request.blueprint != "help":
-        response.headers["Content-Security-Policy-Report-Only"] = _REPORTED_POLICY
+        response.headers["Content-Security-Policy-Report-Only"] = (
+            _FRAMEABLE_POLICY if frameable else _REPORTED_POLICY
+        )
         response.headers["Reporting-Endpoints"] = f'csp="{CSP_REPORT_PATH}"'
     return response
 

@@ -30,7 +30,7 @@ In this order:
 
 - **Changes only from the app's own pages**: a request that isn't `GET`, `HEAD` or `OPTIONS` must have `Sec-Fetch-Site` `same-origin` (or `none`), or, without that header, an `Origin` that is this host; otherwise `403`. CSP reports are exempt.
 - **An upload limit**: a body larger than `MAX_CONTENT_LENGTH` (64 MB) gets `413` before any of it is read; a body without a length is cut off at the limit. A route allows more with `@allow_upload(max_bytes)` below its route decorator, as restoring a backup does (1 GB). The `413` is JSON for the app's own scripts and plain text otherwise.
-- **Security headers** on every answer (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), and a `Content-Security-Policy-Report-Only` with its report endpoint on every page but the help.
+- **Security headers** on every answer (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), and a `Content-Security-Policy-Report-Only` with its report endpoint on every page but the help. A route marked `@allow_framing` below its route decorator may be shown in a frame on any site: it gets no `X-Frame-Options`, and `frame-ancestors *` in its policy. Only the [embedded player](../mixtape-system/sharing.md#embed) is.
 
 `create_app()` adds the **indexing check**: while the collection is being rebuilt or resynced, a logged-in owner gets `indexing.html` for any page. Paths under `/static`, `/play`, `/help`, `/indexing-status`, `/check-database-health` and `/csp-report` pass, so listeners, the progress page and the help keep working.
 

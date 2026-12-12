@@ -14,6 +14,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### ✨ Added
 
+- Put a mixtape on your own website or blog: the **Embed** tab in the share dialog gives the code for a small player, with the cover, the tracklist and play controls, and a preview of it. It plays while the mixtape is shared
+
 - **Share…** in the share dialog opens the phone's own share menu, so you can send the link or a gift link straight to a chat app, a message or an email. It shows on phones and other devices with such a menu; **Copy Link** stays
 
 - Stop sharing a mixtape, or share it for a day, a week or a month: from the share button, on the browse page or in the player. A listener with the link then sees that the mixtape is no longer shared, and its gift links, playlist and tracks stop too; you can still play it yourself, and the browse page shows which mixtapes are not shared. A mixtape is shared without an end until you choose otherwise, so every link given away so far keeps working
@@ -39,6 +41,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- **Copy Link** in the share dialog could say the link was copied when the browser hadn't copied it. It says that copying failed now
 - Seeking in a track downloaded for offline listening could fail in a browser that asked for a part ending past the file, or for the last bytes of the track. The player now answers those parts as the server does
 - The commented-out build section in `docker/docker-compose.yml` built from the `docker` folder, so turning it on gave a failing build. It builds from the project folder now
 - A listener who had opened a mixtape before kept seeing its old cover after you changed it. The player now asks the server for the cover whenever it can be reached

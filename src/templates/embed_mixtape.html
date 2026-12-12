@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+{# The player another site shows in a frame. Small on purpose: no Bootstrap, no CDN, no service
+   worker. Any site may frame this page (security.allow_framing), so it shows nothing but the
+   mixtape and has nothing to click that changes anything. #}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ mixtape.title if mixtape else "Not shared" }} · Mixtape Society</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/embed.css') }}">
+</head>
+<body>
+{% if not mixtape %}
+    <main class="embed embed-not-shared">
+        <p id="not-shared">This mixtape is no longer shared.</p>
+    </main>
+{% else %}
+    <main class="embed">
+        <header class="embed-head">
+            {% if mixtape.cover %}
+            <img class="embed-cover"
+                 src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) }}"
+                 alt="Cover for {{ mixtape.title }}">
+            {% endif %}
+            <div class="embed-info">
+                <h1 class="embed-title">{{ mixtape.title }}</h1>
+                <p class="embed-now" id="embed-now">{{ mixtape.tracks|length }} tracks</p>
+                <div class="embed-controls">
+                    <button type="button" id="embed-prev" aria-label="Previous track">⏮</button>
+                    <button type="button" id="embed-play" class="embed-play" aria-label="Play">▶</button>
+                    <button type="button" id="embed-next" aria-label="Next track">⏭</button>
+                    <input type="range" id="embed-seek" min="0" max="0" step="1" value="0"
+                           aria-label="Position in the track">
+                    <span id="embed-time" class="embed-time">0:00</span>
+                </div>
+            </div>
+        </header>
+
+        <ol class="embed-tracks">
+            {% for t in mixtape.tracks %}
+            <li>
+                <button type="button" class="embed-track"
+                        data-src="{{ url_for('play.stream_audio', file_path=t.path, quality='medium') }}"
+                        data-title="{{ t.track }}" data-artist="{{ t.artist }}">
+                    <span class="embed-track-name">{{ t.track }}<small>{{ t.artist }}</small></span>
+                    {% if t.duration %}<span class="embed-track-time">{{ t.duration }}</span>{% endif %}
+                </button>
+            </li>
+            {% endfor %}
+        </ol>
+
+        <a class="embed-open" href="{{ url_for('play.public_play', slug=mixtape.slug) }}"
+           target="_blank" rel="noopener">Open in Mixtape Society ↗</a>
+
+        <audio id="embed-audio" preload="none"></audio>
+    </main>
+    <script type="module" src="{{ url_for('static', filename='js/embed/player.js') }}"></script>
+{% endif %}
+</body>
+</html>

@@ -342,6 +342,8 @@ function setupModalControls(modal, getSlugFn) {
             showGiftConfigForm();
         });
     }
+
+    setupEmbedTab(getSlugFn);
     
     // Gift form controls
     setupGiftFormControls();
@@ -670,31 +672,86 @@ async function openShareMenu(slug, mode) {
  * Copy share link to clipboard
  */
 async function copyShareLink(slug, mode) {
-    const shareUrl = shareLink(slug, mode);
+    const message = mode === 'gift' ? 'Gift link copied to clipboard!' : 'Link copied to clipboard!';
+    await copyText(shareLink(slug, mode), message, 'Failed to copy link');
+}
 
+/**
+ * Copies text to the clipboard, with a fallback for older browsers, and says so in a toast
+ */
+async function copyText(text, message, failure) {
     try {
-        await navigator.clipboard.writeText(shareUrl);
-        const message = mode === 'gift' ? 'Gift link copied to clipboard!' : 'Link copied to clipboard!';
+        await navigator.clipboard.writeText(text);
         showToast(message, 'success');
     } catch (error) {
-        // Fallback for older browsers
         const textarea = document.createElement('textarea');
-        textarea.value = shareUrl;
+        textarea.value = text;
         textarea.style.position = 'fixed';
         textarea.style.opacity = '0';
         document.body.appendChild(textarea);
         textarea.select();
-        
+
+        // execCommand says false, rather than throwing, when it couldn't copy
+        let copied = false;
         try {
-            document.execCommand('copy');
-            const message = mode === 'gift' ? 'Gift link copied to clipboard!' : 'Link copied to clipboard!';
-            showToast(message, 'success');
+            copied = document.execCommand('copy');
         } catch (e) {
-            showToast('Failed to copy link', 'danger');
+            copied = false;
         }
-        
+        showToast(copied ? message : failure, copied ? 'success' : 'danger');
+
         document.body.removeChild(textarea);
     }
+}
+
+// =============================================================================
+// EMBED: the code for another site's page
+// =============================================================================
+
+function embedUrl(slug) {
+    return `${window.location.origin}/play/embed/${encodeURIComponent(slug)}`;
+}
+
+/**
+ * The <iframe> another site puts in its page to show the embedded player
+ */
+export function embedCode(slug) {
+    return `<iframe src="${embedUrl(slug)}" title="Mixtape player" width="100%" height="420" `
+        + `style="border: 0; border-radius: 12px;" loading="lazy"></iframe>`;
+}
+
+function setupEmbedTab(getSlugFn) {
+    const tab = document.getElementById('embed-share-tab');
+    const code = document.getElementById('embed-code');
+    const preview = document.getElementById('embed-preview');
+    const footer = document.getElementById('share-footer');
+    if (!tab || !code) return;
+
+    // Copy Link and Download QR belong to the other tabs; the Embed tab has Copy Code
+    document.querySelectorAll('#shareModeTabs [data-bs-toggle="pill"]').forEach(other => {
+        other.addEventListener('shown.bs.tab', () => {
+            if (footer) footer.hidden = other === tab;
+        });
+    });
+
+    tab.addEventListener('shown.bs.tab', () => {
+        const slug = getCurrentSlug(getSlugFn);
+        if (!slug) return;
+        code.value = embedCode(slug);
+        // Loaded only when the tab is opened; the preview plays nothing until clicked
+        if (preview && preview.getAttribute('src') !== embedUrl(slug)) {
+            preview.src = embedUrl(slug);
+        }
+    });
+
+    // Unloaded when the tab or the dialog closes, so a preview that plays stops with it
+    const unloadPreview = () => { if (preview) preview.src = 'about:blank'; };
+    tab.addEventListener('hidden.bs.tab', unloadPreview);
+    tab.closest('.modal')?.addEventListener('hidden.bs.modal', unloadPreview);
+
+    document.getElementById('embed-copy-btn')?.addEventListener('click', () => {
+        if (code.value) copyText(code.value, 'Embed code copied to clipboard!', 'Failed to copy code');
+    });
 }
 
 /**

@@ -24,6 +24,7 @@ from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
 from mixtape_manager.portability import m3u_playlist
 from mixtape_manager.sharing import is_shared, share_state
+from security import allow_framing
 
 
 # The qualities a track can be streamed in; see stream_audio
@@ -283,6 +284,28 @@ def create_play_blueprint(
         return render_template(
             "play_mixtape.html", mixtape=mixtape, public=True, share=share_state(mixtape)
         )
+
+    @play.route("/embed/<slug>")
+    @allow_framing
+    def embed(slug: str) -> Response:
+        """
+        Renders a small player for a mixtape, made to be shown in a frame on another site.
+
+        Any site may frame it. It plays a mixtape only while it is shared, for the owner too: in
+        a frame on another site the browser doesn't send the login cookie.
+
+        Args:
+            slug: The unique identifier for the mixtape.
+
+        Returns:
+            Response: The embedded player, 410 when the mixtape isn't shared, or 404.
+        """
+        mixtape = mixtape_manager.get(slug)
+        if not mixtape:
+            abort(404)
+        if not is_shared(mixtape):
+            return render_template("embed_mixtape.html", mixtape=None), 410, {"Cache-Control": "no-store"}
+        return render_template("embed_mixtape.html", mixtape=mixtape)
 
     @play.route("/share/<slug>/playlist.m3u8")
     def playlist(slug: str) -> Response:
