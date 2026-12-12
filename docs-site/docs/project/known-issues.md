@@ -18,7 +18,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | The player exports a Media Session helper that nothing calls; three other files set the state themselves. | Low | None for listeners. Developers find two ways to do one thing. | [Player utilities](../development/audio-playback/frontend/player-utilities.md) |
-| A toast asked for while another is closing can be shown next to the next one, and then stays on screen. A PWA toast drops the toast it replaces. | Low | A message in the player or the share dialog that doesn't go away, or one that is never seen. | [Toast system](../development/web-application/ui-components/toast-system.md#gaps) |
 
 ## 📺 Casting and Android {#casting}
 
@@ -40,13 +39,10 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Leftover editor code: the reorder toggle calls a function nothing sets, and the liner notes fall back to a value nothing sets. | Low | The reorder toggle doesn't redraw the list. Developers read code that does nothing. | |
-| Search results carry fields the editor never reads, one of them a search tag the search doesn't know. | Low | None for you. Developers may build on fields that don't work. | [Reading the collection](../development/music-collection/reading.md#gaps) |
 
 ## ⚙️ Running and developing the app {#running}
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
-| The configuration page gives the wrong default for `DATA_ROOT`. | Low | A developer looks for the data in the wrong folder. | [Configuration](../development/configuration.md) |
 | Code nothing calls: bulk edit mode and the full-text bootstrap in the indexer, four audio cache methods, and `src/corrupt_db.py`, a script that breaks the database at a path on one machine. | Low | None for you. Developers read code that does nothing, and the script could break a database by accident. | [Creating the database](../development/music-collection/loading.md#gaps), [Audio caching](../development/audio-playback/backend/server-cache-system.md#gaps) |
-| No test covers saving a mixtape, its slug, or reading it with the collection's tags. | Low | A change there can break without a test noticing. | [Mixtape Manager](../development/mixtape-system/manager-backend.md#gaps) |
