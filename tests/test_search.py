@@ -34,6 +34,7 @@ def collection(tmp_path_factory):
     _song(music / "Tester" / "Browser Album" / "01.mp3", "Second", "Tester", "Browser Album")
     _song(music / "Tester" / "Other Album" / "01.mp3", "Seven", "Tester", "Other Album")
     _song(music / "Beyonce" / "Dangerously" / "01.mp3", "Déjà Vu", "Beyoncé", "Dangerously")
+    _song(music / "Tags" / "Html" / "01.mp3", "<b>Bold</b> & <img src=x>", "Tags & Co", "Html")
     extractor = CollectionExtractor(music, db)
     extractor.rebuild()
     extractor.stop()
@@ -77,6 +78,17 @@ def test_a_search_finds_a_name_without_its_accents(collection):
     assert artist["artist"] == "<mark>Beyoncé</mark>"
     assert track["highlighted_tracks"][0]["highlighted"] == "<mark>Déjà</mark> Vu"
     assert ("track", "Second") in _found(collection.search_highlighting("séc"))
+
+
+def test_names_from_the_tags_are_escaped_and_only_the_marks_are_html(collection):
+    # The editor puts the names in the page as HTML, and a file's tags can hold anything
+    track = _result(collection.search_highlighting("bold"), "track", "raw_album", "Html")
+
+    assert track["highlighted_tracks"][0]["highlighted"] == (
+        "&lt;b&gt;<mark>Bold</mark>&lt;/b&gt; &amp; &lt;img src=x&gt;"
+    )
+    assert track["artist"] == "Tags &amp; Co"
+    assert track["raw_artist"] == "Tags & Co"
 
 
 def test_an_artist_says_how_many_of_its_albums_and_tracks_match(collection):

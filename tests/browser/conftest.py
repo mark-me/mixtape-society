@@ -53,6 +53,8 @@ SLUG = "browser-test"
 # without a sound card, as in CI, skips the last two seconds or so of a track
 SECONDS = 16
 TRACKS = ["First", "Second", "Third"]
+# A title that would run a script if a page put it in as HTML
+INJECTED_TITLE = 'Owl Moonlight <img src=x onerror="window.injected=true">'
 # The album's cover as the collection keeps it: its folder, with "/" as "_"
 ALBUM_COVER = "covers/Tester_Browser Album.jpg"
 
@@ -87,15 +89,16 @@ def _make_tracks(folder: Path) -> list[dict]:
 
 
 def _make_search_album(folder: Path) -> None:
-    """An album with its name in a track title, for the editor's search; in no mixtape."""
+    """An album for the editor's search, in no mixtape: its name is in a track title, and one
+    title holds HTML, as a file's tags can."""
     folder.mkdir(parents=True)
-    for number, title in enumerate(["Night Train", "Morning"], start=1):
+    for number, title in enumerate(["Night Train", "Morning", INJECTED_TITLE], start=1):
         subprocess.run(
             [
                 "ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=1",
                 "-metadata", f"title={title}", "-metadata", "artist=Owl",
                 "-metadata", "album=Night Songs", "-metadata", f"track={number}",
-                str(folder / f"{number:02d} {title}.flac"),
+                str(folder / f"{number:02d}.flac"),
             ],
             check=True,
         )  # fmt: skip

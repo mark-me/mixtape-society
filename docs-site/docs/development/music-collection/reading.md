@@ -408,6 +408,8 @@ Highlighting applies to:
 * Album titles
 * Track titles
 
+The names come from the tags of music files, and the editor (`static/js/editor/search.js`) puts the highlighted fields in the page as HTML. So `_highlight_text` escapes the name, and only its own `<mark>` tags are HTML: a title `<b>Bold</b> & co` comes back as `&lt;b&gt;<mark>Bold</mark>&lt;/b&gt; &amp; co`. Where the editor needs the name itself, such as for the preview player, it uses `raw_artist`, `raw_album` and the track's `track`.
+
 This behavior is **UI-specific** and not part of the core search engine.
 
 ---

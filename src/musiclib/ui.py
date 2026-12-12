@@ -1,3 +1,4 @@
+import html
 import re
 from pathlib import Path
 
@@ -30,19 +31,22 @@ class MusicCollectionUI(MusicCollection):
         Wraps matching terms in <mark> tags to visually emphasize them in the interface.
         Accents and case don't count, as in the search: "beyonce" marks "Beyoncé".
 
+        The text comes from the tags of music files, and the editor puts the result in the page
+        as HTML, so it is escaped: only the <mark> tags added here are HTML.
+
         Args:
             text: The text to highlight.
             terms: List of search terms to highlight in the text.
 
         Returns:
-            str: The text with matching terms wrapped in <mark> tags.
+            str: The escaped text with matching terms wrapped in <mark> tags.
         """
         folded_terms = sorted(
             {MusicCollection._fold(t) for t in terms if t}, key=len, reverse=True
         )
         folded_terms = [t for t in folded_terms if t]
         if not folded_terms:
-            return text
+            return html.escape(text)
         folded, origins = MusicCollection._fold_with_origins(text)
         pattern = "|".join(MusicCollection._word_start(t) for t in folded_terms)
 
@@ -53,9 +57,9 @@ class MusicCollectionUI(MusicCollection):
             # Take the accents that follow, when the text keeps them as characters of their own
             while end < len(text) and not MusicCollection._fold(text[end]):
                 end += 1
-            marked += [text[done:start], "<mark>", text[start:end], "</mark>"]
+            marked += [html.escape(text[done:start]), "<mark>", html.escape(text[start:end]), "</mark>"]
             done = end
-        return "".join(marked) + text[done:]
+        return "".join(marked) + html.escape(text[done:])
 
     def _track_display_dict(self, track: dict) -> dict:
         """Formats a track dictionary for UI display.

@@ -3,6 +3,8 @@
 import pytest
 from playwright.sync_api import Page, expect
 
+from conftest import INJECTED_TITLE
+
 
 @pytest.fixture
 def editor(context, page: Page, app_url: str, owner_cookies) -> Page:
@@ -34,3 +36,18 @@ def test_a_result_with_nothing_else_that_matches_has_no_reasons(editor: Page):
     artist = editor.locator('[data-raw-artist="Tester"].bg-artist')
     expect(artist.locator("mark")).to_have_text("Tester")
     expect(artist.locator(".search-reasons")).to_have_count(0)
+
+
+def test_names_from_the_tags_are_shown_as_text(editor: Page):
+    # "owl moon" finds the track by its title, and marks the artist Owl in it too
+    editor.fill("#searchInput", "owl moon")
+
+    track = editor.locator("#results li", has=editor.locator(".preview-btn"))
+    expect(track.locator("strong")).to_have_text(INJECTED_TITLE)
+    expect(track.locator("mark")).to_have_text(["Owl", "Moon", "Owl"])
+    assert editor.locator('#results img[src="x"]').count() == 0
+    assert editor.evaluate("window.injected") is None
+
+    # The preview player shows the names, not the marked-up HTML
+    track.locator(".preview-btn").click()
+    expect(editor.locator("#now-playing-artist")).to_have_text("Owl • Night Songs")
