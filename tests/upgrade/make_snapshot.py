@@ -8,13 +8,15 @@ the browser. It writes to the folder it is given:
     music/        the music library the mixtapes are made from
     data/         DATA_ROOT as the release left it, without its audio cache and session key
     backup.zip    a backup the release made
-    expected.json what that release showed: each mixtape's title, tracks and liner notes
+    expected.json what that release showed: each mixtape's title, tracks, liner notes and cover,
+                  which tracks showed an album cover, and the gift preferences
 
 Only routes are used, no functions of the app, so the script works for the releases after this
 one too, as long as their routes still take the same requests.
 """
 
 import base64
+import hashlib
 import io
 import json
 import os
@@ -118,8 +120,11 @@ def main() -> None:
     save(slug=edited, title="Final cut", liner_notes="Second go", tracks=first[:2])
     slugs.append(edited)
 
-    preferences = client.post("/editor/preferences", json={"creator_name": "Sam"})
+    # Both gift preferences away from what a new installation starts with
+    chosen = {"creator_name": "Sam", "default_unwrap_style": "elegant"}
+    preferences = client.post("/editor/preferences", json=chosen)
     assert preferences.status_code == 200, preferences.get_data(as_text=True)
+    assert client.get("/editor/preferences").get_json().items() >= chosen.items()
 
     backup = client.get("/mixtapes/backup")
     assert backup.status_code == 200, backup.status_code
@@ -129,13 +134,22 @@ def main() -> None:
     for slug in slugs:
         stored = json.loads((DATA / "mixtapes" / f"{slug}.json").read_text())
         assert client.get(f"/play/share/{slug}").status_code == 200
+        cover = DATA / "mixtapes" / stored["cover"] if stored.get("cover") else None
         expected["mixtapes"][slug] = {
             "title": stored["title"],
             "liner_notes": stored.get("liner_notes", ""),
             "tracks": [track["path"] for track in stored["tracks"]],
-            "cover": bool(stored.get("cover")),
+            # The cover as the owner uploaded it, the same bytes after the upgrade
+            "cover": hashlib.sha256(cover.read_bytes()).hexdigest() if cover else None,
         }
-    expected["creator_name"] = "Sam"
+        # The tracks this release showed with their album's cover
+        expected["mixtapes"][slug]["track_covers"] = [
+            track["path"]
+            for track in stored["tracks"]
+            if track.get("cover")
+            and client.get(f"/covers/{track['cover'].split('/')[-1]}").status_code == 200
+        ]
+    expected["preferences"] = chosen
 
     if OUT.exists():
         shutil.rmtree(OUT)

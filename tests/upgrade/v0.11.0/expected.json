@@ -10,7 +10,13 @@
         "Tester/First Album/03 Rock & Roll.flac",
         "Owl/Night Songs/01 Moonlight.mp3"
       ],
-      "cover": true
+      "cover": "b82eb60a78424490251d733ccbc2619dbe0f5d19a44b6af0f21e6a437a2071eb",
+      "track_covers": [
+        "Tester/First Album/01 Opening.flac",
+        "Tester/First Album/02 Café Société.flac",
+        "Tester/First Album/03 Rock & Roll.flac",
+        "Owl/Night Songs/01 Moonlight.mp3"
+      ]
     },
     "caf-cos-best": {
       "title": "Café & Co's <best>",
@@ -19,7 +25,11 @@
         "Owl/Night Songs/01 Moonlight.mp3",
         "Owl/Night Songs/02 Dawn.mp3"
       ],
-      "cover": false
+      "cover": null,
+      "track_covers": [
+        "Owl/Night Songs/01 Moonlight.mp3",
+        "Owl/Night Songs/02 Dawn.mp3"
+      ]
     },
     "draft": {
       "title": "Final cut",
@@ -28,8 +38,15 @@
         "Tester/First Album/01 Opening.flac",
         "Tester/First Album/02 Café Société.flac"
       ],
-      "cover": false
+      "cover": null,
+      "track_covers": [
+        "Tester/First Album/01 Opening.flac",
+        "Tester/First Album/02 Café Société.flac"
+      ]
     }
   },
-  "creator_name": "Sam"
+  "preferences": {
+    "creator_name": "Sam",
+    "default_unwrap_style": "elegant"
+  }
 }
