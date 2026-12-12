@@ -41,4 +41,3 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
