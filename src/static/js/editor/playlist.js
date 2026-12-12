@@ -83,7 +83,6 @@ export function addToPlaylist(item) {
     // Add to playlist and refresh UI
     playlist.push(normalized);
     renderPlaylist();
-    updatePlaylistCount();
 
     trackAddedCallback();
     unsavedCallback();
@@ -128,12 +127,6 @@ function attachPlaylistEvents() {
             unsavedCallback();
         }
     });
-}
-
-export function updatePlaylistCount() {
-    if (playlistCount) {
-        playlistCount.textContent = playlist.length;
-    }
 }
 
 /**
