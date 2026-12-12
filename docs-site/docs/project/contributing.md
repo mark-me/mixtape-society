@@ -115,6 +115,8 @@ uv run python -m pytest tests/browser                          # in Chromium
 MIXTAPE_BROWSER=firefox uv run python -m pytest tests/browser  # in Firefox
 ```
 
+The pages load their libraries, such as Bootstrap and marked, from a CDN. The browser tests answer those requests from copies in `tests/browser/cdn`, so an outage of the CDN doesn't fail them; Google's Cast library is left out. Firefox doesn't let a test answer for a service worker, so there the worker still fetches the libraries from the CDN when it installs. When you add a CDN library to a page or change its version, put the file in `tests/browser/cdn` under its address: `tests/test_cdn_copies.py` names a file that is missing, and checks each copy against the page's `integrity` hash.
+
 Pull requests run them in both browsers, unless a pull request changes only the documentation (files in `docs-site/` and Markdown files at the top of the repository): then the browser jobs leave their steps out, and the other tests still run. CI is slower than a desktop and its Firefox has no sound card, so a test that passes on your machine may fail there. Before you push a change to the player or its tests, run them as CI does, in a container (this needs Docker):
 
 ```bash

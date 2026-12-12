@@ -31,6 +31,12 @@ Firefox has no sound card:
   seconds or so of it.
 - Before a test that failed in CI is changed, make it show what happened: the trace, or a log
   the page keeps. A guess costs a CI run.
+
+The libraries the pages load from a CDN come from copies in tests/browser/cdn, so an outage of
+the CDN doesn't fail the tests; tests/test_cdn_copies.py checks that the copies are the files
+the pages ask for. Google's Cast library is left out: a test that casts puts a stand-in in its
+place. Firefox doesn't let a test answer for a service worker, so there the worker still fetches
+the libraries from the CDN when it installs.
 """
 
 import json
@@ -186,8 +192,33 @@ def browser():
             **({"firefox_user_prefs": {"media.autoplay.default": 0}} if kind.name == "firefox" else {}),
             **({"args": ["--autoplay-policy=no-user-gesture-required"]} if kind.name == "chromium" else {}),
         )
+        # Every context a test makes, also one of its own, gets the CDN copies
+        new_context = launched.new_context
+        launched.new_context = lambda **options: _without_the_cdn(new_context(**options))
         yield launched
         launched.close()
+
+
+CDN_COPIES = Path(__file__).parent / "cdn"
+CDN_HOSTS = ["https://cdn.jsdelivr.net/**", "https://cdnjs.cloudflare.com/**"]
+CAST_LIBRARY = "https://www.gstatic.com/cv/js/sender/**"
+
+
+def _serve_cdn_copies(route) -> None:
+    copy = CDN_COPIES / route.request.url.split("://", 1)[1].split("?", 1)[0]
+    if copy.is_file():
+        route.fulfill(path=copy, headers={"Access-Control-Allow-Origin": "*"})
+    else:
+        # Not kept here: tests/test_cdn_copies.py names what is missing
+        route.abort()
+
+
+def _without_the_cdn(context):
+    """Answers the pages' requests to a CDN from the copies, and leaves the Cast library out."""
+    for pattern in CDN_HOSTS:
+        context.route(pattern, _serve_cdn_copies)
+    context.route(CAST_LIBRARY, lambda route: route.fulfill(content_type="text/javascript", body=""))
+    return context
 
 
 TRACES = Path(os.environ.get("MIXTAPE_TRACES") or REPO / "test-results" / "browser")
