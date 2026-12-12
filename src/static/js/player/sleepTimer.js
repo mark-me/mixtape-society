@@ -7,7 +7,7 @@
  * - Quick preset buttons (15, 30, 45, 60 min)
  * - Fine-grained slider control (5-120 min)
  * - Wait until track ends option
- * - Visual countdown toasts every 5 minutes
+ * - Countdown toasts at 60, 30, 15, 10, 5 and 1 minute before the end
  * - Cancel/extend active timer
  * - Persistent settings (remembers last duration)
  * - Quick access button in bottom player
@@ -77,7 +77,7 @@ function formatTimeRemaining(seconds) {
 }
 
 /**
- * Show countdown notification toast every 5 minutes
+ * Show a countdown toast at 60, 30, 15, 10, 5 and 1 minute before the end
  */
 function showCountdownNotification(secondsRemaining) {
     // Don't show notification if timer is no longer active
@@ -206,6 +206,8 @@ function startCountdown() {
 
 // The timer ran out and waits for the track to end: it must not fade into the next one
 let stoppingAtTrackEnd = false;
+// What stops the music at the end of the track, so cancelling the timer can take it away
+let trackEndWait = null;
 
 export function isStoppingAtTrackEnd() {
     return stoppingAtTrackEnd;
@@ -228,14 +230,13 @@ function stopPlayback() {
     if (sleepTimerState.waitForTrackEnd && player && !player.paused) {
         // Wait for track to end
         const handleEnd = () => {
-            stoppingAtTrackEnd = false;
             player.pause();
             cleanupSleepTimer();
             showSuccessToast('Sleep timer ended - playback stopped', { duration: 5000 });
-            player.removeEventListener('ended', handleEnd);
         };
         
         stoppingAtTrackEnd = true;
+        trackEndWait = { player, handleEnd };
         player.addEventListener('ended', handleEnd, { once: true });
         
         showInfoToast('Waiting for current track to finish...', { duration: 3000 });
@@ -257,6 +258,13 @@ function cleanupSleepTimer() {
         clearInterval(sleepTimerState.intervalId);
         sleepTimerState.intervalId = null;
     }
+    
+    // A timer cancelled or set again while it waits for the track to end stops nothing
+    if (trackEndWait) {
+        trackEndWait.player.removeEventListener('ended', trackEndWait.handleEnd);
+        trackEndWait = null;
+    }
+    stoppingAtTrackEnd = false;
     
     sleepTimerState.active = false;
     sleepTimerState.endTime = null;
