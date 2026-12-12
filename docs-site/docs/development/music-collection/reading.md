@@ -60,7 +60,7 @@ Results carry `click_query`, `artist_click_query`, `clickable` and `load_on_dema
 
 ## 🔌 API {#api}
 
-The public methods are `MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes`, `CoverCache.get_or_create_cover` and `CoverCache.find`.
+The public methods are `MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes` and `CoverCache.find`.
 
 ### ::: src.musiclib.reader.MusicCollection
 

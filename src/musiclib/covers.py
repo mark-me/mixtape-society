@@ -93,21 +93,6 @@ class CoverCache:
             for size in VALID_SIZES
         }
 
-    def get_or_create_cover(self, release_dir: str, size: str | None = None) -> Path | None:
-        """The file of an album's cover, or of one of its sizes, made if not cached yet.
-
-        Args:
-            release_dir: The album's folder, relative to the music folder.
-            size: One of VALID_SIZES, or None for the cover itself.
-
-        Returns:
-            Path | None: The file in the cache, or None for no album.
-        """
-        if not release_dir or self._album_folder(release_dir) is None:
-            return None
-        relative = self.get_cover(release_dir) if size is None else self.get_cover_sizes(release_dir).get(size)
-        return self.directory / Path(relative).name if relative else None
-
     def find(self, filename: str) -> Path | None:
         """A file in the cache by its name, as the player asks for it.
 

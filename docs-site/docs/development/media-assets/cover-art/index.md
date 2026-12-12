@@ -16,7 +16,7 @@ Every file is written under a temporary name and moved into place when complete,
 
 ## 🔍 Finding a cover {#finding}
 
-`get_cover(release_dir)` returns `covers/<slug>.jpg`, and makes it the first time it is asked for. It looks in the album's folder for `cover.jpg`, `folder.jpg`, `album.jpg`, `front.jpg`, `cover.png` and `folder.png`, in that order, and otherwise for a picture embedded in one of its tracks. Without either it returns `covers/_fallback.jpg`.
+`get_cover(release_dir)` returns `covers/<slug>.jpg`, and makes it the first time it is asked for. It looks in the album's folder for `cover.jpg`, `folder.jpg`, `album.jpg`, `front.jpg`, `cover.png` and `folder.png`, in that order, and otherwise for a picture embedded in one of its tracks. Without either it returns `covers/_fallback.jpg`, as it does for a folder that would lead out of the music folder.
 
 A cover is kept as a JPEG in RGB (a transparent image on white), at most 800 pixels a side, at quality 85, lowered in steps of 10 down to 50 until the file is at most 500 KB.
 
@@ -26,8 +26,8 @@ The search results and the editor ask for covers this way, so a cover is made th
 
 For the lock screen and car systems the player asks for square sizes: 96, 128, 192, 256, 384 and 512 pixels (`VALID_SIZES`), as `<slug>_512x512.jpg` and so on. Which sizes it asks for on which device is on [Player Utilities](../../audio-playback/frontend/player-utilities.md#track-details).
 
-A size is made from the cached cover the first time it is asked for: scaled down to fit (never up), at quality 85 from 256 pixels and 80 below. `find()` makes it when the player asks for the file by name; `get_cover_sizes()` and `get_or_create_cover()` make them for a folder. A size that can't be made falls back to the cover itself, and an album without a cover gets the fallback in every size.
+A size is made from the cached cover the first time it is asked for: scaled down to fit (never up), at quality 85 from 256 pixels and 80 below. `find()` makes it when the player asks for the file by name; `get_cover_sizes()` makes them for a folder. A size that can't be made falls back to the cover itself, and an album without a cover gets the fallback in every size.
 
 ## 🧪 Tests {#tests}
 
-`tests/test_cover_cache.py`: covers from the folder and from a track, the 800-pixel limit, transparent PNGs, the fallback, the sizes, and long folder names.
+`tests/test_cover_cache.py`: covers from the folder and from a track, the 800-pixel limit, transparent PNGs, the fallback, the sizes, long folder names, and no cover taken from outside the music folder.
