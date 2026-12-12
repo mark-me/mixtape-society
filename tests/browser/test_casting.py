@@ -9,7 +9,8 @@ from conftest import SLUG, open_player, wait_until_playing
 
 # Stands in for Google's Cast SDK: there is no Chromecast here. It says the browser can cast,
 # connects as soon as a session is asked for, and keeps what the page loads on the "device" in
-# window.castLoaded.
+# window.castLoaded. Like a real receiver it gives each queue item its own itemId. What the page asks
+# of the queue later (a new order, a repeat mode) goes into window.castQueueCalls.
 FAKE_CAST_SDK = r"""
 (() => {
     const listeners = {};
@@ -20,6 +21,7 @@ FAKE_CAST_SDK = r"""
         (listeners.isConnectedChanged || []).forEach((listener) => listener({ value }));
     };
     window.castLoaded = [];
+    window.castQueueCalls = [];
     window.cast = { framework: {
         CastContext: { getInstance: () => ({
             setOptions() {},
@@ -32,13 +34,31 @@ FAKE_CAST_SDK = r"""
                     loadMedia: async (request) => {
                         window.castLoaded.push({
                             startIndex: request.startIndex,
+                            repeatMode: request.repeatMode,
                             items: request.items.map((item) => ({
                                 url: item.media.contentId,
                                 title: item.media.metadata.title,
                                 startTime: item.startTime,
                             })),
                         });
-                        media = { items: request.items, currentItemId: request.startIndex };
+                        request.items.forEach((item, position) => (item.itemId = 1001 + position));
+                        media = {
+                            items: request.items,
+                            currentItemId: request.items[request.startIndex].itemId,
+                            queueReorderItems(reorder, onSuccess) {
+                                this.items = reorder.itemIdsToReorder.map(
+                                    (itemId) => this.items.find((item) => item.itemId === itemId));
+                                window.castQueueCalls.push({
+                                    reorder: this.items.map((item) => item.media.metadata.title),
+                                });
+                                onSuccess();
+                            },
+                            queueSetRepeatMode(repeatMode, onSuccess) {
+                                window.castQueueCalls.push({ repeatMode });
+                                onSuccess();
+                            },
+                            queueJump(jump) { this.currentItemId = jump.itemId; },
+                        };
                     },
                     endSession: () => { session = null; connect(false); },
                 };
@@ -67,7 +87,9 @@ FAKE_CAST_SDK = r"""
             MusicTrackMediaMetadata: function () {},
             QueueItem: function (media) { this.media = media; },
             QueueLoadRequest: function (items) { this.items = items; },
-            RepeatMode: { OFF: 'REPEAT_OFF' },
+            QueueReorderItemsRequest: function (itemIds) { this.itemIdsToReorder = itemIds; },
+            QueueJumpRequest: function (itemId) { this.itemId = itemId; },
+            RepeatMode: { OFF: 'REPEAT_OFF', ALL: 'REPEAT_ALL', SINGLE: 'REPEAT_SINGLE' },
         },
     };
     // The real SDK calls this once it has loaded; the page sets it when it starts
@@ -123,3 +145,75 @@ def test_stopping_the_cast_gives_the_music_back_to_the_page(casting_page: Page, 
 
     expect(player.locator("#cast-button")).not_to_have_class(re.compile(r"\bconnected\b"))
     wait_until_playing(player, "First")
+
+
+def _titles_in_shuffle_order(player: Page) -> list[str]:
+    """The track titles in the order the player's shuffle plays them."""
+    return player.evaluate(
+        """() => {
+            const key = Object.keys(localStorage).find((name) => name.endsWith('_shuffle_state'));
+            const order = JSON.parse(localStorage.getItem(key)).order;
+            const titles = [...document.querySelectorAll('.track-item')].map((item) => item.dataset.title);
+            return order.map((index) => titles[index]);
+        }"""
+    )
+
+
+def test_casting_keeps_shuffle_and_repeat(casting_page: Page, app_url: str):
+    player = open_player(casting_page, f"{app_url}/play/share/{SLUG}")
+    player.locator('.track-item[data-title="Second"] .play-overlay-btn').click()
+    wait_until_playing(player, "Second")
+    player.click("#shuffle-btn-bottom")
+    player.click("#repeat-btn-bottom")  # off → all
+    shuffled = _titles_in_shuffle_order(player)
+
+    player.click("#cast-button")
+
+    player.wait_for_function("() => window.castLoaded.length === 1")
+    loaded = player.evaluate("() => window.castLoaded[0]")
+    assert [item["title"] for item in loaded["items"]] == shuffled
+    assert loaded["items"][loaded["startIndex"]]["title"] == "Second"
+    assert loaded["repeatMode"] == "REPEAT_ALL"
+
+
+def test_shuffle_and_repeat_changed_while_casting_go_to_the_cast_device(casting_page: Page, app_url: str):
+    player = open_player(casting_page, f"{app_url}/play/share/{SLUG}")
+    player.locator('.track-item[data-title="First"] .play-overlay-btn').click()
+    wait_until_playing(player, "First")
+    player.click("#cast-button")
+    player.wait_for_function("() => window.castLoaded.length === 1")
+
+    player.click("#shuffle-btn-bottom")
+    player.wait_for_function("() => window.castQueueCalls.length === 1")
+    assert player.evaluate("() => window.castQueueCalls[0].reorder") == _titles_in_shuffle_order(player)
+
+    player.click("#repeat-btn-bottom")  # off → all
+    player.click("#repeat-btn-bottom")  # all → one
+    player.wait_for_function("() => window.castQueueCalls.length === 3")
+    assert player.evaluate("() => window.castQueueCalls.slice(1)") == [
+        {"repeatMode": "REPEAT_ALL"},
+        {"repeatMode": "REPEAT_SINGLE"},
+    ]
+
+    player.click("#shuffle-btn-bottom")
+    player.wait_for_function("() => window.castQueueCalls.length === 4")
+    assert player.evaluate("() => window.castQueueCalls[3].reorder") == ["First", "Second", "Third"]
+
+
+def test_picking_a_track_while_casting_with_shuffle_plays_that_track(casting_page: Page, app_url: str):
+    player = open_player(casting_page, f"{app_url}/play/share/{SLUG}")
+    player.locator('.track-item[data-title="First"] .play-overlay-btn').click()
+    wait_until_playing(player, "First")
+    player.click("#shuffle-btn-bottom")
+    player.click("#cast-button")
+    player.wait_for_function("() => window.castLoaded.length === 1")
+
+    player.locator('.track-item[data-title="Third"] .play-overlay-btn').click()
+
+    player.wait_for_function(
+        """() => {
+            const media = cast.framework.CastContext.getInstance().getCurrentSession().getMediaSession();
+            const item = media.items.find((candidate) => candidate.itemId === media.currentItemId);
+            return item.media.metadata.title === 'Third';
+        }"""
+    )

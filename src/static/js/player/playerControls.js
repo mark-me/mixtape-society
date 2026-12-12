@@ -14,6 +14,8 @@ import {
     setCastControlCallbacks,
     hasCastMedia,
     loadPlaylistAndCast,
+    castSetOrder,
+    castSetRepeatMode,
     extractTracksFromDOM
 } from './chromecast.js';
 
@@ -525,9 +527,15 @@ export function initPlayerControls() {
         }
     };
     
+    // The order the tracks play in: the shuffle order, or as listed
+    const playOrder = () => queueManager.isShuffleEnabled()
+        ? queueManager.getShuffleOrder()
+        : Array.from({ length: trackItems.length }, (_, index) => index);
+    
     const toggleShuffle = () => {
         queueManager.toggleShuffle();
         updateShuffleButton();
+        if (checkCastingState()) castSetOrder(playOrder());
     };
     
     const updateRepeatButton = () => {
@@ -557,6 +565,7 @@ export function initPlayerControls() {
     const cycleRepeatMode = () => {
         queueManager.cycleRepeatMode();
         updateRepeatButton();
+        if (checkCastingState()) castSetRepeatMode(queueManager.getRepeatMode());
     };
     
     const updateCrossfadeButton = () => {
@@ -959,7 +968,10 @@ export function initPlayerControls() {
                 crossfadeManager.cancel();
                 silenceLocalPlayer();
                 if (!hasCastMedia()) {
-                    loadPlaylistAndCast(extractTracksFromDOM(), startIndex, startTime);
+                    loadPlaylistAndCast(extractTracksFromDOM(), startIndex, startTime, {
+                        order: playOrder(),
+                        repeat: queueManager.getRepeatMode(),
+                    });
                 }
                 clearMediaSession();
                 syncPlayIcons();
