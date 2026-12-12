@@ -37,6 +37,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- A listener who had opened a mixtape before kept seeing its old cover after you changed it. The player now asks the server for the cover whenever it can be reached
 - **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
 - The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
 - The sleep timer didn't stop a Chromecast: the music played on there. It now pauses the Chromecast, at the end of its track if you asked for that
