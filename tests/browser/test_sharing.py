@@ -146,3 +146,27 @@ def test_the_owner_withdraws_the_link_and_shares_it_again(owner: Page, browser, 
         listener_context.close()
         # The other tests share this mixtape: it is shared without an end again
         owner.request.post(f"{app_url}/mixtapes/sharing/{SLUG}", data={"term": "forever"})
+
+
+@pytest.mark.parametrize("style", ["playful", "elegant"])
+def test_a_gift_opened_before_is_not_shown_once_the_link_is_withdrawn(
+    owner: Page, browser, app_url: str, style: str
+):
+    gift = f"{app_url}/play/gift-{style}/{SLUG}?to=Sam"
+    listener_context = browser.new_context()
+    try:
+        listener = listener_context.new_page()
+        # A listener who has been here before: the service worker runs their pages
+        open_player(listener, f"{app_url}/play/share/{SLUG}")
+        listener.goto(gift)
+        expect(listener.locator(".receiver")).to_have_text("For Sam")
+
+        owner.request.post(f"{app_url}/mixtapes/sharing/{SLUG}", data={"term": None})
+        response = listener.goto(gift)
+
+        assert response.status == 410
+        expect(listener.locator("#not-shared")).to_be_visible()
+    finally:
+        listener_context.close()
+        # The other tests share this mixtape: it is shared without an end again
+        owner.request.post(f"{app_url}/mixtapes/sharing/{SLUG}", data={"term": "forever"})
