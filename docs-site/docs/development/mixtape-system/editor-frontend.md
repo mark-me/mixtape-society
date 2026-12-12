@@ -50,3 +50,4 @@ Save sends the title, cover, liner notes, tracks, slug and a `client_id` to `POS
 ## 🧪 Tests {#tests}
 
 `tests/browser/test_editor_search.py` covers the search results: the reasons, matching by the start of words, names shown as text, and a late answer to an earlier search that doesn't replace a newer one.
+`tests/browser/test_editor_playlist.py` checks that the track count keeps its brackets when a track is added.
