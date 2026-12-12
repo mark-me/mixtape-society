@@ -86,8 +86,6 @@ nav = [
       { "Overview" = "development/media-assets/index.md" },
       { "Cover Art System" = [
         { "Overview" = "development/media-assets/cover-art/index.md" },
-        { "Size Optimization" = "development/media-assets/cover-art/optimization.md" },
-        { "API Reference" = "development/media-assets/cover-art/api.md" },
         { "Route Handler" = "development/media-assets/cover-art/routes.md" },
       ] },
       { "OpenGraph Images" = "development/media-assets/opengraph.md" },
