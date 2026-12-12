@@ -51,3 +51,28 @@ def test_names_from_the_tags_are_shown_as_text(editor: Page):
     # The preview player shows the names, not the marked-up HTML
     track.locator(".preview-btn").click()
     expect(editor.locator("#now-playing-artist")).to_have_text("Owl • Night Songs")
+
+
+def test_a_slow_answer_to_an_earlier_search_does_not_replace_a_newer_one(editor: Page):
+    held = []
+    editor.route("**/editor/search?q=night", lambda route: held.append(route))
+    editor.fill("#searchInput", "night")
+    for _ in range(50):
+        if held:
+            break
+        editor.wait_for_timeout(100)
+    assert held, "The search for 'night' was not held back"
+
+    editor.fill("#searchInput", "tester")
+    expect(editor.locator('[data-raw-artist="Tester"].bg-artist')).to_be_visible()
+
+    # The answer to "night" comes in only now
+    for route in held:
+        try:
+            route.continue_()
+        except Exception:
+            pass  # The page broke the request off already
+    editor.wait_for_timeout(1000)
+
+    expect(editor.locator('[data-raw-artist="Tester"].bg-artist')).to_be_visible()
+    expect(editor.locator('[data-raw-album="Night Songs"].bg-album')).to_have_count(0)
