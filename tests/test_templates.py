@@ -232,12 +232,8 @@ def test_a_title_cannot_end_the_editors_data_block(owner, monkeypatch):
     assert "<script>alert(1)" not in page
 
 
-def test_the_editor_opens_empty_for_a_mixtape_that_is_not_there(owner):
-    page = owner.get("/editor/not-there").get_data(as_text=True)
-
-    mixtape = _preloaded(page)
-    assert mixtape["title"] == ""
-    assert mixtape["tracks"] == []
+def test_the_editor_for_a_mixtape_that_is_not_there_is_not_found(owner):
+    assert owner.get("/editor/not-there").status_code == 404
 
 
 def test_the_database_error_page_has_the_marker_that_opens_the_recovery_modal():
