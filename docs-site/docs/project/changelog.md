@@ -37,6 +37,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- A shared link to a mixtape without a cover of its own could show no picture in a chat app: the page named the picture by a relative address. It names a full address now, and the Twitter card shows the same picture as other link previews
 - A message asked for just as another closed could stay on screen for good, and a message pushed aside by an app message (such as "back online") was lost. Each message now goes away in its time, and one pushed aside shows again afterwards
 - In the editor, the track count lost its brackets when you added a track, until the list was drawn again. It keeps them now
 - **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
