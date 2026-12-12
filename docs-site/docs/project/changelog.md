@@ -742,13 +742,9 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 <span class="md-tag">Release</span>
 
+**🗓️** 2026-01-04
+
 ??? note "What changed in v0.5.1"
-
-    All notable changes to Mixtape Society are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
-
-    Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
-
-    **🗓️** 2026-01-04
 
     ### ✨ Added
 
