@@ -35,8 +35,10 @@ Firefox has no sound card:
 The libraries the pages load from a CDN come from copies in tests/browser/cdn, so an outage of
 the CDN doesn't fail the tests; tests/test_cdn_copies.py checks that the copies are the files
 the pages ask for. Google's Cast library is left out: a test that casts puts a stand-in in its
-place. Firefox doesn't let a test answer for a service worker, so there the worker still fetches
-the libraries from the CDN when it installs.
+place. Routes answer the pages, and in Chromium the service worker too. Firefox doesn't let a
+route answer for a service worker, so there the CDN hosts go through a proxy (cdn_proxy.py)
+that answers them from the same copies. The routes go while a test is offline: with a route in
+place, Firefox doesn't let the service worker answer a reload.
 """
 
 import json
@@ -51,6 +53,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 from playwright.sync_api import Error, Page, sync_playwright
+
+from cdn_proxy import CdnProxy, answer_from
 
 REPO = Path(__file__).resolve().parents[2]
 PASSWORD = "browser-test-password"
@@ -187,19 +191,28 @@ def app_url(tmp_path_factory) -> str:
 
 
 @pytest.fixture(scope="session")
-def browser():
+def browser(tmp_path_factory):
     with sync_playwright() as playwright:
         kind = getattr(playwright, os.environ.get("MIXTAPE_BROWSER", "chromium"))
+        firefox = kind.name == "firefox"
+        # Firefox doesn't let a test answer for a service worker: there the CDN hosts go through a
+        # proxy that answers them from the copies
+        proxy = CdnProxy(tmp_path_factory.mktemp("cdn-proxy"), answer_from(CDN_COPIES)) if firefox else None
         # Audio may play without a click first, as it would after the listener pressed play
         launched = kind.launch(
-            **({"firefox_user_prefs": {"media.autoplay.default": 0}} if kind.name == "firefox" else {}),
+            **({"firefox_user_prefs": {"media.autoplay.default": 0, **proxy.firefox_prefs()}} if firefox else {}),
             **({"args": ["--autoplay-policy=no-user-gesture-required"]} if kind.name == "chromium" else {}),
         )
-        # Every context a test makes, also one of its own, gets the CDN copies
+        # Every context a test makes, also one of its own, gets the CDN copies. The proxy's
+        # certificate is made for the run, so Firefox is told not to mind that nobody vouches for it
         new_context = launched.new_context
-        launched.new_context = lambda **options: _without_the_cdn(new_context(**options))
+        launched.new_context = lambda **options: _without_the_cdn(
+            new_context(**options, **({"ignore_https_errors": True} if firefox else {}))
+        )
         yield launched
         launched.close()
+        if proxy:
+            proxy.close()
 
 
 CDN_COPIES = Path(__file__).parent / "cdn"
@@ -216,11 +229,27 @@ def _serve_cdn_copies(route) -> None:
         route.abort()
 
 
-def _without_the_cdn(context):
-    """Answers the pages' requests to a CDN from the copies, and leaves the Cast library out."""
+def _route_the_cdn(context) -> None:
     for pattern in CDN_HOSTS:
         context.route(pattern, _serve_cdn_copies)
     context.route(CAST_LIBRARY, lambda route: route.fulfill(content_type="text/javascript", body=""))
+
+
+def _without_the_cdn(context):
+    """Answers the pages' requests to a CDN from the copies, and leaves the Cast library out."""
+    _route_the_cdn(context)
+    # With a route in place Firefox doesn't let the service worker answer a reload, so offline
+    # the page would not load. Offline nothing reaches the CDN anyway: the routes go meanwhile
+    set_offline = context.set_offline
+
+    def set_offline_without_routes(offline: bool) -> None:
+        if offline:
+            context.unroute_all()
+        set_offline(offline)
+        if not offline:
+            _route_the_cdn(context)
+
+    context.set_offline = set_offline_without_routes
     return context
 
 
