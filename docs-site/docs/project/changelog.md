@@ -20,6 +20,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Download a whole mixtape for offline listening, before a trip: **Download for offline** in the player says how much it downloads, counts the tracks as they come in, and then says **Available offline**. When the mixtape is opened again, it checks that the browser kept every track, and offers to download what is missing
 
+### 🔒 Security
+
+- The cover address `/api/covers/<folder>` could be led out of the music folder with `..` in the folder: anyone, without a login, could then read a cover image or the art in an audio file from any folder the app can read, and have it kept in the cover cache. It now only looks in the music folder.
+
 ### 🗑️ Removed
 
 - The Gift tab no longer offers "Show full tracklist after unwrapping": it changed nothing, as a gift always opens the player with its tracklist

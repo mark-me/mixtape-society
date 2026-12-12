@@ -67,7 +67,7 @@ class CoverCache:
         Returns:
             str: The cover's path under covers/, or the fallback cover's if the album has none.
         """
-        if not release_dir:
+        if not release_dir or self._album_folder(release_dir) is None:
             return f"covers/{FALLBACK}"
         slug = self.slug(release_dir)
         if self._cover(slug).exists() or self._extract(release_dir, self._cover(slug)):
@@ -103,7 +103,7 @@ class CoverCache:
         Returns:
             Path | None: The file in the cache, or None for no album.
         """
-        if not release_dir:
+        if not release_dir or self._album_folder(release_dir) is None:
             return None
         relative = self.get_cover(release_dir) if size is None else self.get_cover_sizes(release_dir).get(size)
         return self.directory / Path(relative).name if relative else None
@@ -198,15 +198,24 @@ class CoverCache:
 
     # ---- Covers from the music folder ---------------------------------------------------
 
+    def _album_folder(self, release_dir: str) -> Path | None:
+        """The path of an album's folder, or None if it would lead out of the music folder.
+
+        Tracks right in the music folder have "./" as their folder, so the music folder itself counts.
+        """
+        root = os.path.realpath(self.music_root)
+        path = os.path.realpath(os.path.join(root, release_dir))
+        return Path(path) if path == root or path.startswith(root + os.sep) else None
+
     def _extract(self, release_dir: str, target: Path) -> bool:
         """Finds an album's cover, in an image file in its folder or else in one of its tracks.
 
         Returns:
             bool: True if a cover was found and kept as target.
         """
-        folder = self.music_root / release_dir.rstrip("/")
-        if not folder.is_dir():
-            self._logger.warning(f"Release directory not found: {folder}")
+        folder = self._album_folder(release_dir)
+        if folder is None or not folder.is_dir():
+            self._logger.warning(f"Release directory not found in the music folder: {release_dir}")
             return False
 
         for name in _COVER_NAMES:
