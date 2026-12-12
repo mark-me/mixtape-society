@@ -486,16 +486,6 @@ class CollectionExtractor:
             )
             conn.commit()
 
-    def _populate_fts_if_needed(self) -> None:
-        """Populates the full-text search (FTS) table if it is currently empty."""
-        with self._get_write_conn() as conn:
-            cnt = conn.execute("SELECT count(*) FROM tracks_fts").fetchone()[0]
-            if cnt > 0:
-                return
-
-            conn.execute(FTS_POPULATE_QUERY)
-            conn.commit()
-
     # === Writer loop ===
 
     def _db_writer_loop(self) -> None:
@@ -1270,44 +1260,6 @@ class CollectionExtractor:
                     self._logger.debug("File monitoring resumed")
 
         return pause()
-
-    def enable_bulk_edit_mode(self) -> None:
-        """Enables bulk edit mode by pausing file system monitoring.
-
-        Call this before performing bulk file operations (e.g., tagging 100+ files)
-        to prevent event flooding. File changes will not be indexed in real-time
-        while bulk edit mode is active.
-
-        Example:
-            extractor.enable_bulk_edit_mode()
-            try:
-                # Perform bulk file operations here
-                for file in files:
-                    update_tags(file)
-            finally:
-                extractor.disable_bulk_edit_mode()
-        """
-        if self._observer:
-            self._observer.unschedule_all()
-            self._logger.debug("File monitoring paused for bulk edit mode")
-
-    def disable_bulk_edit_mode(self) -> None:
-        """Disables bulk edit mode and resyncs the database.
-
-        Call this after completing bulk file operations. This will resume file
-        system monitoring and trigger a resync to catch all changes made during
-        bulk edit mode.
-        """
-        if self._observer:
-            # Resume monitoring with a new watcher instance
-            watcher = _Watcher(self)
-            self._observer.schedule(
-                watcher, str(self.music_root), recursive=True, event_filter=WATCHED_EVENTS
-            )
-            self._logger.debug("File monitoring resumed, triggering resync")
-
-        # Trigger resync to catch all changes
-        self.resync()
 
     def wait_for_indexing_start(self, timeout: float = 5.0) -> bool:
         """Waits until indexing has started or the specified timeout elapses.
