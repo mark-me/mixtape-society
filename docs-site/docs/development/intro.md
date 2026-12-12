@@ -20,7 +20,7 @@ How to run Mixtape Society from the source, test a change, and find the page on 
 | `src/qr_generator/`, `src/preferences/`, `src/utils/`, `src/common/`, `src/logtools/` | QR codes, the owner's preferences, the composite cover and version, the logger interface, and logging setup; see [Utilities](web-application/utilities/utilities.md) |
 | `src/config/` | The settings; see [Configuration](configuration.md) |
 | `src/templates/`, `src/static/` | The Jinja2 pages, the styles and the scripts (no build step) |
-| `src/service-worker.js`, `src/manifest.json` | The service worker of the player; see [PWA](web-application/pwa/index.md) |
+| `src/service-worker.js` | The service worker of the player; see [PWA](web-application/pwa/index.md) |
 | `tests/`, `tests/browser/` | The unit tests, and the browser tests with Playwright |
 | `docker/` | The Dockerfile and a Compose file; see [The Docker Image](deployment.md) |
 | `docs-site/` | This documentation site, built with Zensical |

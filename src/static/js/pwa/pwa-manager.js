@@ -14,7 +14,6 @@ const DOWNLOADS_AT_ONCE = 3;
 class PWAManager {
     constructor() {
         this.swRegistration = null;
-        this.deferredPrompt = null;
         this.isOnline = navigator.onLine;
         // What the download button knows: the tracks to keep for offline play, and whether a
         // download is going
@@ -36,8 +35,11 @@ class PWAManager {
         // Register service worker
         await this.registerServiceWorker();
 
-        // Setup install prompt handler
-        this.setupInstallPrompt();
+        // Say when the app was installed, from the browser's own install prompt
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA installed successfully');
+            this.showToast('App installed successfully!', 'success');
+        });
 
         // Setup online/offline detection
         this.setupNetworkDetection();
@@ -86,32 +88,6 @@ class PWAManager {
     }
 
     /**
-     * Setup install prompt handling
-     */
-    setupInstallPrompt() {
-        window.addEventListener('beforeinstallprompt', (e) => {
-            // Prevent the mini-infobar from appearing on mobile
-            e.preventDefault();
-
-            // Store the event for later use
-            this.deferredPrompt = e;
-
-            // Show install button
-            this.showInstallButton();
-
-            console.log('📱 Install prompt available');
-        });
-
-        // Track installation
-        window.addEventListener('appinstalled', () => {
-            console.log('✅ PWA installed successfully');
-            this.deferredPrompt = null;
-            this.hideInstallButton();
-            this.showToast('App installed successfully!', 'success');
-        });
-    }
-
-    /**
      * Setup network status detection
      */
     setupNetworkDetection() {
@@ -133,49 +109,6 @@ class PWAManager {
 
         // Initial check
         this.updateOfflineIndicator(!this.isOnline);
-    }
-
-    /**
-     * Show install button in UI
-     */
-    showInstallButton() {
-        const installBtn = document.getElementById('pwa-install-btn');
-        if (installBtn) {
-            installBtn.style.display = 'block';
-            installBtn.addEventListener('click', () => this.promptInstall());
-        }
-    }
-
-    /**
-     * Hide install button
-     */
-    hideInstallButton() {
-        const installBtn = document.getElementById('pwa-install-btn');
-        if (installBtn) {
-            installBtn.style.display = 'none';
-        }
-    }
-
-    /**
-     * Prompt user to install PWA
-     */
-    async promptInstall() {
-        if (!this.deferredPrompt) {
-            console.log('No install prompt available');
-            return;
-        }
-
-        // Show the install prompt
-        this.deferredPrompt.prompt();
-
-        // Wait for user choice
-        const { outcome } = await this.deferredPrompt.userChoice;
-
-        console.log(`User ${outcome} the install prompt`);
-
-        // Clear the deferred prompt
-        this.deferredPrompt = null;
-        this.hideInstallButton();
     }
 
     /**
@@ -226,7 +159,7 @@ class PWAManager {
     }
 
     /**
-     * Initialize offline controls (download, cache management)
+     * Initialize the download for offline
      */
     initializeOfflineControls() {
         // Download mixtape button
@@ -244,18 +177,6 @@ class PWAManager {
                 }
             }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
             this.refreshOfflineDownload();
-        }
-
-        // Cache management button
-        const manageCacheBtn = document.getElementById('manage-cache-btn');
-        if (manageCacheBtn) {
-            manageCacheBtn.addEventListener('click', () => this.showCacheManagement());
-        }
-
-        // Clear cache button
-        const clearCacheBtn = document.getElementById('clear-cache-btn');
-        if (clearCacheBtn) {
-            clearCacheBtn.addEventListener('click', () => this.clearCache());
         }
     }
 
@@ -423,95 +344,6 @@ class PWAManager {
         } else {
             this.showToast(`${notKept} of ${tracks.length} tracks could not be downloaded. Try again.`, 'warning');
         }
-    }
-
-    /**
-     * Show cache management modal
-     */
-    async showCacheManagement() {
-        const cacheSize = await this.getCacheSize();
-
-        const modal = new bootstrap.Modal(document.getElementById('cacheManagementModal'));
-
-        // Update UI with cache info
-        if (cacheSize) {
-            document.getElementById('cache-usage').textContent =
-                this.formatBytes(cacheSize.usage);
-            document.getElementById('cache-quota').textContent =
-                this.formatBytes(cacheSize.quota);
-            document.getElementById('cache-percentage').textContent =
-                `${cacheSize.percentage}%`;
-
-            // Update progress bar
-            const progressBar = document.querySelector('#cache-progress .progress-bar');
-            if (progressBar) {
-                progressBar.style.width = `${cacheSize.percentage}%`;
-                progressBar.textContent = `${cacheSize.percentage}%`;
-            }
-        }
-
-        modal.show();
-    }
-
-    /**
-     * Get cache size via service worker
-     */
-    async getCacheSize() {
-        if (!this.swRegistration || !this.swRegistration.active) {
-            return null;
-        }
-
-        return new Promise((resolve, reject) => {
-            const messageChannel = new MessageChannel();
-
-            messageChannel.port1.onmessage = (event) => {
-                if (event.data.success) {
-                    resolve(event.data.size);
-                } else {
-                    reject(new Error(event.data.error));
-                }
-            };
-
-            this.swRegistration.active.postMessage(
-                { action: 'GET_CACHE_SIZE' },
-                [messageChannel.port2]
-            );
-        });
-    }
-
-    /**
-     * Clear cache
-     */
-    async clearCache(type = 'audio') {
-        if (!this.swRegistration || !this.swRegistration.active) {
-            this.showToast('Service worker not available', 'danger');
-            return;
-        }
-
-        const confirmed = confirm(`Clear ${type} cache? This will free up space but you'll need to download tracks again.`);
-        if (!confirmed) return;
-
-        return new Promise((resolve, reject) => {
-            const messageChannel = new MessageChannel();
-
-            messageChannel.port1.onmessage = (event) => {
-                if (event.data.success) {
-                    this.showToast('Cache cleared successfully', 'success');
-                    resolve();
-                } else {
-                    this.showToast('Failed to clear cache', 'danger');
-                    reject(new Error(event.data.error));
-                }
-            };
-
-            this.swRegistration.active.postMessage(
-                {
-                    action: 'CLEAR_CACHE',
-                    data: { type }
-                },
-                [messageChannel.port2]
-            );
-        });
     }
 
     /**

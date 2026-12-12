@@ -47,13 +47,6 @@ def create_system_blueprint(
         response.headers["Service-Worker-Allowed"] = "/play/"
         return response
 
-    @system.route("/manifest.json")
-    def manifest():
-        """Serve PWA manifest"""
-        return send_from_directory(
-            current_app.root_path, "manifest.json", mimetype="application/manifest+json"
-        )
-
     @system.route("/robots.txt")
     def robots_txt():
         """

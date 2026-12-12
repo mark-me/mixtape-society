@@ -10,7 +10,6 @@ from audio_cache.progress_tracker import ProgressTracker
 @pytest.mark.parametrize(
     ("path", "mimetype"),
     [
-        ("/manifest.json", "application/manifest+json"),
         ("/service-worker.js", "application/javascript"),
         ("/robots.txt", "text/plain"),
         ("/indexing-status", "application/json"),
