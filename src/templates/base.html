@@ -327,6 +327,12 @@
                   <i class="bi bi-gift-fill me-1"></i> Gift
                 </button>
               </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="embed-share-tab" data-bs-toggle="pill"
+                        data-bs-target="#embed-share-pane" type="button" role="tab">
+                  <i class="bi bi-code-slash me-1"></i> Embed
+                </button>
+              </li>
             </ul>
 
             <!-- Tab Content -->
@@ -380,6 +386,24 @@
                     Scan this code with a phone camera to play the mixtape
                   </div>
                 </div>
+              </div>
+
+              <!-- Embed Tab: the code for another site's page, filled in by qrShare.js -->
+              <div class="tab-pane fade" id="embed-share-pane" role="tabpanel">
+                <p class="small mb-2">
+                  Put this code in a web page to play the mixtape there. It plays while the mixtape
+                  is shared.
+                  {{ help_button('share.embed', 'Help with embedding', text='How embedding works') }}
+                </p>
+                <label for="embed-code" class="visually-hidden">Code to embed the mixtape</label>
+                <textarea id="embed-code" class="form-control form-control-sm font-monospace mb-2"
+                          rows="4" readonly></textarea>
+                <button type="button" id="embed-copy-btn" class="btn btn-warning btn-sm mb-3">
+                  <i class="bi bi-clipboard me-1"></i> Copy Code
+                </button>
+                <p class="small text-muted mb-1">Preview</p>
+                <iframe id="embed-preview" title="Preview of the embedded player"
+                        class="w-100 border rounded" height="320"></iframe>
               </div>
 
               <!-- Gift Share Tab -->
@@ -514,7 +538,7 @@
             </div>
           </div>
 
-          <div class="modal-footer justify-content-between">
+          <div class="modal-footer justify-content-between" id="share-footer">
             <button type="button"
                     id="qr-copy-link-btn"
                     class="btn btn-warning">

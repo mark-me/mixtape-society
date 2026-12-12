@@ -1,0 +1,77 @@
+// static/js/embed/player.js
+
+/**
+ * The embedded player: plays a mixtape's tracks in order, in a frame on another site.
+ * It keeps nothing in the browser and loads nothing but the tracks and the cover.
+ */
+
+const audio = document.getElementById('embed-audio');
+const playButton = document.getElementById('embed-play');
+const seek = document.getElementById('embed-seek');
+const time = document.getElementById('embed-time');
+const now = document.getElementById('embed-now');
+const tracks = [...document.querySelectorAll('.embed-track')];
+
+let current = -1;
+let seeking = false;
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return '0:00';
+    const whole = Math.floor(seconds);
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+function play(index) {
+    if (index < 0 || index >= tracks.length) return;
+    current = index;
+    const track = tracks[index];
+    tracks.forEach((item, i) => item.classList.toggle('active', i === index));
+    now.textContent = `${track.dataset.title} – ${track.dataset.artist}`;
+    audio.src = track.dataset.src;
+    audio.play().catch(error => console.warn('Play failed:', error));
+}
+
+function togglePlay() {
+    if (current < 0) {
+        play(0);
+    } else if (audio.paused) {
+        audio.play().catch(error => console.warn('Play failed:', error));
+    } else {
+        audio.pause();
+    }
+}
+
+playButton.addEventListener('click', togglePlay);
+document.getElementById('embed-prev').addEventListener('click', () => play(Math.max(current - 1, 0)));
+document.getElementById('embed-next').addEventListener('click', () => play(current + 1));
+tracks.forEach((track, index) => track.addEventListener('click', () => {
+    if (index === current) togglePlay();
+    else play(index);
+}));
+
+audio.addEventListener('play', () => {
+    playButton.textContent = '⏸';
+    playButton.setAttribute('aria-label', 'Pause');
+});
+audio.addEventListener('pause', () => {
+    playButton.textContent = '▶';
+    playButton.setAttribute('aria-label', 'Play');
+});
+// On to the next track; after the last one the player stops
+audio.addEventListener('ended', () => play(current + 1));
+
+audio.addEventListener('loadedmetadata', () => {
+    seek.max = Number.isFinite(audio.duration) ? Math.floor(audio.duration) : 0;
+});
+audio.addEventListener('timeupdate', () => {
+    if (!seeking) seek.value = Math.floor(audio.currentTime);
+    time.textContent = formatTime(audio.currentTime);
+});
+seek.addEventListener('input', () => {
+    seeking = true;
+    time.textContent = formatTime(Number(seek.value));
+});
+seek.addEventListener('change', () => {
+    seeking = false;
+    audio.currentTime = Number(seek.value);
+});

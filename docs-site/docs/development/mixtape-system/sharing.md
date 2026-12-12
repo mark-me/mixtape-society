@@ -47,6 +47,7 @@ A mixtape shared until a time stops being shared when that time passes, without 
 | `POST /mixtapes/sharing/<slug>` | owner | Takes `{"term": "forever" \| "day" \| "week" \| "month"}` to share it for that long from now, or `{"term": null}` to withdraw it; answers with the new state, 400 for anything else |
 | `GET /play/share/<slug>` | anyone | The player page; for a listener, `410 Gone` with `not_shared.html` when it isn't shared |
 | `GET /play/gift-playful/<slug>`, `GET /play/gift-elegant/<slug>` | anyone | The gift pages; 410 with `not_shared.html` when it isn't shared |
+| `GET /play/embed/<slug>` | anyone | The [embedded player](#embed), which any site may frame; `410 Gone` when it isn't shared, also for the owner |
 | `GET /play/share/<slug>/playlist.m3u8` | anyone | The M3U playlist; 410 when it isn't shared |
 | `GET /play/share/<slug>/offline.json` | anyone | What to download to play it offline (see [PWA](../web-application/pwa/index.md#download)); 410 when it isn't shared |
 | `GET /play/share/<slug>/manifest.json` | anyone | The page's web app manifest; 410 when it isn't shared |
@@ -67,8 +68,20 @@ The share dialog is in `templates/base.html` (`#share-term`, `#share-apply`, `#s
 
 **Copy Link** and **Share…** (`#qr-native-share-btn`) give the same link: the player page on the Share tab, the gift link as the Gift tab sets it up. **Share…** shows only where the browser has `navigator.share`, as phones do, and passes only the address: a chat app takes the title and cover from the page's link preview. Closing the menu without a choice shows nothing; another failure shows a toast.
 
+The **Embed** tab (`#embed-share-pane`) shows the `<iframe>` for the [embedded player](#embed), as `embedCode()` makes it, with **Copy Code** and a preview: the embedded player itself, loaded when the tab opens. While the tab shows, the dialog's footer (`#share-footer`, with **Copy Link**, **Share…** and **Download QR**) is hidden.
+
+## 🖼️ The embedded player {#embed}
+
+`GET /play/embed/<slug>` is a small player for another site to show in an `<iframe>`: the cover, the title, play and pause, the previous and next track, a position bar, the tracklist, and a link that opens the full player in a new tab. It plays the tracks in order at Medium quality, and stops after the last one.
+
+- `templates/embed_mixtape.html`, `static/css/embed.css` and `static/js/embed/player.js`. The page doesn't use `base.html`: it loads no Bootstrap, nothing from a CDN, and no service worker, and it keeps nothing in the browser. It follows the device's light or dark setting.
+- `@allow_framing` (in `security.py`) below the route decorator lets any site frame it: the answer has no `X-Frame-Options`, and its reported policy has `frame-ancestors *`. Every other page keeps `X-Frame-Options: DENY`.
+- A mixtape that isn't shared gets `410` with `no-store` and only the words that it is no longer shared. The owner gets the same: in a frame on another site the browser doesn't send the login cookie, which is `SameSite=Lax`.
+
 ## 🧪 Tests {#tests}
 
 - `tests/test_sharing.py`: the rules in `sharing.py`, the routes, the 410 answers and their `no-store` header, and streaming without a login.
+- `tests/test_embed.py`: the embedded player's page, its headers, and `410` when the mixtape isn't shared.
+- `tests/browser/test_embed.py`: another site plays the mixtape in a frame, and can't frame the player page.
 - `tests/test_streaming_access.py`: which files can be streamed without a login.
-- `tests/browser/test_sharing.py`: the share dialog, a listener playing the link, the device's share menu (with a stand-in for `navigator.share`), and the owner withdrawing the link and sharing it again.
+- `tests/browser/test_sharing.py`: the share dialog, a listener playing the link, the device's share menu (with a stand-in for `navigator.share`), the Embed tab, and the owner withdrawing the link and sharing it again.

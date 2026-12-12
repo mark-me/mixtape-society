@@ -24,7 +24,7 @@ Sharing:
 
 - ✅ Withdraw a share link, or let it expire after a time. Sharing is what the app is for, and a link once given away couldn't be taken back
 - ✅ The phone's own share menu (Web Share API) in the share dialog
-- Embed a mixtape on another site (iframe)
+- ✅ Embed a mixtape on another site (iframe)
 
 The promise:
 

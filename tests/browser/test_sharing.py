@@ -1,5 +1,6 @@
 """The owner shares a mixtape, as a link or as a gift, and a listener opens it."""
 
+import re
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -223,3 +224,23 @@ def test_without_a_share_menu_the_dialog_offers_only_its_own_buttons(owner: Page
 
     expect(owner.locator("#qr-copy-link-btn")).to_be_visible()
     expect(owner.locator("#qr-native-share-btn")).to_be_hidden()
+
+
+def test_the_embed_tab_gives_the_code_for_another_site(owner: Page, app_url: str):
+    open_share_dialog(owner)
+    owner.click("#embed-share-tab")
+
+    code = owner.locator("#embed-code")
+    expect(code).to_have_value(re.compile(rf'^<iframe src="{re.escape(app_url)}/play/embed/{SLUG}" '))
+    # Copy Link and Download QR belong to the other tabs
+    expect(owner.locator("#share-footer")).to_be_hidden()
+
+    owner.click("#embed-copy-btn")
+    owner.wait_for_function("() => window.__copied")
+    assert owner.evaluate("() => window.__copied") == code.input_value()
+
+    # The preview is the embedded player itself
+    expect(owner.frame_locator("#embed-preview").locator("#embed-play")).to_be_visible()
+
+    owner.click("#regular-share-tab")
+    expect(owner.locator("#share-footer")).to_be_visible()
