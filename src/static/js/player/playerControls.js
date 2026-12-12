@@ -32,10 +32,7 @@ import {
 } from './playerUtils.js';
 
 import {
-    setupAndroidAutoMediaSession,
-    clearAndroidAutoMediaSession,
-    logAndroidAutoStatus,
-    isAndroidAutoConnected
+    setupAndroidAutoMediaSession
 } from './androidAuto.js';
 
 import {
@@ -60,8 +57,6 @@ import { PlaybackManager } from './playbackManager.js';
 const TIMING = {
     IOS_HELP_DISMISS: 10000,
 };
-
-const androidInfo = detectAndroid();
 
 /**
  * Main initialization function
@@ -116,9 +111,6 @@ export function initPlayerControls() {
     
     // Log device capabilities
     logDeviceInfo();
-    if (androidInfo) {
-        logAndroidAutoStatus();
-    }
     
     console.log('🎮 PlayerControls initialized (v3.0 - Refactored)');
     
@@ -343,11 +335,7 @@ export function initPlayerControls() {
         // A paused player sends no pause event when it stops, so the play buttons are reset here
         syncPlayIcons();
         
-        if (isAndroidAutoConnected()) {
-            clearAndroidAutoMediaSession();
-        } else {
-            clearMediaSession();
-        }
+        clearMediaSession();
     };
     
     const syncPlayIcons = () => {
