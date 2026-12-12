@@ -41,44 +41,60 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
-- **Copy Link** in the share dialog could say the link was copied when the browser hadn't copied it. It says that copying failed now
-- Seeking in a track downloaded for offline listening could fail in a browser that asked for a part ending past the file, or for the last bytes of the track. The player now answers those parts as the server does
-- The commented-out build section in `docker/docker-compose.yml` built from the `docker` folder, so turning it on gave a failing build. It builds from the project folder now
+#### Player
+
 - A listener who had opened a mixtape before kept seeing its old cover after you changed it. The player now asks the server for the cover whenever it can be reached
-- A shared link to a mixtape without a cover of its own could show no picture in a chat app: the page named the picture by a relative address. It names a full address now, and the Twitter card shows the same picture as other link previews
 - **Play mixtape** moved aside when **Download for offline** appeared next to it, just after the page opened, so a click at that moment could miss it. The download button has a line of its own now
 - A message asked for just as another closed could stay on screen for good, and a message pushed aside by an app message (such as "back online") was lost. Each message now goes away in its time, and one pushed aside shows again afterwards
-- On Android the lock screen and car display got the smallest size of the cover, said to be large, so it could look blurry. They now get each size the player makes
-- In the editor, the track count lost its brackets when you added a track, until the list was drawn again. It keeps them now
-- **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
-- When you started or stopped casting while the sleep timer waited for the end of the track, the timer kept waiting where the music no longer played, and the music played on. It now stops the music at the end of the track, wherever it plays
-- The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
-- The sleep timer didn't stop a Chromecast: the music played on there. It now pauses the Chromecast, at the end of its track if you asked for that
-- When you stopped casting, the player started the track again from its beginning, and played even when the Chromecast was paused. It now carries on from where the Chromecast was, and stays paused if it was
-- In the editor's search, a slow answer to what you typed before could replace the results of what you typed after it. The newest search now always shows its own results
-- A listener who had opened a gift link before kept seeing that gift page as it was then, also after you changed the mixtape or stopped sharing it. A gift page now comes from the server whenever it can be reached, and shows offline only when it can't
 - Cancelling the sleep timer while it waited for the track to end didn't hold: the music still stopped at the end of the track. It plays on now, also when you set a new time instead
 - High and Low quality now play at their own size and at the even volume: the server makes them ahead, as it already did Medium and the cassette sound. Before, a listener who chose High or Low got the original file. At the first start after the update, the app makes them for the mixtapes you have, in the background and one file at a time. The audio cache takes about twice the room it did
-- Saving a new mixtape again, after the answer to the first save got lost on the way, made a second copy of it; it changes the mixtape the first save made now
-- Opening the editor at the address of a mixtape that doesn't exist, such as an old or mistyped link, showed an empty editor, and only saving said "Mixtape not found", with the work lost. It says the page is not found straight away now
 - Cassette mode filled the whole screen on a computer when the browser window was narrow, and didn't on an iPad. It fills the screen on a phone or tablet now, and never on a computer
-- Casting to a Chromecast works again: the **Cast** button didn't show, and a cast started from the browser's own menu stayed silent. Casting now carries on from the track and the moment you were at, instead of the first track
 - At the bottom of the player page, the footer lay over the player bar and took the clicks meant for its audio controls
 - The player page said when a mixtape last changed with a Dutch word ("om") in the English text
+- Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
+
+#### Sharing & gifts
+
+- **Copy Link** in the share dialog could say the link was copied when the browser hadn't copied it. It says that copying failed now
+- A shared link to a mixtape without a cover of its own could show no picture in a chat app: the page named the picture by a relative address. It names a full address now, and the Twitter card shows the same picture as other link previews
+- A listener who had opened a gift link before kept seeing that gift page as it was then, also after you changed the mixtape or stopped sharing it. A gift page now comes from the server whenever it can be reached, and shows offline only when it can't
 - An elegant gift for a mixtape without a cover tried to load a picture from another website; it shows the default cover now
 - The QR code of a mixtape that is no longer shared could still be fetched without a login, with its title and cover; like the mixtape's other files, it now answers that the mixtape is no longer shared
-- The login field said "Wachtwoord", and the editor's **Save** button had the tooltip "Playlist opslaan": both are in English now
-- In the editor, the search help and the empty preview player showed garbled characters (`â€“`, `â€”`) where dashes belong
 - A gift page showed the liner notes as written, with the Markdown marks and the track references such as `#3`; it shows them as the player does now
 - A gift QR code saved with **Download QR** opened the gift without the names and the note; it opens the gift as you made it now, as the code in the dialog and the copied link already did
 - A QR code link with a `size` that is no whole number, such as `?size=abc`, gave a server error; it gives the code in its usual size now
+
+#### Editor & search
+
+- In the editor, the track count lost its brackets when you added a track, until the list was drawn again. It keeps them now
+- **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
+- In the editor's search, a slow answer to what you typed before could replace the results of what you typed after it. The newest search now always shows its own results
+- Saving a new mixtape again, after the answer to the first save got lost on the way, made a second copy of it; it changes the mixtape the first save made now
+- Opening the editor at the address of a mixtape that doesn't exist, such as an old or mistyped link, showed an empty editor, and only saving said "Mixtape not found", with the work lost. It says the page is not found straight away now
+- The login field said "Wachtwoord", and the editor's **Save** button had the tooltip "Playlist opslaan": both are in English now
+- In the editor, the search help and the empty preview player showed garbled characters (`â€“`, `â€”`) where dashes belong
 - The editor's search sometimes matched letters inside a word, such as `se` in *Browser*: an album could then show up in place of the track you looked for, while the same letters found nothing in another search. The search now finds words by how they start, and marks and counts only those matches
 - In a large library, the editor's search could miss tracks while you typed on: `sec` typed after `se` found less than `sec` typed at once. Each search now looks through the whole library
 - The editor's search found nothing for a name typed without its accents, such as `beyonce` for *Beyoncé*; accents don't count now, and the match is marked
 - The editor's search put artist, album and track names from your music files into the page as HTML: a tag holding HTML, such as `<img src=x onerror=...>`, could run a script in your editor. The names are shown as text now
+
+#### Casting & Android
+
+- On Android the lock screen and car display got the smallest size of the cover, said to be large, so it could look blurry. They now get each size the player makes
+- When you started or stopped casting while the sleep timer waited for the end of the track, the timer kept waiting where the music no longer played, and the music played on. It now stops the music at the end of the track, wherever it plays
+- The sleep timer didn't stop a Chromecast: the music played on there. It now pauses the Chromecast, at the end of its track if you asked for that
+- When you stopped casting, the player started the track again from its beginning, and played even when the Chromecast was paused. It now carries on from where the Chromecast was, and stays paused if it was
+- Casting to a Chromecast works again: the **Cast** button didn't show, and a cast started from the browser's own menu stayed silent. Casting now carries on from the track and the moment you were at, instead of the first track
 - Shuffle and repeat now carry over to a Chromecast, also when you change them while casting: before, the Chromecast played the mixtape in its own order and stopped at the end
 
-- Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
+#### Offline & the installed app
+
+- Seeking in a track downloaded for offline listening could fail in a browser that asked for a part ending past the file, or for the last bytes of the track. The player now answers those parts as the server does
+- The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
+
+#### Installation
+
+- The commented-out build section in `docker/docker-compose.yml` built from the `docker` folder, so turning it on gave a failing build. It builds from the project folder now
 
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.11.0...master)
 
@@ -118,17 +134,19 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-12-09
 
-### ✨ Added
+??? note "What changed in v0.10.0"
 
-- Backup of your mixtapes: from the Backup menu on My Mixtapes you download all mixtapes, their covers and your gift preferences as one `.zip`, and restore it on this server or another. A restore never overwrites: mixtapes that are already there are left as they are, and it tells you which tracks of the restored mixtapes are not in this server's music library
-- A playlist (`.m3u8`) of a mixtape, from the player page or the mixtape's card, to play it in another player such as VLC; it links to the tracks on the server
-- Keyboard shortcuts in the player: Space or K to play or pause, the arrow keys or J and L for the previous and next track, M to mute, S for shuffle, R for repeat, T for the sleep timer and 0 to 9 to jump within the track. The user guide already listed shortcuts, but the player did not have them
+    ### ✨ Added
 
-### 🔒 Security
+    - Backup of your mixtapes: from the Backup menu on My Mixtapes you download all mixtapes, their covers and your gift preferences as one `.zip`, and restore it on this server or another. A restore never overwrites: mixtapes that are already there are left as they are, and it tells you which tracks of the restored mixtapes are not in this server's music library
+    - A playlist (`.m3u8`) of a mixtape, from the player page or the mixtape's card, to play it in another player such as VLC; it links to the tracks on the server
+    - Keyboard shortcuts in the player: Space or K to play or pause, the arrow keys or J and L for the previous and next track, M to mute, S for shuffle, R for repeat, T for the sleep timer and 0 to 9 to jump within the track. The user guide already listed shortcuts, but the player did not have them
 
-- An upload too large for the app is refused before it is read: at most 64 MB for a mixtape with its cover and 1 GB for a backup. A cover with more than 50 million pixels is no longer decoded, as a small file can unpack into an image too large for the server's memory, and the editor refuses a cover image over 32 MB straight away
+    ### 🔒 Security
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...v0.10.0)
+    - An upload too large for the app is refused before it is read: at most 64 MB for a mixtape with its cover and 1 GB for a backup. A cover with more than 50 million pixels is no longer decoded, as a small file can unpack into an image too large for the server's memory, and the editor refuses a cover image over 32 MB straight away
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.5...v0.10.0)
 
 ---
 
@@ -138,27 +156,29 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-12-09
 
-### ✨ Added
+??? note "What changed in v0.9.5"
 
-- Help buttons in the app: a small question mark beside the editor's search, track list, cover and liner notes, the share and gift options, the collection's statistics and resync, the indexing page and the player's quality menu opens the user guide in a new tab, on the section about that part
-- The help that comes with the app shows at the foot of each page the version of the app it belongs to
+    ### ✨ Added
 
-### 🔧 Changed
+    - Help buttons in the app: a small question mark beside the editor's search, track list, cover and liner notes, the share and gift options, the collection's statistics and resync, the indexing page and the player's quality menu opens the user guide in a new tab, on the section about that part
+    - The help that comes with the app shows at the foot of each page the version of the app it belongs to
 
-- Each page and section in the help's menu now has an icon. Each section of the developer documentation opens on an overview of its own, so the address of seven pages there has changed (for instance `music-collection/overview` is now `music-collection/`)
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Each page and section in the help's menu now has an icon. Each section of the developer documentation opens on an overview of its own, so the address of seven pages there has changed (for instance `music-collection/overview` is now `music-collection/`)
 
-- Each time a track started, the server read the whole file into memory to send it, for every listener; it now sends it from the file in parts. Asking for the last part of a track (as some players do to read its tags) or for more than there is now gets that part too, rather than the wrong bytes or an error
-- The "Play mixtape" button on a shared mixtape did nothing; it starts the mixtape again, and pauses and resumes it, and says which it will do ("Play mixtape", "Pause" or "Resume")
-- Seeking or skipping in a track the player had not saved yet made the browser fetch the whole track again each time, and could report an unexpected error in the service worker; the player now gets that part of the track straight from the server, while the whole track is saved once in the background for offline play
-- A notice that was closed while another was showing caused an error, and a visitor's player asked for the gift settings of the mixtape's maker, which only the maker has
-- On the player and the gift pages, the help button in the menu opened the guide for creating mixtapes when you were logged in; it now opens the guide for listening, as those pages are about listening
-- The covers the player shows on the lock screen and in the car (such as Android Auto) were not found, as their smaller sizes were never made; they are now made from the album's cover when they are first asked for
-- When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
-- The liner notes preview in the editor left track references such as `#1` as they were written, and its eye button showed `[object HTMLDivElement]`; both now show the notes as the player does
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...v0.9.5)
+    - Each time a track started, the server read the whole file into memory to send it, for every listener; it now sends it from the file in parts. Asking for the last part of a track (as some players do to read its tags) or for more than there is now gets that part too, rather than the wrong bytes or an error
+    - The "Play mixtape" button on a shared mixtape did nothing; it starts the mixtape again, and pauses and resumes it, and says which it will do ("Play mixtape", "Pause" or "Resume")
+    - Seeking or skipping in a track the player had not saved yet made the browser fetch the whole track again each time, and could report an unexpected error in the service worker; the player now gets that part of the track straight from the server, while the whole track is saved once in the background for offline play
+    - A notice that was closed while another was showing caused an error, and a visitor's player asked for the gift settings of the mixtape's maker, which only the maker has
+    - On the player and the gift pages, the help button in the menu opened the guide for creating mixtapes when you were logged in; it now opens the guide for listening, as those pages are about listening
+    - The covers the player shows on the lock screen and in the car (such as Android Auto) were not found, as their smaller sizes were never made; they are now made from the album's cover when they are first asked for
+    - When a track could not be loaded, for instance when you skipped or seeked while it was still being saved for offline play, the browser reported an unexpected error in the service worker; the player now gets an answer it can handle
+    - The liner notes preview in the editor left track references such as `#1` as they were written, and its eye button showed `[object HTMLDivElement]`; both now show the notes as the player does
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.4...v0.9.5)
 
 ---
 
@@ -168,26 +188,28 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-12-08
 
-### ✨ Added
+??? note "What changed in v0.9.4"
 
-- What the browser's security policy would block is now reported to the app and logged as a warning, so pages that still break it show up in the log, from any visitor, before the policy is enforced
+    ### ✨ Added
 
-### 🔒 Security
+    - What the browser's security policy would block is now reported to the app and logged as a warning, so pages that still break it show up in the log, from any visitor, before the policy is enforced
 
-- The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
-- The editor no longer runs an inline script, and its liner notes toolbar no longer loads Font Awesome from an outside site: its buttons use the app's own Bootstrap icons
-- The player, the indexing page and the database error page no longer run inline scripts either, so no page of the app does. The policy now also lets the service worker fetch the files it keeps from the CDN for offline play, which it would otherwise block once enforced
+    ### 🔒 Security
 
-### 🔧 Changed
+    - The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
+    - The editor no longer runs an inline script, and its liner notes toolbar no longer loads Font Awesome from an outside site: its buttons use the app's own Bootstrap icons
+    - The player, the indexing page and the database error page no longer run inline scripts either, so no page of the app does. The policy now also lets the service worker fetch the files it keeps from the CDN for offline play, which it would otherwise block once enforced
 
-- The New, Clear Search and Show All Mixtapes buttons on the mixtapes page are links now, so you can also open them in a new tab
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - The New, Clear Search and Show All Mixtapes buttons on the mixtapes page are links now, so you can also open them in a new tab
 
-- The elegant gift preview in the share dialog showed an empty polaroid, as its cover came from a site that no longer exists; it now shows the cassette cover. In the playful preview, the "Tap to unwrap" hint no longer hides behind the Reset and Next Step buttons
-- Track references such as `#1` and `#2-4` in liner notes showed "undefined" instead of the track's title, in the player and in the editor's preview
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...v0.9.4)
+    - The elegant gift preview in the share dialog showed an empty polaroid, as its cover came from a site that no longer exists; it now shows the cassette cover. In the playful preview, the "Tap to unwrap" hint no longer hides behind the Reset and Next Step buttons
+    - Track references such as `#1` and `#2-4` in liner notes showed "undefined" instead of the track's title, in the player and in the editor's preview
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...v0.9.4)
 
 ---
 
@@ -197,24 +219,26 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-12-08
 
-### 🔒 Security
+??? note "What changed in v0.9.3"
 
-- Error messages no longer show the server's internal error details; those only go to the log
-- `python app.py` no longer starts in debug mode, whose debugger runs any code it is sent. Set `FLASK_DEBUG=1` to turn it on; the server then only listens on your own computer
+    ### 🔒 Security
 
-### 🐛 Fixed
+    - Error messages no longer show the server's internal error details; those only go to the log
+    - `python app.py` no longer starts in debug mode, whose debugger runs any code it is sent. Set `FLASK_DEBUG=1` to turn it on; the server then only listens on your own computer
 
-- The progress window for caching a mixtape's tracks could get stuck for five minutes when the server could no longer report progress; it now says so and can be closed at once. The caching itself goes on in the background
-- The app could keep showing "Your music library is being indexed" for good, with a total of -1, after indexing was stopped by a restart or ran into an error. It now clears that at its start and after a failed run, and the resync after lost file changes no longer waits for indexing that no longer runs
-- Changes to the music folder while the app was not running are now picked up when it starts, as the "Start resync of DB" message at the start already said
-- The indexing speed is right again: a new run no longer counts from the start time of an earlier one
-- With a large collection, the app resynced it every 35 seconds without end, logging "File changes were lost to an inotify queue overflow" each time. Watching the music folder now only counts changes, not reading, so it no longer overflows when it starts or while another program plays your music
-- A file added, changed or removed in the music folder now shows up in the app within seconds, instead of only at the next resync
-- Renamed or moved files and folders in the music folder are now followed right away, including downloads that get their music name when they are complete; until now they only showed up under their new name after a resync
-- Each line in the Docker log appeared twice
-- A resync no longer removes tracks from the app when the music folder is not there yet (such as a disk or share that is mounted after the app starts), seems empty, or has a folder it cannot read; they stay until a resync that can read everything
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...v0.9.3)
+    - The progress window for caching a mixtape's tracks could get stuck for five minutes when the server could no longer report progress; it now says so and can be closed at once. The caching itself goes on in the background
+    - The app could keep showing "Your music library is being indexed" for good, with a total of -1, after indexing was stopped by a restart or ran into an error. It now clears that at its start and after a failed run, and the resync after lost file changes no longer waits for indexing that no longer runs
+    - Changes to the music folder while the app was not running are now picked up when it starts, as the "Start resync of DB" message at the start already said
+    - The indexing speed is right again: a new run no longer counts from the start time of an earlier one
+    - With a large collection, the app resynced it every 35 seconds without end, logging "File changes were lost to an inotify queue overflow" each time. Watching the music folder now only counts changes, not reading, so it no longer overflows when it starts or while another program plays your music
+    - A file added, changed or removed in the music folder now shows up in the app within seconds, instead of only at the next resync
+    - Renamed or moved files and folders in the music folder are now followed right away, including downloads that get their music name when they are complete; until now they only showed up under their new name after a resync
+    - Each line in the Docker log appeared twice
+    - A resync no longer removes tracks from the app when the music folder is not there yet (such as a disk or share that is mounted after the app starts), seems empty, or has a folder it cannot read; they stay until a resync that can read everything
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...v0.9.3)
 
 ---
 
@@ -224,22 +248,24 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-12-04
 
-### 🔒 Security
+??? note "What changed in v0.9.2"
 
-- Updated DOMPurify, which cleans up liner notes before they are shown, to 3.5.1 to close two reported weaknesses. Mixtape Society doesn't use the setting they affect, so liner notes were not at risk
-- The offline cache now keeps the same DOMPurify version the pages load, instead of an older one
-- The Docker image includes Debian's latest security fixes, including:
-    - OpenSSL 3.5.10, against two ways to overload a server over QUIC
-    - Kerberos (krb5) 1.21.3-5+deb13u2, against fourteen weaknesses, mostly ways to crash or slow down a Kerberos server
-    - Zstandard 1.5.7+dfsg-1+deb13u1, against leaking leftover memory contents while decompressing
+    ### 🔒 Security
 
-### 🐛 Fixed
+    - Updated DOMPurify, which cleans up liner notes before they are shown, to 3.5.1 to close two reported weaknesses. Mixtape Society doesn't use the setting they affect, so liner notes were not at risk
+    - The offline cache now keeps the same DOMPurify version the pages load, instead of an older one
+    - The Docker image includes Debian's latest security fixes, including:
+        - OpenSSL 3.5.10, against two ways to overload a server over QUIC
+        - Kerberos (krb5) 1.21.3-5+deb13u2, against fourteen weaknesses, mostly ways to crash or slow down a Kerberos server
+        - Zstandard 1.5.7+dfsg-1+deb13u1, against leaking leftover memory contents while decompressing
 
-- Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
-- Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
-- Saved mixtapes didn't play offline: the player's own scripts, styles and images weren't served from the offline cache, and most of the player's scripts weren't cached at all
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...v0.9.2)
+    - Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
+    - Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
+    - Saved mixtapes didn't play offline: the player's own scripts, styles and images weren't served from the offline cache, and most of the player's scripts weren't cached at all
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...v0.9.2)
 
 ---
 
@@ -249,18 +275,20 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-11-19
 
-### 🐛 Fixed
+??? note "What changed in v0.9.1"
 
-- The music folder watcher could keep overflowing and stop noticing changes, with the log full of "Inotify queue overflowed" warnings
-- Changes to the music folder that the watcher missed now lead to a resync, so they no longer go unnoticed until a manual one
-- A resync now also reads files again whose tags changed, not only new and removed files
-- No more rate limit warning at every start
+    ### 🐛 Fixed
 
-### 🔧 Changed
+    - The music folder watcher could keep overflowing and stop noticing changes, with the log full of "Inotify queue overflowed" warnings
+    - Changes to the music folder that the watcher missed now lead to a resync, so they no longer go unnoticed until a manual one
+    - A resync now also reads files again whose tags changed, not only new and removed files
+    - No more rate limit warning at every start
 
-- Updated dependencies, including gunicorn 27
+    ### 🔧 Changed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.0...v0.9.1)
+    - Updated dependencies, including gunicorn 27
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.0...v0.9.1)
 
 ---
 
@@ -275,34 +303,36 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
     - **Shared links to single tracks** only play for tracks in a saved mixtape; links to other files in your collection now answer "not found".
     - **On first start**, the app makes the cassette version of every track in your mixtapes in the background, which takes a while and roughly doubles the space the audio cache uses. Until a track's version is ready, it plays without the tape sound.
 
-### ✨ Added
+??? note "What changed in v0.9.0"
 
-- Cassette mode now also sounds like a cassette: a TDK D90, with tape hiss, a slight wobble and a little less treble
-- `TRUSTED_PROXIES` setting, so the login limit counts each visitor separately behind a reverse proxy
-- Security checks on every pull request: CodeQL, the libraries loaded from CDNs, and the workflows themselves
+    ### ✨ Added
 
-### 🔧 Changed
+    - Cassette mode now also sounds like a cassette: a TDK D90, with tape hiss, a slight wobble and a little less treble
+    - `TRUSTED_PROXIES` setting, so the login limit counts each visitor separately behind a reverse proxy
+    - Security checks on every pull request: CodeQL, the libraries loaded from CDNs, and the workflows themselves
 
-- Without a login, only tracks in a saved mixtape can be streamed; the owner can still stream everything
-- Libraries loaded from CDNs have fixed versions and integrity hashes
-- The Docker image picks up Debian's security updates every week
-- Updated dependencies
+    ### 🔧 Changed
 
-### 🔒 Security
+    - Without a login, only tracks in a saved mixtape can be streamed; the owner can still stream everything
+    - Libraries loaded from CDNs have fixed versions and integrity hashes
+    - The Docker image picks up Debian's security updates every week
+    - Updated dependencies
 
-- A gift link's note could run a script on your server's site, with your rights when you were logged in
-- The audio cache could be cleared without logging in
-- DOMPurify, which makes liner notes safe to show, updated to 3.4.17 for known bypasses
-- The mixtape search could put the search text into the page as HTML
-- The help pages could reveal whether a folder outside the documentation exists
+    ### 🔒 Security
 
-### 🐛 Fixed
+    - A gift link's note could run a script on your server's site, with your rights when you were logged in
+    - The audio cache could be cleared without logging in
+    - DOMPurify, which makes liner notes safe to show, updated to 3.4.17 for known bypasses
+    - The mixtape search could put the search text into the page as HTML
+    - The help pages could reveal whether a folder outside the documentation exists
 
-- The "No mixtapes found" message in the mixtape search never showed
-- An audio file that was still being written could be served from the cache
-- The second, never-working copy of Bootstrap at the bottom of every page is gone
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.2...v0.9.0)
+    - The "No mixtapes found" message in the mixtape search never showed
+    - An audio file that was still being written could be served from the cache
+    - The second, never-working copy of Bootstrap at the bottom of every page is gone
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.2...v0.9.0)
 
 ---
 
@@ -312,13 +342,15 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-11-11
 
-### 🐛 Fixed
+??? note "What changed in v0.8.2"
 
-- Shared mixtapes with track covers didn't open
-- Indexing page failed for a logged-in owner
-- Play button in the mixtape overview didn't work
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.1...v0.8.2)
+    - Shared mixtapes with track covers didn't open
+    - Indexing page failed for a logged-in owner
+    - Play button in the mixtape overview didn't work
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.1...v0.8.2)
 
 ---
 
@@ -328,19 +360,21 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-11-01
 
-### 🔧 Changed
+??? note "What changed in v0.8.1"
 
-- Documentation moved from MkDocs to Zensical, with a new look; the image lightbox, zooming in diagrams and last-changed dates are gone
-- Simplified diagrams that were hard to read
-- Updated dependencies
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Documentation moved from MkDocs to Zensical, with a new look; the image lightbox, zooming in diagrams and last-changed dates are gone
+    - Simplified diagrams that were hard to read
+    - Updated dependencies
 
-- Help now shows diagrams and its own fonts without internet
-- Diagram on the audio playback overview didn't render
-- Corrected several diagrams and outdated statements in the documentation
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.0...v0.8.1)
+    - Help now shows diagrams and its own fonts without internet
+    - Diagram on the audio playback overview didn't render
+    - Corrected several diagrams and outdated statements in the documentation
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.0...v0.8.1)
 
 ---
 
@@ -353,32 +387,34 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 !!! warning "Before you upgrade"
     The container now runs as user `1000`, so data written by an older image has to be handed over once, or the app won't start: `sudo chown -R 1000:1000 ./collection-data`. See the [installation guide](../user/creators/installation.md) for named volumes. The example Compose file now reads `PASSWORD` from `docker/.env`. Everyone is logged out once.
 
-### ✨ Added
+??? note "What changed in v0.8.0"
 
-- Help is now part of the app: it opens the documentation of the version you run, also without internet
-- Automated tests and code checks on every pull request and before every Docker image
-- Vulnerability scans of the Python packages and the Docker image, and weekly dependency updates by Dependabot
-- Docker health check
-- `SESSION_COOKIE_SECURE` setting for installs that are only reached over HTTPS
+    ### ✨ Added
 
-### 🔧 Changed
+    - Help is now part of the app: it opens the documentation of the version you run, also without internet
+    - Automated tests and code checks on every pull request and before every Docker image
+    - Vulnerability scans of the Python packages and the Docker image, and weekly dependency updates by Dependabot
+    - Docker health check
+    - `SESSION_COOKIE_SECURE` setting for installs that are only reached over HTTPS
 
-- Docker image is much smaller and runs as a non-root user, read-only in the example Compose file
-- Security headers on every response; requests from other sites that change something are refused
-- Updated packages, including Pillow 13, CairoSVG 2.9.1 and Werkzeug 3.1.9 for security fixes
-- Moved system and cover routes out of `app.py` into their own blueprints
-- New logo and a more pronounced favicon
-- Improved readability of the documentation
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Docker image is much smaller and runs as a non-root user, read-only in the example Compose file
+    - Security headers on every response; requests from other sites that change something are refused
+    - Updated packages, including Pillow 13, CairoSVG 2.9.1 and Werkzeug 3.1.9 for security fixes
+    - Moved system and cover routes out of `app.py` into their own blueprints
+    - New logo and a more pronounced favicon
+    - Improved readability of the documentation
 
-- Password could be guessed offline from a session cookie: sessions are now signed with a separate random key
-- App now refuses to start in production without a `PASSWORD`
-- Resetting the database left the app working with the old, closed collection
-- Pushing to `master` didn't build a Docker image
-- Documentation build failing on pages that referred to code that wasn't there
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.5...v0.8.0)
+    - Password could be guessed offline from a session cookie: sessions are now signed with a separate random key
+    - App now refuses to start in production without a `PASSWORD`
+    - Resetting the database left the app working with the old, closed collection
+    - Pushing to `master` didn't build a Docker image
+    - Documentation build failing on pages that referred to code that wasn't there
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.5...v0.8.0)
 
 ---
 
@@ -388,17 +424,19 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-26
 
-### 🔧 Changed
+??? note "What changed in v0.7.5"
 
-- Refactored playerControl.js, split across more files
-- Restructuring documentation
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Refactored playerControl.js, split across more files
+    - Restructuring documentation
 
-- Playback stops on mobile
-- Reusing indexing for tracking playback across multiple mixtapes
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.4...v0.7.5)
+    - Playback stops on mobile
+    - Reusing indexing for tracking playback across multiple mixtapes
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.4...v0.7.5)
 
 ---
 
@@ -408,19 +446,21 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-25
 
-### 🔧 Changed
+??? note "What changed in v0.7.4"
 
-- Removed cover upload limit
-- Added artist to track label for compilation albums
-- Speeded up quering by improving indexes, batching count queries and batching compilcation detection
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Removed cover upload limit
+    - Added artist to track label for compilation albums
+    - Speeded up quering by improving indexes, batching count queries and batching compilcation detection
 
-- With new mixtape, every save results in a new one
-- Bottom player play button doesn't resume track after page reload
-- Playback stops on mobile
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.3...v0.7.4)
+    - With new mixtape, every save results in a new one
+    - Bottom player play button doesn't resume track after page reload
+    - Playback stops on mobile
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.3...v0.7.4)
 
 ---
 
@@ -430,15 +470,17 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-24
 
-### ✨ Added
+??? note "What changed in v0.7.3"
 
-- Sleep timer
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Sleep timer
 
-- Some Android devices stopped playback when track ended
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.2...v0.7.3)
+    - Some Android devices stopped playback when track ended
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.2...v0.7.3)
 
 ---
 
@@ -448,20 +490,22 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-23
 
-### ✨ Added
+??? note "What changed in v0.7.2"
 
-- Add confirmation modal when emptying mixtape
+    ### ✨ Added
 
-### 🔧 Changed
+    - Add confirmation modal when emptying mixtape
 
-- Centralized toast system for better consistency
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Centralized toast system for better consistency
 
-- Chromecasting
-- Android Auto
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.1...v0.7.2)
+    - Chromecasting
+    - Android Auto
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.1...v0.7.2)
 
 ---
 
@@ -471,16 +515,18 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-22
 
-### ✨ Added
+??? note "What changed in v0.7.1"
 
-- Shuffle option for receiver
-- Repeat mode (off/all/one)
+    ### ✨ Added
 
-### 🗑️ Removed
+    - Shuffle option for receiver
+    - Repeat mode (off/all/one)
 
-- Onboarding tooltips (too little under control to be useful)
+    ### 🗑️ Removed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.0...v0.7.1)
+    - Onboarding tooltips (too little under control to be useful)
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.7.0...v0.7.1)
 
 ---
 
@@ -490,18 +536,20 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-21
 
-### ✨ Added
+??? note "What changed in v0.7.0"
 
-- Gift receiver experience!
-- Help pages for users
-- Resuming playback on reload
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Gift receiver experience!
+    - Help pages for users
+    - Resuming playback on reload
 
-- Made playback more resistant against temporary network failures
-- Play button on bottom didn't properly show on mobile devices with a light theme
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.6.0...v0.7.0)
+    - Made playback more resistant against temporary network failures
+    - Play button on bottom didn't properly show on mobile devices with a light theme
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.6.0...v0.7.0)
 
 ---
 
@@ -511,15 +559,17 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-19
 
-### ✨ Added
+??? note "What changed in v0.6.0"
 
-- Prefetching next song data for improved song switching.
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Prefetching next song data for improved song switching.
 
-- Android car not showing in car.
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.9...v0.6.0)
+    - Android car not showing in car.
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.9...v0.6.0)
 
 ---
 
@@ -529,12 +579,14 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-17
 
-### 🐛 Fixed
+??? note "What changed in v0.5.9"
 
-- Limiter only applied to login page
-- PWA manifest was not dynamic, so would not work for received shared mixtapes
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.8...v0.5.9)
+    - Limiter only applied to login page
+    - PWA manifest was not dynamic, so would not work for received shared mixtapes
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.8...v0.5.9)
 
 ---
 
@@ -544,18 +596,20 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-16
 
-### ✨ Added
+??? note "What changed in v0.5.8"
 
-- Added Android Auto support
-- Size-optimized cover generation
-- Mechanical click sound effect for cassette mode
-- Lots of extra and restructured documentation
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Added Android Auto support
+    - Size-optimized cover generation
+    - Mechanical click sound effect for cassette mode
+    - Lots of extra and restructured documentation
 
-- The artist's album accordions in the search results went missing since v0.5.7
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.7...v0.5.8)
+    - The artist's album accordions in the search results went missing since v0.5.7
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.7...v0.5.8)
 
 ---
 
@@ -565,17 +619,19 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-13
 
-### ✨ Added
+??? note "What changed in v0.5.7"
 
-- Added PWA (Progressive Web App) support for offline playback and installation
-- Added ChromeCast support for playback
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Added PWA (Progressive Web App) support for offline playback and installation
+    - Added ChromeCast support for playback
 
-- Allow searching for strange characters in artist/album/track names
-- Type 3 characters to start searching -> 2 characters
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.6...v0.5.7)
+    - Allow searching for strange characters in artist/album/track names
+    - Type 3 characters to start searching -> 2 characters
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.6...v0.5.7)
 
 ---
 
@@ -585,16 +641,18 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-11
 
-### ✨ Added
+??? note "What changed in v0.5.6"
 
-- Multi-Architecture Docker Build Setup
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Multi-Architecture Docker Build Setup
 
-- Slug sanitation for mixtape titles with spaces and non-URL-safe characters
-- Centered QR code in modal
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.5...v0.5.6)
+    - Slug sanitation for mixtape titles with spaces and non-URL-safe characters
+    - Centered QR code in modal
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.5...v0.5.6)
 
 ---
 
@@ -604,16 +662,18 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-09
 
-### ✨ Added
+??? note "What changed in v0.5.5"
 
-- Sharing through QR codes on browse, editor and playback pages
-- Filtering and sorting on the mixtape browsing page
+    ### ✨ Added
 
-### 🔧 Changed
+    - Sharing through QR codes on browse, editor and playback pages
+    - Filtering and sorting on the mixtape browsing page
 
-- Changed search bar for the mixtape editor
+    ### 🔧 Changed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.4...v0.5.5)
+    - Changed search bar for the mixtape editor
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.4...v0.5.5)
 
 ---
 
@@ -623,11 +683,13 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-07
 
-### 🐛 Fixed
+??? note "What changed in v0.5.4"
 
-- Color cassette tape strip
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.3...v0.5.4)
+    - Color cassette tape strip
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.3...v0.5.4)
 
 ---
 
@@ -637,15 +699,17 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-07
 
-### ✨ Added
+??? note "What changed in v0.5.3"
 
-- Immersive walkman mode on mobile
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Immersive walkman mode on mobile
 
-- Restored mobile notification pause/play functionality
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.2...v0.5.3)
+    - Restored mobile notification pause/play functionality
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.2...v0.5.3)
 
 ---
 
@@ -655,20 +719,22 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-06
 
-### ✨ Added
+??? note "What changed in v0.5.2"
 
-- Mixtape cover resizing to reduce bandwidth needs
-- Added cassette tape look option to playback
+    ### ✨ Added
 
-### 🔧 Changed
+    - Mixtape cover resizing to reduce bandwidth needs
+    - Added cassette tape look option to playback
 
-- Normalize cover images to RGB and handle transparency correctly before saving as JPEG, while slightly adjusting JPEG output settings.
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Normalize cover images to RGB and handle transparency correctly before saving as JPEG, while slightly adjusting JPEG output settings.
 
-- Prevent unnecessary resizing of small cover images
+    ### 🐛 Fixed
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.1...v0.5.2)
+    - Prevent unnecessary resizing of small cover images
+
+    [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.5.1...v0.5.2)
 
 ---
 
@@ -676,17 +742,15 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 <span class="md-tag">Release</span>
 
-All notable changes to Mixtape Society are documented here. We follow [Semantic Versioning](https://semver.org/) and the spirit of [Keep a Changelog](https://keepachangelog.com/).
-
-Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
-
 **🗓️** 2026-01-04
 
-### ✨ Added
+??? note "What changed in v0.5.1"
 
-- Adaptive theming based on the mixtape cover for playback
+    ### ✨ Added
 
-[v0.5.1](https://github.com/mark-me/mixtape-society/compare/v0.5.0...v0.5.1)
+    - Adaptive theming based on the mixtape cover for playback
+
+    [v0.5.1](https://github.com/mark-me/mixtape-society/compare/v0.5.0...v0.5.1)
 
 ---
 
@@ -696,29 +760,31 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-04
 
-### ✨ Added
+??? note "What changed in v0.5.0"
 
-- Modal for statistics on the entire collection
-- Improved details in editor for compilation albums
-- Enlarged album cover in album details
-- Hierarchical hints in search results
-- User are alerted on broken DB and can rebuild from UI -> Shared mixtapes still usable while DB is being rebuilt
+    ### ✨ Added
 
-### 🔧 Changed
+    - Modal for statistics on the entire collection
+    - Improved details in editor for compilation albums
+    - Enlarged album cover in album details
+    - Hierarchical hints in search results
+    - User are alerted on broken DB and can rebuild from UI -> Shared mixtapes still usable while DB is being rebuilt
 
-- Moved the resync button to the statistics modal
-- Handling of compilation albums is now uniform
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Moved the resync button to the statistics modal
+    - Handling of compilation albums is now uniform
 
-- Database resync corrupts database
-- Watcher corrupts database when changing lots of files in the music collection
-- Type 2 characters to start searching -> 3 characters
-- Top of search bar focus ring cut-off on top
-- Title of mixtape falls off the screen
-- Navbar on mobile across two rows
+    ### 🐛 Fixed
 
-[v0.5.0](https://github.com/mark-me/mixtape-society/compare/v0.4.1...v0.5.0)
+    - Database resync corrupts database
+    - Watcher corrupts database when changing lots of files in the music collection
+    - Type 2 characters to start searching -> 3 characters
+    - Top of search bar focus ring cut-off on top
+    - Title of mixtape falls off the screen
+    - Navbar on mobile across two rows
+
+    [v0.5.0](https://github.com/mark-me/mixtape-society/compare/v0.4.1...v0.5.0)
 
 ---
 
@@ -728,18 +794,20 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-02
 
-### ✨ Added
+??? note "What changed in v0.4.1"
 
-- Fallback cover art
-- Cover art for track search results
-- Cover art in mobile notification
+    ### ✨ Added
 
-### 🔧 Changed
+    - Fallback cover art
+    - Cover art for track search results
+    - Cover art in mobile notification
 
-- CSS changed to sematic color system
-- Cleaning up editor and player javascript
+    ### 🔧 Changed
 
-[v0.4.1](https://github.com/mark-me/mixtape-society/compare/v0.4.0...v0.4.1)
+    - CSS changed to sematic color system
+    - Cleaning up editor and player javascript
+
+    [v0.4.1](https://github.com/mark-me/mixtape-society/compare/v0.4.0...v0.4.1)
 
 ---
 
@@ -749,20 +817,22 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-01
 
-### ✨ Added
+??? note "What changed in v0.4.0"
 
-- Floating buttons in editor for mobile to:
-    - Jump to mixtape tracks
-    - Save changes
-- Added button for manual resyncing the music collection library
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Floating buttons in editor for mobile to:
+        - Jump to mixtape tracks
+        - Save changes
+    - Added button for manual resyncing the music collection library
 
-- Saving existing mixtapes results in error
-- Covers not available for non-admin users
-- Playback notification on Mobile progress not in sync with actual playback position.
+    ### 🐛 Fixed
 
-[v0.4.0](https://github.com/mark-me/mixtape-society/compare/v0.3.0...v0.4.0)
+    - Saving existing mixtapes results in error
+    - Covers not available for non-admin users
+    - Playback notification on Mobile progress not in sync with actual playback position.
+
+    [v0.4.0](https://github.com/mark-me/mixtape-society/compare/v0.3.0...v0.4.0)
 
 ---
 
@@ -772,23 +842,25 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2026-01-01
 
-### ✨ Added
+??? note "What changed in v0.3.0"
 
-- Covers included for tracks
-- Composite cover generation
-- Track removal toast
+    ### ✨ Added
 
-### 🔧 Changed
+    - Covers included for tracks
+    - Composite cover generation
+    - Track removal toast
 
-- Play buttons changed to cover-play buttons
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Play buttons changed to cover-play buttons
 
-- Reordering tracks resulted in track added toast.
-- White theme browsing mixtapes, mixtape title invisible
-- No version information extracted from the repository
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.5...v0.3.0)
+    - Reordering tracks resulted in track added toast.
+    - White theme browsing mixtapes, mixtape title invisible
+    - No version information extracted from the repository
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.5...v0.3.0)
 
 ---
 
@@ -798,22 +870,24 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-30
 
-### ✨ Added
+??? note "What changed in v0.2.5"
 
-- Creating cached versions of FLAC's converted to lower (but listenable) quality when creating a mixtape
-- Option to let the user choose higher quality playback
+    ### ✨ Added
 
-### 🔧 Changed
+    - Creating cached versions of FLAC's converted to lower (but listenable) quality when creating a mixtape
+    - Option to let the user choose higher quality playback
 
-- Updated documentation
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Updated documentation
 
-- When searching with multiple words, the results narrows down
-- Player control text is illegible in the white theme
-- Editor search result play preview button not in sync with player controls
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.2...v0.2.5)
+    - When searching with multiple words, the results narrows down
+    - Player control text is illegible in the white theme
+    - Editor search result play preview button not in sync with player controls
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.2...v0.2.5)
 
 ---
 
@@ -823,27 +897,29 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-28
 
-### ✨ Added
+??? note "What changed in v0.2.2"
 
-- Possibility to expand the tracks/liner notes for easier reordering and writing notes.
-- Duration of playlist items added
+    ### ✨ Added
 
-### 🔧 Changed
+    - Possibility to expand the tracks/liner notes for easier reordering and writing notes.
+    - Duration of playlist items added
 
-- Mixtape player page:
-    - Playback track layout so it looks better on mobile devices
-    - Decreased space for controls on mobile devices
-    - More track information in the audio player
-- Mixtape editor page
-    - Search results layout in editor looks better on mobile devices
-    - Removed redundant labels from artist and album search results
-    - Made player in editor consistent with player_mixtape
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Mixtape player page:
+        - Playback track layout so it looks better on mobile devices
+        - Decreased space for controls on mobile devices
+        - More track information in the audio player
+    - Mixtape editor page
+        - Search results layout in editor looks better on mobile devices
+        - Removed redundant labels from artist and album search results
+        - Made player in editor consistent with player_mixtape
 
-- Track title not rendering on playlist
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.1...v0.2.2)
+    - Track title not rendering on playlist
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.1...v0.2.2)
 
 ---
 
@@ -853,13 +929,15 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-27
 
-### 🐛 Fixed
+??? note "What changed in v0.2.1"
 
-- Mixtapes editing made more uniform and robust against network failures, resulted in fatal crash
-- Fixed album sorting for artists to case insensitive
-- Made cover validation more robust
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.0...v0.2.1)
+    - Mixtapes editing made more uniform and robust against network failures, resulted in fatal crash
+    - Fixed album sorting for artists to case insensitive
+    - Made cover validation more robust
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.2.0...v0.2.1)
 
 ---
 
@@ -869,19 +947,21 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-27
 
-### 🔧 Changed
+??? note "What changed in v0.2.0"
 
-- OpenGraph image and added information to better comply with standards [https://opengraph.dev/](https://opengraph.dev/)
-- Changing the title of the mixtape is independent of the filename of the stored mixtape. This ensures keeping the old shared URL alive when changing the title.
-- Navbar to sticky-top
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - OpenGraph image and added information to better comply with standards [https://opengraph.dev/](https://opengraph.dev/)
+    - Changing the title of the mixtape is independent of the filename of the stored mixtape. This ensures keeping the old shared URL alive when changing the title.
+    - Navbar to sticky-top
 
-- Collapse of the navbar happens only on small screens
-- Better player display on smaller screens
-- Redundant JavaScript removed from editor.html
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.8-alpha...v0.2.0)
+    - Collapse of the navbar happens only on small screens
+    - Better player display on smaller screens
+    - Redundant JavaScript removed from editor.html
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.8-alpha...v0.2.0)
 
 ---
 
@@ -891,38 +971,40 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-26
 
-### ✨ Added
+??? note "What changed in v0.1.8-alpha"
 
-- Using tags while searching
-    - Artist
-    - Album
-    - Song
-- Track sorting for albumns by disc and track number
-- Clickable search results so you can change the search to an artist or album
-- Logo in social card cover image
-- Cache pass-1 results between keystrokes, keep the results of Pass 1 (scored rows) around temporarily, so increasing the precision of your search  doesn't need to hit the database again.
-- Added robot.txt to disallow page indexing by search engines
+    ### ✨ Added
 
-### 🔧 Changed
+    - Using tags while searching
+        - Artist
+        - Album
+        - Song
+    - Track sorting for albumns by disc and track number
+    - Clickable search results so you can change the search to an artist or album
+    - Logo in social card cover image
+    - Cache pass-1 results between keystrokes, keep the results of Pass 1 (scored rows) around temporarily, so increasing the precision of your search  doesn't need to hit the database again.
+    - Added robot.txt to disallow page indexing by search engines
 
-- Extracted JavaScript from Jinja templates to `static/js`
-- Liner notes before tracks list
-- Remove track icon
-- Removed theme label from navbar
-- Documentation images update
-- Large cover files are scaled down to save bandwidth
-- Sped up searching
-- Better mixtape editing
-- When indexing the music library, Ajax reloading is used to reduce page reloads
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Extracted JavaScript from Jinja templates to `static/js`
+    - Liner notes before tracks list
+    - Remove track icon
+    - Removed theme label from navbar
+    - Documentation images update
+    - Large cover files are scaled down to save bandwidth
+    - Sped up searching
+    - Better mixtape editing
+    - When indexing the music library, Ajax reloading is used to reduce page reloads
 
-- Player does not adhere to light/dark theming
-- Possible mixtape collision
-- Loading at first start-up in musiclib
-- Progress report on loading in musiclib
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.7-alpha...v0.1.8-alpha)
+    - Player does not adhere to light/dark theming
+    - Possible mixtape collision
+    - Loading at first start-up in musiclib
+    - Progress report on loading in musiclib
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.7-alpha...v0.1.8-alpha)
 
 ---
 
@@ -932,17 +1014,19 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-18
 
-### ✨ Added
+??? note "What changed in v0.1.7-alpha"
 
-- Editing previews - each track in the search-result can be played without adding them to the playlist
-- Project link in navbar
+    ### ✨ Added
 
-### 🔧 Changed
+    - Editing previews - each track in the search-result can be played without adding them to the playlist
+    - Project link in navbar
 
-- Logo and favicon
-- Documentation line-up with app style
+    ### 🔧 Changed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.6-alpha...v0.1.7-alpha)
+    - Logo and favicon
+    - Documentation line-up with app style
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.6-alpha...v0.1.7-alpha)
 
 ---
 
@@ -952,16 +1036,18 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-17
 
-### 🔧 Changed
+??? note "What changed in v0.1.6-alpha"
 
-- Extracted CSS to dedicated files in static, and added comments with clear flow
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Extracted CSS to dedicated files in static, and added comments with clear flow
 
-- Covers not showing for users that are not logged in
-- Editor headers change according to creating or editing mixtape
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.5-alpha...v0.1.6-alpha)
+    - Covers not showing for users that are not logged in
+    - Editor headers change according to creating or editing mixtape
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.5-alpha...v0.1.6-alpha)
 
 ---
 
@@ -971,22 +1057,24 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-17
 
-### ✨ Added
+??? note "What changed in v0.1.5-alpha"
 
-- Grouping search results:
-  - Nesting for Artists: Artists show as top-level headers with summaries (e.g., "2 album(s)", "5 nummer(s)").
-  - Albums are nested in an accordion below, each with their own header and collapsible tracks.
-  - Folding Tracks: Tracks are hidden by default under a collapsible section (accordion for nested albums, simple collapse for standalone albums). Click the header/button to expand.
+    ### ✨ Added
 
-### 🔧 Changed
+    - Grouping search results:
+      - Nesting for Artists: Artists show as top-level headers with summaries (e.g., "2 album(s)", "5 nummer(s)").
+      - Albums are nested in an accordion below, each with their own header and collapsible tracks.
+      - Folding Tracks: Tracks are hidden by default under a collapsible section (accordion for nested albums, simple collapse for standalone albums). Click the header/button to expand.
 
-- Moved from JavaScript dialogs to Bootstrap dialogs
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Moved from JavaScript dialogs to Bootstrap dialogs
 
-- Fixed Dockerfile by starting app from factory function
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.4-alpha...v0.1.5-alpha)
+    - Fixed Dockerfile by starting app from factory function
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.4-alpha...v0.1.5-alpha)
 
 ---
 
@@ -996,23 +1084,25 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-16
 
-### ✨ Added
+??? note "What changed in v0.1.4-alpha"
 
-- Page that informs user at first startup on the progress of music library scraping
+    ### ✨ Added
 
-### 🔧 Changed
+    - Page that informs user at first startup on the progress of music library scraping
 
-- Music library extraction backend (Musiclib)
-- Huge overhaul of back-end, making modules less interdependent
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Music library extraction backend (Musiclib)
+    - Huge overhaul of back-end, making modules less interdependent
 
-- Missing standard cover art
-- Theme adherence on some pages
-- Favicon theme adherence
-- Deleting a mixtape actually works
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.3-alpha...v0.1.4-alpha)
+    - Missing standard cover art
+    - Theme adherence on some pages
+    - Favicon theme adherence
+    - Deleting a mixtape actually works
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.3-alpha...v0.1.4-alpha)
 
 ---
 
@@ -1022,18 +1112,20 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-15
 
-### ✨ Added
+??? note "What changed in v0.1.3-alpha"
 
-- Creating liner notes for a mixtape
-- Pop-up when adding tracks to a mixtape
-- Share mixtape from play page
-- Social card metadata for mixtapes
+    ### ✨ Added
 
-### 🐛 Fixed
+    - Creating liner notes for a mixtape
+    - Pop-up when adding tracks to a mixtape
+    - Share mixtape from play page
+    - Social card metadata for mixtapes
 
-- Moving away from editing a mixtape then returning would lose changes
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.2-alpha...v0.1.3-alpha)
+    - Moving away from editing a mixtape then returning would lose changes
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.2-alpha...v0.1.3-alpha)
 
 ---
 
@@ -1043,11 +1135,13 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-12
 
-### 🐛 Fixed
+??? note "What changed in v0.1.2-alpha"
 
-- Made Mixtape browser responsive
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.1-alpha...v0.1.2-alpha)
+    - Made Mixtape browser responsive
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.1-alpha...v0.1.2-alpha)
 
 ---
 
@@ -1057,21 +1151,23 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 **🗓️** 2025-12-12
 
-### ✨ Added
+??? note "What changed in v0.1.1-alpha"
 
-- Included version information from git tags
-- Docker logging
-- Rate limiting for login
+    ### ✨ Added
 
-### 🔧 Changed
+    - Included version information from git tags
+    - Docker logging
+    - Rate limiting for login
 
-- Improved music path handling
-- Simplified logging
-- Documentation welcome page
+    ### 🔧 Changed
 
-### 🐛 Fixed
+    - Improved music path handling
+    - Simplified logging
+    - Documentation welcome page
 
-- Password handling with strange characters
-- Database locks when too many Watcher related updates
+    ### 🐛 Fixed
 
-[Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.0...v0.1.1-alpha)
+    - Password handling with strange characters
+    - Database locks when too many Watcher related updates
+
+    [Changes since previous version](https://github.com/mark-me/mixtape-society/compare/v0.1.0...v0.1.1-alpha)
