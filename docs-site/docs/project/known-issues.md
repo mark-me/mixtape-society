@@ -23,7 +23,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
-| Leftover casting code: a volume control for elements no page has, state nothing reads, the Cast library's log level left at INFO, and an unfinished seek path. | Low | None for listeners beyond extra log lines. Developers read code that does nothing. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Android gets only the smallest cover, declared as large. | Low | The cover on an Android lock screen or car display can look blurry. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
 | The check for a connected Android Auto is true in almost any Chrome, and both branches it picks between do the same. | Low | None for listeners. Developers may trust a check that tells them nothing. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
 
@@ -37,7 +36,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| Leftover editor code: the reorder toggle calls a function nothing sets, and the liner notes fall back to a value nothing sets. | Low | The reorder toggle doesn't redraw the list. Developers read code that does nothing. | |
 | The player page names a relative address as the preview picture of a mixtape without a cover, and has the Twitter card tags twice. | Low | A shared link to such a mixtape may show no picture in a chat app. | [Open Graph](../development/media-assets/opengraph.md#gaps) |
 
 ## ⚙️ Running and developing the app {#running}
@@ -45,4 +43,3 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
-| Code nothing calls: bulk edit mode and the full-text bootstrap in the indexer, four audio cache methods, and `src/corrupt_db.py`, a script that breaks the database at a path on one machine. | Low | None for you. Developers read code that does nothing, and the script could break a database by accident. | [Creating the database](../development/music-collection/loading.md#gaps), [Audio caching](../development/audio-playback/backend/server-cache-system.md#gaps) |

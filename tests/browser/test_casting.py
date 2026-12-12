@@ -351,7 +351,11 @@ def test_the_sleep_timer_stops_the_page_when_casting_stopped_while_it_waited(cas
     expect(player.get_by_text("Waiting for current track to finish")).to_be_visible()
 
     player.click("#cast-button")
-    _wait_for_page_player(player, lambda state: not state["paused"], "The page didn't take the music back")
+    # Played on for a moment: the page has put the track where the device was, so moving it to
+    # its end below isn't undone by that
+    _wait_for_page_player(
+        player, lambda state: not state["paused"] and state["time"] > 1, "The page didn't take the music back"
+    )
     player.evaluate(f"() => {{ document.getElementById('main-player').currentTime = {SECONDS - 1}; }}")
 
     _wait_for_page_player(player, lambda state: state["track"] != "01 First.flac", "The first track didn't end")
