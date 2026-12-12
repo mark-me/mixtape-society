@@ -33,6 +33,8 @@ A new worker activates as soon as it is installed (`skipWaiting`, `clients.claim
 
 `play.mixtape_manifest` makes a manifest for each mixtape at `/play/share/<slug>/manifest.json`, so each can be installed as its own app: the title as name (12 characters as short name), the share page as start address, `/play/` as scope, `standalone` display, the theme colour `#198754`, and the mixtape's cover with the app icons as icons. It answers `410` for a mixtape that isn't shared (see [Sharing](../../mixtape-system/sharing.md#routes)).
 
+`PWAManager` leaves the browser's own install prompt (`beforeinstallprompt`) alone, and shows a toast when the app has been installed (`appinstalled`).
+
 ## 📶 Online and offline {#network}
 
 On the browser's `online` and `offline` events `PWAManager` shows a toast, shows or hides `#offline-indicator`, sets the `offline-mode` class on the body, and refreshes the download button.
@@ -61,12 +63,6 @@ A listener can download a whole mixtape before going somewhere without a connect
 A track is kept under the address the player asks for (`/play/<path>?quality=<q>`), so a downloaded track plays offline exactly as a track that was played.
 
 **Tests:** `tests/test_offline_download.py` (the list and its sizes) and `tests/browser/test_offline_download.py` (download, go offline, play a track never played; a dropped track is offered again).
-
-## ⚠️ Known gaps {#gaps}
-
-- `PWAManager` holds back the browser's install prompt (`beforeinstallprompt`) to show `#pwa-install-btn`, and wires up `#manage-cache-btn` and `#clear-cache-btn`; none of these buttons is in a template.
-- The `system` blueprint also serves `src/manifest.json` at `/manifest.json`, which no page links to.
-- The worker listens for a `sync` event whose handler does nothing.
 
 ## 🧪 Tests {#tests}
 

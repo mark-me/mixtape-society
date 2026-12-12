@@ -13,7 +13,6 @@ The routes about the app and the collection as a whole, rather than one mixtape:
 | Route | Login | What it does | Called by |
 | ----- | ----- | ------------ | --------- |
 | `GET /service-worker.js` | no | `src/service-worker.js`, with `Service-Worker-Allowed: /play/` and no caching, so a new version is picked up | `pwa-manager.js`; see [PWA](../pwa/index.md) |
-| `GET /manifest.json` | no | `src/manifest.json` | nothing; the player uses `/play/share/<slug>/manifest.json` |
 | `GET /robots.txt` | no | `Disallow: /` for every crawler | |
 | `GET /indexing-status` | no | `{"done": true}`, or `done: false` with `status`, `current`, `total` and `started_at` while the collection is indexed; not rate-limited, as it is polled | `indexing.html` |
 | `GET /collection-stats` | yes | The number of artists, albums and tracks, the total duration and the last track added | the collection statistics dialog (`collectionStats.js`) |

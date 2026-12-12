@@ -689,22 +689,7 @@ function getOfflinePage() {
 }
 
 // ======================
-// Background Sync (for future use)
-// ======================
-
-self.addEventListener('sync', (event) => {
-    if (event.tag === 'sync-mixtapes') {
-        event.waitUntil(syncMixtapes());
-    }
-});
-
-async function syncMixtapes() {
-    // Placeholder for future sync functionality
-    console.log('[SW] Background sync triggered');
-}
-
-// ======================
-// Message Handler (for cache management)
+// Message Handler
 // ======================
 
 self.addEventListener('message', (event) => {
@@ -738,26 +723,6 @@ self.addEventListener('message', (event) => {
                     event.ports[0].postMessage({ success: false, error: err.message });
                 });
             break;
-
-        case 'CLEAR_CACHE':
-            clearCaches(data.type)
-                .then(() => {
-                    event.ports[0].postMessage({ success: true });
-                })
-                .catch(err => {
-                    event.ports[0].postMessage({ success: false, error: err.message });
-                });
-            break;
-
-        case 'GET_CACHE_SIZE':
-            getCacheSize()
-                .then(size => {
-                    event.ports[0].postMessage({ success: true, size });
-                })
-                .catch(err => {
-                    event.ports[0].postMessage({ success: false, error: err.message });
-                });
-            break;
     }
 });
 
@@ -778,38 +743,4 @@ async function audioKeptOf(urls) {
         }
     }
     return kept;
-}
-
-/**
- * Clear specific cache type or all caches
- */
-async function clearCaches(type) {
-    if (type === 'all') {
-        const cacheNames = Object.values(CACHE_NAMES);
-        await Promise.all(cacheNames.map(name => caches.delete(name)));
-        audioKept.urls.clear();
-        console.log('[SW] Cleared all caches');
-    } else if (CACHE_NAMES[type]) {
-        await caches.delete(CACHE_NAMES[type]);
-        if (type === 'audio') {
-            audioKept.urls.clear();
-        }
-        console.log(`[SW] Cleared ${type} cache`);
-    }
-}
-
-/**
- * Calculate total cache size
- */
-async function getCacheSize() {
-    if (!navigator.storage || !navigator.storage.estimate) {
-        return null;
-    }
-
-    const estimate = await navigator.storage.estimate();
-    return {
-        usage: estimate.usage,
-        quota: estimate.quota,
-        percentage: ((estimate.usage / estimate.quota) * 100).toFixed(2)
-    };
 }

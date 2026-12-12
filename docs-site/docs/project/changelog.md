@@ -28,6 +28,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🗑️ Removed
 
+- The address `/manifest.json`: no page used it. Each mixtape keeps its own, at `/play/share/<slug>/manifest.json`
+
 - The address `/mixtapes/play/<slug>`, which sent the owner on to the player page: no page linked to it. The player page is at `/play/share/<slug>`
 - The cover address by folder, `/api/covers/<folder>?size=<size>`: nothing in the app used it. Covers stay at `/covers/<file>`, in the same sizes
 
@@ -36,6 +38,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🐛 Fixed
 
 - **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
+- The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
 - The sleep timer didn't stop a Chromecast: the music played on there. It now pauses the Chromecast, at the end of its track if you asked for that
 - When you stopped casting, the player started the track again from its beginning, and played even when the Chromecast was paused. It now carries on from where the Chromecast was, and stays paused if it was
 - In the editor's search, a slow answer to what you typed before could replace the results of what you typed after it. The newest search now always shows its own results
