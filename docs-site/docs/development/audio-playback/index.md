@@ -38,8 +38,8 @@ play = Blueprint("play", __name__)   # registered in the main Flask app
 | `GET` | `/covers/<filename>` | `serve_cover(filename)` | Serves cover images | [Covers Route](../media-assets/cover-art/routes.md) |
 | `GET` | `/qr/<slug>.png` | `qr.generate_qr(slug)` | Simple QR code PNG | [QR Codes](../web-application/routes/qr-codes.md) |
 | `GET` | `/qr/<slug>/download` | `qr.download_qr(slug)` | Enhanced QR with cover art | [QR Codes](../web-application/routes/qr-codes.md) |
-| `GET` | `/admin/cache/stats` | `cache_stats()` | Returns cache statistics JSON | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
-| `POST` | `/admin/cache/clear` | `clear_cache()` | Clears audio cache | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
+| `GET` | `/play/admin/cache/stats` | `cache_stats()` | Returns cache statistics JSON | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
+| `POST` | `/play/admin/cache/clear` | `clear_cache()` | Clears audio cache | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
 
 ---
 
@@ -246,7 +246,7 @@ Frontend JavaScript that consumes these routes.
 - Monitor cache hit rates
 - Adjust cache cleanup schedule
 - Pre-populate cache for popular tracks
-- See: [Quality & Caching](backend/quality-caching.md#-performance-optimization)
+- See: [Quality & Caching](backend/quality-caching.md#admin-endpoints)
 
 ### Testing
 
