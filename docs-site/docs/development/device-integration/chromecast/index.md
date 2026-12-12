@@ -18,13 +18,13 @@ When a session connects, `onCastStart` in `playerControls.js`:
 2. loads the mixtape onto the Chromecast with `loadPlaylistAndCast()`, unless the device already plays it: a session joined again after a reload keeps playing;
 3. empties the page's Media Session, so the phone shows only the cast controls.
 
-`loadPlaylistAndCast()` sends every track of the track list, in list order, as one queue. Each item carries the track's full address (the device fetches the tracks itself), the title, artist, album and cover, and an item id equal to its place in the list. The queue starts at the track the listener was on, from the moment they were at, with repeat off. The addresses carry no quality, so the server sends Medium quality.
+`loadPlaylistAndCast()` sends every track of the track list as one queue, in the order the player plays them: the shuffle order when shuffle is on, else the list order. Each item carries the track's full address (the device fetches the tracks itself), the title, artist, album and cover, and in `customData.trackIndex` its place in the track list; the receiver gives each item its own item id. The queue starts at the track the listener was on, from the moment they were at, with the player's repeat mode: Off, All or One become the Cast SDK's `REPEAT_OFF`, `REPEAT_ALL` and `REPEAT_SINGLE`. As on the page, without repeat the queue ends at the last track of the shuffle order, so the tracks before the starting one in that order don't play. The addresses carry no quality, so the server sends Medium quality.
 
 ## 📺 While casting {#casting}
 
-The player's buttons go to the cast device instead of the page: play and pause, previous and next (the queue's own previous and next), and a click on a track jumps to that queue item. In the other direction, `chromecast.js` listens to the device:
+The player's buttons go to the cast device instead of the page: play and pause, previous and next (the queue's own previous and next), and a click on a track jumps to the queue item of that track. Turning shuffle on or off reorders the queue to the new order with `castSetOrder()`; the track that plays carries on. A new repeat mode goes to the queue with `castSetRepeatMode()`. In the other direction, `chromecast.js` listens to the device:
 
-- a change of queue item gives the track's place in the list, and the player highlights that track;
+- a change of queue item gives the track's place in the list, from the item's `customData`, and the player highlights that track;
 - a change between playing and paused updates the play buttons;
 - every second it reads the position and length, for the progress bar.
 
@@ -38,10 +38,9 @@ The cast device asks for the tracks and covers from its own address, so both rou
 
 ## 🧪 Tests {#tests}
 
-`tests/browser/test_casting.py` replaces Google's library with a stand-in and checks that the Cast button appears, that casting starts at the track and moment the listener was at with full addresses, and that stopping gives the music back to the page.
+`tests/browser/test_casting.py` replaces Google's library with a stand-in and checks that the Cast button appears, that casting starts at the track and moment the listener was at with full addresses, that the queue gets the shuffle order and repeat mode, also when they change while casting, that a track picked with shuffle on plays on the device, and that stopping gives the music back to the page.
 
 ## ⚠️ Known gaps {#gaps}
 
-- The queue is the track list in its own order, with repeat off: shuffle and repeat don't apply on the Chromecast.
 - When casting stops, the page starts the track from its beginning, and plays even if the cast device was paused.
 - The sleep timer doesn't stop the Chromecast.

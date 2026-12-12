@@ -29,6 +29,30 @@ let currentPlaylist = [];
 let currentCastIndex = 0;
 
 /**
+ * The order the cast queue plays the tracks in: position in the queue → track index.
+ * Without shuffle it is 0, 1, 2, …
+ */
+let castOrder = [];
+
+/**
+ * The player's repeat modes ('off', 'all', 'one') as the Cast SDK names them
+ */
+const castRepeatModes = () => ({
+    off: chrome.cast.media.RepeatMode.OFF,
+    all: chrome.cast.media.RepeatMode.ALL,
+    one: chrome.cast.media.RepeatMode.SINGLE,
+});
+
+/**
+ * The track index of a queue item: kept in its customData, else taken from where it is in the queue
+ */
+function trackIndexOfItem(item, position) {
+    const index = item?.customData?.trackIndex;
+    if (Number.isInteger(index)) return index;
+    return castOrder.length > position ? castOrder[position] : position;
+}
+
+/**
  * Export: Set callbacks from playerControls.js
  */
 export function setCastControlCallbacks(callbacks) {
@@ -239,11 +263,11 @@ function handleTrackChange() {
     console.log(`   Current item ID: ${currentItemId}`);
     console.log(`   Total items in queue: ${items.length}`);
     
-    // Find the index in the queue
+    // Find the track the current queue item stands for (with shuffle that isn't its place in the queue)
     let trackIndex = -1;
     for (let i = 0; i < items.length; i++) {
         if (items[i].itemId === currentItemId) {
-            trackIndex = i;
+            trackIndex = trackIndexOfItem(items[i], i);
             break;
         }
     }
@@ -434,13 +458,14 @@ export function castJumpToTrack(index) {
     }
     
     const items = mediaSession.items || [];
-    if (index < 0 || index >= items.length) {
-        console.warn(`⚠️ Index ${index} out of range (0-${items.length - 1})`);
+    const item = items.find((candidate, position) => trackIndexOfItem(candidate, position) === index);
+    if (!item) {
+        console.warn(`⚠️ Track ${index} is not in the cast queue`);
         return;
     }
     
     // Jump to item by ID
-    const itemId = items[index].itemId;
+    const itemId = item.itemId;
     const jumpRequest = new chrome.cast.media.QueueJumpRequest(itemId);
     mediaSession.queueJump(jumpRequest);
     
@@ -457,13 +482,17 @@ export function castJumpToTrack(index) {
  * @param {Array} tracks - Array of track objects: [{url, title, artist, album, coverUrl}, ...]
  * @param {number} startIndex - Index to start playing from (default: 0)
  * @param {number} startTime - Seconds into that track to start at (default: 0)
+ * @param {Object} options
+ * @param {number[]} options.order - Track indices in the order to play them, as shuffle has them (default: as listed)
+ * @param {string} options.repeat - The player's repeat mode: 'off', 'all' or 'one' (default: 'off')
  */
-export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0) {
+export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0, { order = null, repeat = 'off' } = {}) {
     console.log(`🎵 Loading ${tracks.length} tracks to Chromecast, starting at ${startIndex}`);
     
     // Store playlist for reference
     currentPlaylist = tracks;
     currentCastIndex = startIndex;
+    castOrder = isFullOrder(order, tracks.length) ? [...order] : tracks.map((_, index) => index);
     
     const castSession = cast.framework.CastContext.getInstance().getCurrentSession();
     if (!castSession) {
@@ -471,8 +500,9 @@ export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0) {
         return;
     }
     
-    // Create queue items
-    const queueItems = tracks.map((track, index) => {
+    // Create queue items, in the order they play
+    const queueItems = castOrder.map((index) => {
+        const track = tracks[index];
         // Create media info for this track
         const mediaInfo = new chrome.cast.media.MediaInfo(track.url, 'audio/mpeg');
         
@@ -490,20 +520,22 @@ export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0) {
         
         // Create queue item
         const queueItem = new chrome.cast.media.QueueItem(mediaInfo);
-        queueItem.itemId = index; // IMPORTANT: Set itemId to track index
+        // The receiver gives each item its own itemId; customData says which track it is
+        queueItem.customData = { trackIndex: index };
         
         return queueItem;
     });
     
     // Carry on where the listener was
-    if (queueItems[startIndex] && startTime > 0) {
-        queueItems[startIndex].startTime = startTime;
+    const startPosition = Math.max(castOrder.indexOf(startIndex), 0);
+    if (queueItems[startPosition] && startTime > 0) {
+        queueItems[startPosition].startTime = startTime;
     }
 
     // Create queue load request
     const queueLoadRequest = new chrome.cast.media.QueueLoadRequest(queueItems);
-    queueLoadRequest.startIndex = startIndex;
-    queueLoadRequest.repeatMode = chrome.cast.media.RepeatMode.OFF;
+    queueLoadRequest.startIndex = startPosition;
+    queueLoadRequest.repeatMode = castRepeatModes()[repeat] || chrome.cast.media.RepeatMode.OFF;
     
     // Load the queue
     castSession.loadMedia(queueLoadRequest)
@@ -514,6 +546,56 @@ export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0) {
         .catch((error) => {
             console.error('❌ Failed to load playlist:', error);
         });
+}
+
+function isFullOrder(order, length) {
+    return Array.isArray(order) && order.length === length &&
+        [...order].sort((a, b) => a - b).every((value, index) => value === index);
+}
+
+/**
+ * Play the cast queue in a new order (shuffle turned on or off while casting).
+ * The track that plays carries on; the queue goes on from it in the new order.
+ *
+ * @param {number[]} order - Track indices in the order to play them
+ */
+export function castSetOrder(order) {
+    const mediaSession = castSession?.getMediaSession();
+    if (!mediaSession || !isFullOrder(order, castOrder.length)) return;
+
+    const items = mediaSession.items || [];
+    const itemIds = order.map((index) => {
+        const item = items.find((candidate, position) => trackIndexOfItem(candidate, position) === index);
+        return item?.itemId;
+    });
+    if (itemIds.some((itemId) => itemId === undefined)) {
+        console.warn('⚠️ Cast queue does not hold every track, not reordering');
+        return;
+    }
+
+    const request = new chrome.cast.media.QueueReorderItemsRequest(itemIds);
+    mediaSession.queueReorderItems(
+        request,
+        () => { castOrder = [...order]; },
+        (error) => console.error('❌ Failed to reorder the cast queue:', error)
+    );
+}
+
+/**
+ * Set the cast queue's repeat mode (repeat changed while casting)
+ *
+ * @param {string} repeat - The player's repeat mode: 'off', 'all' or 'one'
+ */
+export function castSetRepeatMode(repeat) {
+    const mediaSession = castSession?.getMediaSession();
+    const mode = castRepeatModes()[repeat];
+    if (!mediaSession || !mode) return;
+
+    mediaSession.queueSetRepeatMode(
+        mode,
+        () => {},
+        (error) => console.error('❌ Failed to set repeat on the cast queue:', error)
+    );
 }
 
 // =============================================================================

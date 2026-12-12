@@ -27,7 +27,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| Casting ignores shuffle and repeat: the Chromecast gets the tracks in mixtape order, without repeat. **Decision**: should shuffle and repeat carry over? | Medium | A listener with shuffle or repeat on hears something else on the Chromecast than on the phone. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Stopping the cast starts the current track again from the beginning, and plays it even when the Chromecast was paused. | Medium | The listener loses their place in the track, and music starts on the phone when they expected silence. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Leftover casting code: a volume control for elements no page has, state nothing reads, a logger left at its debug level, and an unfinished seek path. | Low | None for listeners beyond extra log lines. Developers read code that does nothing. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |

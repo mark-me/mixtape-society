@@ -52,6 +52,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - In a large library, the editor's search could miss tracks while you typed on: `sec` typed after `se` found less than `sec` typed at once. Each search now looks through the whole library
 - The editor's search found nothing for a name typed without its accents, such as `beyonce` for *Beyoncé*; accents don't count now, and the match is marked
 - The editor's search put artist, album and track names from your music files into the page as HTML: a tag holding HTML, such as `<img src=x onerror=...>`, could run a script in your editor. The names are shown as text now
+- Shuffle and repeat now carry over to a Chromecast, also when you change them while casting: before, the Chromecast played the mixtape in its own order and stopped at the end
 
 - Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
 
