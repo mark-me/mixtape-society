@@ -24,6 +24,8 @@ Each mixtape is a JSON file `<slug>.json` in `MIXTAPE_DIR` (`DATA_ROOT/mixtapes`
 
 The slug is made from the title when the mixtape is first saved: lower case, spaces and underscores as `-`, and every character but `a`–`z`, `0`–`9` and `-` left out, so a title in another script gives `untitled`. A slug already taken gets `-1`, `-2` and so on. The slug stays the same when the title changes later.
 
+A slug can come from a request, such as the slug the editor sends with a save. Every file is therefore found through `_file_in()`, which resolves it with `realpath` and only takes a file right in the mixtapes folder or its covers folder. A slug that would lead elsewhere reads as no such mixtape.
+
 ## 💾 Saving {#saving}
 
 - `save(data)` makes a new mixtape, with both times set to now. If `data` has a `client_id` that an existing mixtape has, it updates that one instead.
@@ -47,6 +49,7 @@ The slug is made from the title when the mixtape is first saved: lower case, spa
 - `tests/test_uploads.py`: a cover with too many pixels is refused before it is decoded.
 - `tests/test_sharing.py`: `share_state_of`, `set_sharing` and `shared_track_paths`.
 - `tests/test_backup.py`: the mixtapes and covers in a backup.
+- `tests/test_mixtape_paths.py`: no slug leads out of the folder, through the save route or the manager.
 
 ## 🔌 API {#api}
 

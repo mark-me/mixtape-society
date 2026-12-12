@@ -22,6 +22,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🔒 Security
 
+- Saving a mixtape in the editor took its slug as sent, so a request from a logged-in owner with `..` in the slug could overwrite a JSON file outside the mixtapes folder and write a cover next to it. Every mixtape file is now kept in its folder.
 - The cover address `/api/covers/<folder>` could be led out of the music folder with `..` in the folder: anyone, without a login, could then read a cover image or the art in an audio file from any folder the app can read, and have it kept in the cover cache. It now only looks in the music folder.
 
 ### 🗑️ Removed
