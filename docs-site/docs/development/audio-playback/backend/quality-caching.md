@@ -80,7 +80,7 @@ let currentQuality = localStorage.getItem('audioQuality') || 'medium';
 const url = `/play/${track.path}?quality=${currentQuality}`;
 ```
 
-See: [Player Controls](../frontend/player-controls.md#qualitymanager-qualitymanagerjs)
+See: [Player Controls](../frontend/player-controls.md#quality)
 
 ---
 
