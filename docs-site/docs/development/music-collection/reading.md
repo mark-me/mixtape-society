@@ -2,470 +2,65 @@
 icon: lucide/book-open
 ---
 
-![Reading](../../images/musiclib_reading.png){ align=right width="90" }
-
 # Searching the music collection
 
-The music collection supports a flexible, tag-based search language that can return **artists, albums, and tracks** in a single request.
-Search results are **grouped, scored, highlighted**, and designed for **lazy navigation** via follow-up queries.
+![Reading](../../images/musiclib_reading.png){ align=right width="90" }
 
-Searching is implemented in two layers:
+How the editor's library search finds artists, albums and tracks: `MusicCollection` in `src/musiclib/reader.py` searches, and `MusicCollectionUI` in `src/musiclib/ui.py` turns the results into what the editor shows. What the owner types and sees is on [The Mixtape Editor](../../user/creators/editor.md#search); the route is on [Editor Backend API](../mixtape-system/editor-api.md#search). How the database is filled is on [Creating the database](loading.md), and the covers on [Cover Art](../media-assets/cover-art/index.md).
 
-* **Core search engine** – `MusicCollection.search_grouped(...)` (in `reader.py`)
-* **UI-facing API** – `MusicCollectionUI.search_highlighting(...)` (in `ui.py`)
+## 🔎 The query {#query}
 
-Most applications should call the UI-facing method.
+`_parse_query()` splits the query into four lists: `artist`, `album`, `track` and `general`.
 
----
+- `artist:`, `album:`, `track:` and `song:` (the same as `track:`) put the word after them, or a phrase in double quotes, in their list.
+- The rest goes into `general`, word by word, with a phrase in double quotes kept as one term.
+- `*` and `%` on their own are dropped, and at the start or end of a term they are taken off.
 
-## 🚀 Entry points
+## ⚡ Finding candidates {#candidates}
 
-### UI-facing search (recommended)
+`search_grouped()` asks the full-text index (`tracks_fts`, FTS5 with `remove_diacritics`) for every term at the start of a word (`term*`, a quoted phrase as it is), joined with `OR`, best first, at most six times the limit. Without the index it takes the first rows by artist, album and title.
 
-```python
-results = mc_ui.search_highlighting(query, limit=30)
-```
+Each row is then scored, as an artist, an album and a track, with `_score_text()`:
 
-Returns a **single list of result objects**, ready for rendering in a UI.
-Each result object has a `type` field (`artist`, `album`, or `track`) and includes highlighted text and navigation metadata.
+| Match | Score |
+| --- | --- |
+| The whole name | 100 |
+| The start of the name | 70 |
+| The start of a later word | 40 |
+| A term tagged for this kind (`artist:` for an artist, `album:` for an album) | +30 |
 
-### Core grouped search (lower-level)
+Letters and accents are compared folded (`_fold()`), as the index does, so `beyonce` matches *Beyoncé*. A match must start a word (`_word_start()`): `se` doesn't match *Browser*. With several terms, every term must match or the score is 0. An artist or album is only scored on `general` terms when the query has no tags; a track is scored on its `track` and `general` terms.
 
-```python
-grouped, terms = mc.search_grouped(query, limit=20)
-```
+## 🏘️ Grouping {#grouping}
 
-Returns:
+`_build_hierarchical_results()` keeps, each up to the limit and best first:
 
-1. A dictionary with three lists: `artists`, `albums`, `tracks`
-2. The parsed search terms, grouped by category
+1. the artists;
+2. the albums, except those of an artist already in the results;
+3. the tracks, except those of an artist or album already in the results.
 
-This method is primarily used internally by the UI layer.
+So a match on an artist doesn't also list each of its albums and tracks. An album with more than three artists is a compilation and shows "Various Artists". Artists get their number of albums, albums their number of tracks.
 
----
+## 🎯 What the editor gets {#results}
 
-## 🔎 Query language
+`search_highlighting()` returns one list of results, each with a `type` of `artist`, `album` or `track`. With a `track:` term it leaves out artists and albums. An artist that doesn't match its `artist:` terms, or an album that doesn't match its `album:` terms, is left out too; a quoted term must match the whole name.
 
-The query parser recognizes **tagged terms** and **general free-text terms**.
+- **Marking**: `_highlight_text()` wraps the matched starts of words in `<mark>`. The names come from the tags of music files and the editor puts these fields in the page as HTML, so the name is escaped first and only the `<mark>` tags are HTML. Where the editor needs the name itself, it uses `raw_artist`, `raw_album` and the track's `track`.
+- **Reasons**: an artist says how many of its albums and tracks match the search too (`"1 matching album"`, `"5 matching tracks"`), an album how many of its tracks; a count of 0 gives no reason, and a track has none (`_count_reason()`).
+- **Details later**: an artist or album comes without its albums or tracks. The editor fetches them when the owner opens it, with `get_artist_details()` and `get_album_details()`.
 
-### Supported tags
+## ⚠️ Known gaps {#gaps}
 
-| Tag                | Example                  | Meaning                               |
-| ------------------ | ------------------------ | ------------------------------------- |
-| `artist:`          | `artist:Prince`          | Restrict results to a specific artist |
-| `album:`           | `album:"Purple Rain"`    | Restrict results to a specific album  |
-| `track:` / `song:` | `track:"When Doves Cry"` | Restrict results to track titles      |
+Results carry `click_query`, `artist_click_query`, `clickable` and `load_on_demand`, which the editor doesn't read; `click_query` for an album is `release_dir:…`, a tag the query doesn't know.
 
-### Free-text terms
+## 🧪 Tests {#tests}
 
-Any term **not** prefixed by a tag is treated as free-text and matched against:
+- `tests/test_search.py`: matching by the start of words, marking, accents, escaped names, the reasons, and a longer query finding what the whole word finds.
+- `tests/browser/test_editor_search.py`: the results in the editor.
 
-* artist
-* album
-* track title
+## 🔌 API {#api}
 
-Example:
-
-```text
-love
-```
-
-### Quoting and escaping
-
-* Single or double quotes allow multi-word values
-
-  ```yaml
-  artist:"The Beatles"
-  album:'Purple Rain'
-  ```
-
-* Backslashes can escape special characters inside quoted values
-
----
-
-## ⚙️ Parsed term structure
-
-The query is normalized into a dictionary:
-
-```python
-{
-    "artist":  [...],
-    "album":   [...],
-    "track":   [...],
-    "general": [...]
-}
-```
-
-This structure is returned alongside the search results and reused for:
-
-* scoring
-* highlighting
-* UI explanation ("why did this match?")
-
----
-
-## ⚡ Search execution model
-
-### Candidate collection
-
-Each search fetches its candidates from the FTS index, at most `limit × 6` rows, and scores them:
-
-* Artists are scored by how well they match artist terms
-* Albums are scored by album name and artist context
-* Tracks are scored by title and tag matches
-
-A search never reuses the candidates of the previous one, also when it extends it (`se`, then `sec`): those were cut off at their own rows, so a match beyond them would be missed (`MusicCollection._collect_candidates`).
-
-### Scoring (simplified)
-
-Matches are weighted using:
-
-* Exact matches
-* Matches at the start of the text
-* Matches at the start of a later word
-* Tag bonuses (explicit `artist:`, `album:`, `track:`)
-
-A term matches only where a word starts, as the FTS index finds it: `se` matches *Second*, not *Browser*. Accents and case don't count either, as the index has `remove_diacritics`: `beyonce` matches *Beyoncé*. Scoring, the `<mark>` highlighting and the counts in `reasons` follow the same rules (`MusicCollection._word_start` and `MusicCollection._fold`).
-
-This produces ranked candidate sets for artists, albums, and tracks.
-
-### Performance optimization
-
-To minimize database overhead, the search engine batches related queries:
-
-* Album counts for all matched artists are fetched in a single query
-* Track counts for all matched albums are fetched in a single query
-* Compilation status for all matched albums is checked in a single query
-
-This reduces the number of database round trips from O(n+m) to O(1), where n is the number of artists and m is the number of albums.
-
----
-
-## 🏘️ Result grouping and hierarchy
-
-After scoring, results are assembled into a hierarchical structure:
-
-* Artists
-* Albums
-* Tracks
-
-The engine decides which groups to include based on the query:
-
-| Query type        | Included sections               |
-| ----------------- | ------------------------------- |
-| Free-text only    | Artists, albums, and tracks     |
-| `artist:` present | Artists + related albums/tracks |
-| `album:` present  | Albums + tracks                 |
-| `track:` present  | Tracks only                     |
-
----
-
-## 🎯 UI result model
-
-The UI layer converts grouped results into a **single flat list** of result objects via the function `search_highlighting`.
-
-Each object has a `type` field and a shape appropriate for rendering.
-
-### Artist results
-
-```json
-{
-  "type": "artist",
-  "artist": "<mark>Prince</mark>",
-  "raw_artist": "Prince",
-  "reasons": [
-    { "type": "album", "text": "3 matching albums" },
-    { "type": "track", "text": "12 matching tracks" }
-  ],
-  "load_on_demand": true,
-  "clickable": true,
-  "click_query": "artist:'Prince'"
-}
-```
-
-**Characteristics:**
-
-* Summary only (no albums or tracks included)
-* Always lazy-loaded
-* Clicking triggers a new search using `click_query`
-
----
-
-### Album results
-
-```json
-{
-  "type": "album",
-  "artist": "Prince",
-  "album": "<mark>Purple Rain</mark>",
-  "is_compilation": false,
-  "cover": "covers/prince_purplerain.jpg",
-  "reasons": [
-    { "type": "track", "text": "5 matching tracks" }
-  ],
-  "load_on_demand": true,
-  "clickable": true,
-  "click_query": "release_dir:'/Prince/Purple Rain'"
-}
-```
-
-**Characteristics:**
-
-* Summary only
-* Tracks are loaded on demand
-* Albums with tracks by more than three artists are shown as **"Various Artists"**
-* Includes `cover` field with relative URL to cached cover image
-
----
-
-### Track results
-
-```json
-{
-  "type": "track",
-  "artist": "Prince",
-  "album": "Purple Rain",
-  "track": "<mark>When Doves Cry</mark>",
-  "duration": "5:54",
-  "path": "Prince/Purple Rain/01 - When Doves Cry.flac",
-  "cover": "covers/prince_purplerain.jpg",
-  "artist_click_query": "artist:'Prince'",
-  "album_click_query": "album:'Purple Rain'"
-}
-```
-
-**Characteristics:**
-
-* Fully populated (no lazy loading)
-* Includes navigation queries for artist and album
-* Includes `cover` field with relative URL to cached cover image
-
----
-
-## 🖼️ Cover art management
-
-The music collection provides automatic cover art extraction, caching, and serving with support for **size-optimized variants** for responsive clients like Android Auto.
-
-### Basic cover retrieval
-
-```python
-# Get cover URL for a release directory
-cover_url = mc.covers.get_cover("Artist/Album")
-# Returns: "covers/artist_album.jpg" or "covers/_fallback.jpg"
-```
-
-**Behavior:**
-
-* Searches for common cover image files (`cover.jpg`, `folder.jpg`, etc.)
-* Extracts embedded artwork from audio files if no standalone image found
-* Optimizes images to max 800×800px, 85% quality, ≤500KB
-* Caches extracted covers in `DATA_ROOT/cache/covers/`
-* Returns fallback image if no cover found
-
-### Size-optimized cover variants
-
-For bandwidth-conscious applications (mobile, Android Auto), request specific sizes:
-
-```python
-# Get multiple size variants
-cover_sizes = mc.covers.get_cover_sizes("Artist/Album")
-# Returns:
-# {
-#   "96x96": "covers/artist_album_96x96.jpg",
-#   "128x128": "covers/artist_album_128x128.jpg",
-#   "192x192": "covers/artist_album_192x192.jpg",
-#   "256x256": "covers/artist_album_256x256.jpg",
-#   "384x384": "covers/artist_album_384x384.jpg",
-#   "512x512": "covers/artist_album_512x512.jpg"
-# }
-```
-
-**Behavior:**
-
-* Generates size variants on-demand (lazy generation)
-* Caches variants permanently for future requests
-* Falls back to main cover if variant generation fails
-* Returns fallback URLs for all sizes if no cover found
-
-**Standard sizes:**
-
-| Size | Use case | Typical file size |
-| ---- | -------- | ----------------- |
-| 96×96 | Thumbnails, lists | 5-8 KB |
-| 128×128 | Small tiles | 8-12 KB |
-| 192×192 | Medium tiles | 15-20 KB |
-| 256×256 | Android Auto (optimal) | 30-50 KB |
-| 384×384 | High-DPI displays | 60-90 KB |
-| 512×512 | Full-screen player | 100-150 KB |
-
-### Flask API endpoints
-
-Two routes are available for serving cover images:
-
-**Direct file serving (existing):**
-
-```text
-GET /covers/<filename>
-```
-
-Serves cached cover files directly. Used by existing UI code.
-
-**Size-parameterized API (new):**
-
-```text
-GET /api/covers/<release_dir>?size=256x256
-```
-
-Serves size-specific cover variants. Generates on-demand if needed.
-
-**Example usage:**
-
-```python
-# Android Auto - request optimal size
-GET /api/covers/Artist%2FAlbum?size=256x256
-
-# Without size parameter - returns main cover
-GET /api/covers/Artist%2FAlbum
-
-# Invalid size - returns error JSON
-GET /api/covers/Artist%2FAlbum?size=999x999
-# {"error": "Invalid size parameter", "valid_sizes": [...]}
-```
-
-### Cover extraction details
-
-The extraction process follows this priority:
-
-1. **Common image files** in release directory:
-   * `cover.jpg`, `folder.jpg`, `album.jpg`, `front.jpg`
-   * `cover.png`, `folder.png`
-
-2. **Embedded artwork** from audio files:
-   * Extracted from first audio file with embedded art
-   * Supports all formats handled by TinyTag
-
-3. **Optimization:**
-   * Converts all images to RGB JPEG
-   * Resizes to max 800×800px (maintains aspect ratio)
-   * Compresses to 85% quality initially
-   * Reduces quality iteratively if file >500KB
-   * Handles transparency by compositing on white background
-
-4. **Caching:**
-   * Sanitizes release directory to safe filename slug
-   * Stores in `DATA_ROOT/cache/covers/{slug}.jpg`
-   * Size variants stored as `{slug}_{size}x{size}.jpg`
-
-### Performance characteristics
-
-**Storage impact:**
-
-* Main cover: 300-500 KB per album
-* All 6 size variants: 50-150 KB total per album
-* Lazy generation: variants only created when requested
-
-**Bandwidth savings:**
-
-| Client | Original (800px) | Optimized | Savings |
-| ------ | ---------------- | --------- | ------- |
-| Android Auto | 300-500 KB | 30-50 KB (256×256) | ~90% |
-| Mobile web | 300-500 KB | 15-25 KB (128×128) | ~95% |
-| List thumbnails | 300-500 KB | 5-8 KB (96×96) | ~98% |
-
-**Generation performance:**
-
-* First request with variants: +100-200ms (one-time cost)
-* Subsequent requests: 0ms (served from cache)
-* Main cover extraction: typically <100ms
-
----
-
-## 💤 Lazy loading
-
-Artist and album results include a `click_query` field.
-
-When the user clicks such a result:
-
-1. The UI issues a **new search**
-2. Using the stored `click_query`
-3. Which returns a more specific result set
-
-This keeps the API stateless and avoids nested payloads.
-
----
-
-## ✨ Highlighting
-
-All matched terms are automatically highlighted:
-
-* Implemented in `_highlight_text(...)`
-* Case-insensitive
-* Wrapped in `<mark>...</mark>`
-
-Highlighting applies to:
-
-* Artist names
-* Album titles
-* Track titles
-
-The names come from the tags of music files, and the editor (`static/js/editor/search.js`) puts the highlighted fields in the page as HTML. So `_highlight_text` escapes the name, and only its own `<mark>` tags are HTML: a title `<b>Bold</b> & co` comes back as `&lt;b&gt;<mark>Bold</mark>&lt;/b&gt; &amp; co`. Where the editor needs the name itself, such as for the preview player, it uses `raw_artist`, `raw_album` and the track's `track`.
-
-This behavior is **UI-specific** and not part of the core search engine.
-
----
-
-## 💡 Match explanations
-
-An artist or album is found by its own name, which the result marks. Its `reasons` list says where else in it the search matches, so the owner sees it before opening the result:
-
-* an artist: how many of its albums, and how many of its tracks, match (`"1 matching album"`, `"5 matching tracks"`);
-* an album: how many of its tracks match.
-
-A count of 0 gives no reason, and a track has none. The editor shows the texts under the result, joined with " · " (`createReasons()` in `static/js/editor/search.js`). The reasons come from `_count_reason()` in `musiclib/ui.py`, and `tests/test_search_reasons.py` and `tests/browser/test_editor_search.py` cover them.
-
----
-
-## 👀 Real‑time monitoring
-
-`MusicCollection.start_monitoring()` creates a `watchdog.observers.Observer` that uses the
-`EnhancedWatcher` class (defined in `src/musiclib/_watcher.py`).
-The enhanced watcher adds two important behaviours that differ from a naïve `FileSystemEventHandler`:
-
-| Feature | What it does | Why it matters |
-| ------- | ------------ | -------------- |
-| **Debounce delay** (`DEBOUNCE_DELAY = 2.0 s`) | After the last change to a given file, the watcher waits 2 seconds before queuing an `INDEX_FILE` or `DELETE_FILE` event. | Prevents a burst of rapid edits (e.g., a tag‑editing batch) from generating many separate index operations, which could corrupt the DB. |
-| **Coalescing** | Multiple `created`/`modified` events for the same path are merged into a single `INDEX_FILE` event; a later `deleted` event overrides any pending `modified` events. | Guarantees that the final state of the file is what gets indexed. |
-| **Graceful shutdown** (`shutdown()` method) | Cancels all pending timers and flushes any remaining events to the write queue before the observer is stopped. | Ensures no file‑system changes are lost when the application exits. |
-
-The rest of the monitoring flow (observer start/stop, queue → writer thread) remains exactly as described in the original diagram.
-
----
-
-## 📄 Summary
-
-In short, searching works as follows:
-
-1. Parse the query into tagged and free-text terms
-2. Collect and score artist, album, and track candidates
-3. Build hierarchical grouped results
-4. Flatten results into UI-friendly objects
-5. Highlight matches and attach navigation queries
-6. Support lazy exploration through follow-up searches
-
-Cover art management works as follows:
-
-1. Extract covers from release directories or embedded artwork
-2. Optimize and cache at 800×800px
-3. Generate size variants on-demand for bandwidth efficiency
-4. Serve via direct file URLs or size-parameterized API
-5. Fall back gracefully when covers unavailable
-
-This design allows the UI to deliver a fast, expressive, and navigable search experience without embedding deep hierarchies in a single response, while efficiently serving cover art to clients with varying bandwidth and display requirements.
-
-## 🔌 API
-
-Only the following methods are considered stable public APIs:
-`MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes`, `CoverCache.get_or_create_cover` and `CoverCache.find`.
+The public methods are `MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes`, `CoverCache.get_or_create_cover` and `CoverCache.find`.
 
 ### ::: src.musiclib.reader.MusicCollection
 
