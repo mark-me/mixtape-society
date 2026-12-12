@@ -62,10 +62,6 @@ Every template gets `app_version`, `now` (UTC), `is_authenticated` and `is_index
 | Covers | none | [Cover Art Routes](../media-assets/cover-art/routes.md) |
 | Help | `/help` | The built documentation site, from `HELP_DIR` |
 
-## ⚠️ Known gaps {#gaps}
-
-`TestConfig` sets its own `DATA_ROOT`, but `DB_PATH`, `MIXTAPE_DIR`, `COVER_DIR` and `AUDIO_CACHE_DIR` are worked out once in `BaseConfig`, from `BaseConfig`'s `DATA_ROOT`: with `APP_ENV=test` those still point at the normal data folder.
-
 ## 🔌 API {#api}
 
 ### ::: src.app
