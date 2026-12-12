@@ -14,7 +14,7 @@ The small modules the routes share: the version, the composite cover, logging, t
 
 ## 🖼️ The composite cover {#composite}
 
-`CoverCompositor` in `src/utils/cover_compositor.py` makes the cover of a mixtape from its tracks' album covers, for `POST /editor/generate_composite` (see [Editor Backend API](../../mixtape-system/editor-api.md#composite)). Each distinct cover becomes a square tile of 400 pixels, cropped from the middle, with a little more contrast. The tiles fill the smallest square grid that holds them; spare cells repeat the covers that occur most in the mixtape. The grid comes back as a JPEG data URL (quality 95).
+`CoverCompositor` in `src/utils/cover_compositor.py` makes the cover of a mixtape from its tracks' album covers, for `POST /editor/generate_composite` (see [Editor Backend API](../../mixtape-system/editor-api.md#composite)). A cover that is missing or can't be read is left out. Each distinct cover becomes a square tile of 400 pixels, cropped from the middle, with a little more contrast. The tiles fill the smallest square grid that holds them; spare cells repeat the covers that occur most in the mixtape. The grid comes back as a JPEG data URL (quality 95).
 
 ## 📝 Logging {#logging}
 
@@ -24,10 +24,6 @@ The small modules the routes share: the version, the composite cover, logging, t
 
 - `PreferencesManager` in `src/preferences/preferences.py` keeps the owner's name and gift style in `DATA_ROOT/preferences.json`; the routes are on [Editor Backend API](../../mixtape-system/editor-api.md#preferences).
 - `src/qr_generator/qr_generator.py` makes the QR codes; see [QR Code Generation](../../mixtape-system/qr-generation.md).
-
-## ⚠️ Known gaps {#gaps}
-
-- The editor makes `CoverCompositor` without a logger. A cover file that can't be read then raises an error when it is logged, so the whole composite fails with a 500 instead of leaving that cover out.
 
 ## 🔌 API {#api}
 

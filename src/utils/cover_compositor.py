@@ -1,4 +1,3 @@
-# New file: cover_compositor.py
 from PIL import Image, ImageEnhance
 from io import BytesIO
 import base64
@@ -6,14 +5,14 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from common.logging import Logger
+from common.logging import Logger, NullLogger
 
 class CoverCompositor:
     """Creates composite cover artwork from individual cover images.
 
     Provides utilities to arrange multiple covers into a grid and export the result as an embeddable image.
     """
-    def __init__(self, covers_dir: Path, logger: Logger=None):
+    def __init__(self, covers_dir: Path, logger: Logger | None = None):
         """Initializes the compositor with a covers directory and optional logger.
 
         Stores paths and logging configuration so composite images can be built and diagnostics recorded.
@@ -23,7 +22,7 @@ class CoverCompositor:
             logger: Optional logger instance used for warnings and diagnostic messages.
         """
         self.covers_dir = covers_dir
-        self._logger = logger
+        self._logger = logger or NullLogger()
 
     def _build_fill_covers(self, cover_paths: list[str]) -> tuple[list[str], int]:
         """Determines the grid size and expanded list of covers to fill all grid cells.
@@ -60,20 +59,20 @@ class CoverCompositor:
 
         return fill_covers, grid_size
 
-    def _load_tiles(self, fill_covers: list[str], tile_size: int = 400) -> list[Image.Image]:
+    def _load_tiles(self, covers: list[str], tile_size: int = 400) -> dict[str, Image.Image]:
         """Loads cover images and converts them into uniformly sized square tiles.
 
-        Opens each cover file, applies basic enhancement, and returns a list of cropped and resized tile images.
+        Opens each distinct cover file once, applies basic enhancement, and crops and resizes it. A cover that is missing or can't be read is left out.
 
         Args:
-            fill_covers: Ordered list of cover filenames to be used as tiles.
+            covers: Cover filenames, possibly with duplicates.
             tile_size: Target width and height in pixels for each square tile.
 
         Returns:
-            list[Image.Image]: A list of processed PIL Image objects ready for compositing.
+            dict[str, Image.Image]: The tile of each cover that could be loaded, by filename.
         """
-        tiles: list[Image.Image] = []
-        for path in fill_covers:
+        tiles: dict[str, Image.Image] = {}
+        for path in dict.fromkeys(covers):
             full_path = self.covers_dir / Path(path).name
             if not full_path.exists():
                 continue
@@ -88,7 +87,7 @@ class CoverCompositor:
                 top = (h - crop) // 2
                 square = img.crop((left, top, left + crop, top + crop))
 
-                tiles.append(square.resize((tile_size, tile_size), Image.LANCZOS))
+                tiles[path] = square.resize((tile_size, tile_size), Image.LANCZOS)
             except Exception as e:
                 self._logger.warning(f"Failed to load cover {full_path}: {e}")
         return tiles
@@ -149,11 +148,11 @@ class CoverCompositor:
         if not cover_paths:
             raise ValueError("No covers provided")
 
-        fill_covers, grid_size = self._build_fill_covers(cover_paths)
-        tiles = self._load_tiles(fill_covers)
-
+        tiles = self._load_tiles(cover_paths)
         if not tiles:
             raise ValueError("No images could be loaded")
 
-        composite = self._compose_grid(tiles, grid_size)
+        # The grid is sized for the covers that could be loaded, so no cell is left empty
+        fill_covers, grid_size = self._build_fill_covers([c for c in cover_paths if c in tiles])
+        composite = self._compose_grid([tiles[c] for c in fill_covers], grid_size)
         return self._encode_image_to_data_url(composite)

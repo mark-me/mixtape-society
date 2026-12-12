@@ -530,7 +530,7 @@ def create_editor_blueprint(
             return jsonify({"error": "No covers provided"}), 400
 
         try:
-            compositor = CoverCompositor(collection.covers.directory)
+            compositor = CoverCompositor(collection.covers.directory, logger)
             data_url = compositor.generate_grid_composite(covers)
             return jsonify({"data_url": data_url})
         except ValueError as e:
