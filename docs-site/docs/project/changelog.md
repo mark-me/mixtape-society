@@ -37,6 +37,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- In the editor, the track count lost its brackets when you added a track, until the list was drawn again. It keeps them now
 - **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
 - When you started or stopped casting while the sleep timer waited for the end of the track, the timer kept waiting where the music no longer played, and the music played on. It now stops the music at the end of the track, wherever it plays
 - The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
