@@ -41,7 +41,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | The service worker serves the gift pages from its cache after the first visit, also after the mixtape was edited or stopped being shared. | High | A listener who opened a gift before sees an old version, and still sees the gift page after you [stopped sharing](../user/creators/sharing.md) it. | [PWA](../development/web-application/pwa/index.md#gaps) |
 | The app holds back the browser's own install prompt to show its own install button, but no page has that button. The cache buttons it wires up and the `/manifest.json` it serves are on no page either, and the background sync handler does nothing. | Medium | Listeners don't get the browser's offer to install the player as an app. | [PWA](../development/web-application/pwa/index.md#gaps) |
 | The service worker answers range requests on cached tracks more strictly than the server: a range past the end of the file gets an error, and a range counted from the end gets the whole file. | Low | Seeking in a track downloaded for offline can fail in a browser that asks for such a range. | [Range requests](../development/audio-playback/backend/range-requests.md#gaps) |
-| In cassette mode, any window at most 932 pixels wide counts as a phone. **Decision**: is that meant? | Low | On a narrow desktop window, cassette mode goes full screen and tries to turn the screen. | [PWA optimizations](../development/web-application/pwa/optimizations.md) |
 
 ## ✏️ Making mixtapes {#editor}
 

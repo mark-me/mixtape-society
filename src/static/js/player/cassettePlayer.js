@@ -293,12 +293,12 @@ export function initCassettePlayer() {
     }
 
     /**
-     * Lock screen orientation to landscape (mobile only)
+     * Lock screen orientation to landscape (touch screens only)
      * Must be called from a user gesture (button click)
      */
     const lockOrientationLandscape = async () => {
-        // Only on mobile devices
-        if (!isMobile()) return;
+        // Only on touch screens
+        if (!isTouchScreen()) return;
 
         try {
             // Try Screen Orientation API
@@ -352,7 +352,7 @@ export function initCassettePlayer() {
      * Enter fullscreen mode
      */
     const enterFullscreen = async() => {
-        if (!isMobile()) return;
+        if (!isTouchScreen()) return;
 
         try {
             await requestFullscreenOn(document.documentElement);
@@ -420,12 +420,11 @@ export function initCassettePlayer() {
     }
 
     /**
-     * Check if device is mobile
+     * Whether the device is used by touch, as a phone or tablet is: there, cassette mode fills the
+     * screen and turns it sideways. Not the window's width, so a narrow window on a computer
+     * keeps its size, and not the user agent, which iPadOS gives as a Mac's.
      */
-    const isMobile = () => {
-        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-            || window.innerWidth <= 932;
-    }
+    const isTouchScreen = () => window.matchMedia('(pointer: coarse)').matches;
 
     /**
      * Show brief notification to user about how to exit
@@ -471,9 +470,9 @@ export function initCassettePlayer() {
             cassetteContainer?.classList.add('active');
             document.body.classList.add('cassette-mode');
 
-            // On mobile: enter fullscreen and lock to landscape
+            // On a touch screen: enter fullscreen and lock to landscape
             // These MUST be called from user gesture (button click)
-            if (isMobile()) {
+            if (isTouchScreen()) {
                 await enterFullscreen();
                 await lockOrientationLandscape();
 
@@ -489,7 +488,7 @@ export function initCassettePlayer() {
             document.body.classList.remove('cassette-mode');
 
             // Exit fullscreen and unlock orientation when switching to modern
-            if (isMobile()) {
+            if (isTouchScreen()) {
                 await exitFullscreen();
                 await unlockOrientation();
             }
@@ -674,9 +673,9 @@ export function initCassettePlayer() {
         playBtn?.addEventListener('click', async () => {
             playButtonSound('click');
 
-            // (Re-)enter fullscreen and orientation lock on mobile
+            // (Re-)enter fullscreen and orientation lock on a touch screen
             // This handles both initial entry and re-entry after phone lock
-            if (isMobile() && currentMode === 'cassette') {
+            if (isTouchScreen() && currentMode === 'cassette') {
                 if (!isFullscreen()) {
                     await enterFullscreen();
                 }
@@ -833,7 +832,7 @@ export function initCassettePlayer() {
         // Listen for fullscreen changes (phone lock/unlock will exit fullscreen)
         const handleFullscreenChange = async () => {
             // If we're in cassette mode but fullscreen was exited (e.g., phone lock/unlock)
-            if (currentMode === 'cassette' && !isFullscreen() && isMobile()) {
+            if (currentMode === 'cassette' && !isFullscreen() && isTouchScreen()) {
                 console.log('📱 Fullscreen exited (phone lock?)');
 
                 // Only unlock orientation if tape is NOT playing
@@ -854,14 +853,14 @@ export function initCassettePlayer() {
 
         // Restore orientation when user quits/leaves the page
         const handlePageUnload = async () => {
-            if (currentMode === 'cassette' && isMobile()) {
+            if (currentMode === 'cassette' && isTouchScreen()) {
                 console.log('👋 User leaving page - restoring orientation preference');
                 await unlockOrientation();
             }
         };
 
         const handleVisibilityChange = () => {
-            if (document.hidden && currentMode === 'cassette' && isMobile()) {
+            if (document.hidden && currentMode === 'cassette' && isTouchScreen()) {
                 console.log('👁️ Page hidden - restoring orientation preference');
                 unlockOrientation();
             }
@@ -902,8 +901,8 @@ export function initCassettePlayer() {
             cassetteContainer?.classList.add('active');
             document.body.classList.add('cassette-mode');
 
-            // Show hint on mobile if starting in cassette mode
-            if (isMobile() && currentMode === 'cassette') {
+            // Show hint on a touch screen if starting in cassette mode
+            if (isTouchScreen() && currentMode === 'cassette') {
                 console.log('💡 Tip: Click any button to enable fullscreen and landscape lock');
             }
 
