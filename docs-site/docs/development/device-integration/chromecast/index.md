@@ -8,7 +8,7 @@ icon: lucide/cast
 
 How the player hands a mixtape to a Chromecast: `static/js/player/chromecast.js`, and the cast callbacks in `playerControls.js`. What the listener sees and does is on [Playing on Other Devices](../../../user/recipients/streaming.md#chromecast).
 
-## Starting a session
+## 🚀 Starting a session {#start}
 
 `play_mixtape.html` loads Google's Cast sender library from `gstatic.com`. Once it is available, `chromecast.js` sets it up for Google's Default Media Receiver, so no receiver app of our own is needed, and fires a `cast:ready` event. `player/index.js` shows the Cast button on that event, so the button only appears in browsers that can cast. A click asks for a session with `requestCastSession()`, or ends the current one with `stopCasting()`.
 
@@ -20,7 +20,7 @@ When a session connects, `onCastStart` in `playerControls.js`:
 
 `loadPlaylistAndCast()` sends every track of the track list, in list order, as one queue. Each item carries the track's full address (the device fetches the tracks itself), the title, artist, album and cover, and an item id equal to its place in the list. The queue starts at the track the listener was on, from the moment they were at, with repeat off. The addresses carry no quality, so the server sends Medium quality.
 
-## While casting
+## 📺 While casting {#casting}
 
 The player's buttons go to the cast device instead of the page: play and pause, previous and next (the queue's own previous and next), and a click on a track jumps to that queue item. In the other direction, `chromecast.js` listens to the device:
 
@@ -32,15 +32,15 @@ The page can't seek on the cast device, and the keyboard shortcuts for mute and 
 
 When the session ends, `onCastEnd` gives the page its player back, loads the track the cast device was on and plays it.
 
-## What the server sends {#server}
+## 📡 What the server sends {#server}
 
 The cast device asks for the tracks and covers from its own address, so both routes allow that. The stream route (`play.stream_audio`) sends `Access-Control-Allow-Origin: *` and exposes the `Content-Type`, `Accept-Encoding`, `Range` and `Content-Range` headers, so the device can ask for parts of a track and seek; see [Range Requests](../../audio-playback/backend/range-requests.md). The cover route sends the same origin header; see [Cover Art Routes](../../media-assets/cover-art/routes.md).
 
-## Tests
+## 🧪 Tests {#tests}
 
 `tests/browser/test_casting.py` replaces Google's library with a stand-in and checks that the Cast button appears, that casting starts at the track and moment the listener was at with full addresses, and that stopping gives the music back to the page.
 
-## Known gaps
+## ⚠️ Known gaps {#gaps}
 
 - The queue is the track list in its own order, with repeat off: shuffle and repeat don't apply on the Chromecast.
 - When casting stops, the page starts the track from its beginning, and plays even if the cast device was paused.

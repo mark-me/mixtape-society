@@ -544,7 +544,7 @@ curl -I http://localhost:5000/play/artist/album/missing.mp3
 
 ### Integration Testing
 
-See [Range Requests](range-requests.md#-testing) for testing seeking functionality.
+See [Range Requests](range-requests.md#tests) for testing seeking functionality.
 
 ---
 
