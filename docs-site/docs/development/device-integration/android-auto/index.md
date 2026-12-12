@@ -23,7 +23,7 @@ For each track `setupAndroidAutoMediaSession()` sets:
 
 It also listens to the audio element, once per element, to keep the state and position in step: the position every second while playing, and after seeking or a change of length or speed. When a track ends it sets the state to `paused`, not `none`: with `none` Android may dismiss the notification and suspend the page, and the next track would not start on a locked phone.
 
-When playback stops, `stopPlayback()` empties the Media Session again.
+When playback stops, `stopPlayback()` empties the Media Session again with `clearMediaSession()` from `playerUtils.js`.
 
 ## 🖼️ Artwork {#artwork}
 
@@ -32,6 +32,7 @@ When playback stops, `stopPlayback()` empties the Media Session again.
 ## ⚠️ Known gaps {#gaps}
 
 - `isAndroidAutoConnected()` also counts any browser that has `navigator.getInstalledRelatedApps`, which Chrome on Android has, so it says "connected" almost everywhere. It only chooses between two ways of emptying the Media Session that do the same, and a log line.
+- `prepareArtwork()` uses only the first address, the smallest size the player asked for: in a car that is the 96-pixel cover, declared as up to 512 pixels.
 
 ## 🧪 Tests {#tests}
 
