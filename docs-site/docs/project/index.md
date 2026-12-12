@@ -11,6 +11,7 @@ Mixtape Society is still early days—a solo project that's finding its footing.
 ## 📣 What's Happening
 
 - 🎯 [Roadmap](roadmap.md) - What I'm working on next
+- 🐞 [Known Issues](known-issues.md) - Problems found and not fixed yet, with their risk and impact
 - 🧭 [Decisions](decisions.md) - The choices that shape the app, and what they rule out
 - 💡 [Ideas](ideas/ideas.md) - Things being explored (lots here!)
 - 📝 [Changelog](changelog.md) - What's been shipped so far
