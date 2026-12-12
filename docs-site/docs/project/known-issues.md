@@ -47,7 +47,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The editor sends an id with each save so that a retried save finds the mixtape it made before, but the save route drops it. **Decision**: pass it on, or remove the mechanism. | Medium | When the answer to a first save gets lost and you save again, you end up with two copies of the mixtape. | |
 | A slow answer to an earlier search can replace the results of a newer one. | Medium | While typing quickly in the search box, you can see results for what you typed before. | [Editor frontend](../development/mixtape-system/editor-frontend.md#gaps) |
 | Opening the editor for a mixtape that doesn't exist shows an empty editor; only saving answers "Mixtape not found". **Decision**: a not-found page when opening instead? | Low | You can fill in a mixtape from an old or mistyped link and lose the work when you save. | |
 | The track count loses its brackets after you add a track, until the list is drawn again. | Low | A count that shows `12` instead of `(12)` for a moment. | |

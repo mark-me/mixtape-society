@@ -246,6 +246,11 @@ def create_editor_blueprint(
                 "liner_notes": liner_notes,
                 "cover": data.get("cover"),
             }
+            # The editor's id for a mixtape not saved before: a save retried after its answer got
+            # lost then finds the mixtape the first one made, rather than making a second
+            client_id = data.get("client_id")
+            if isinstance(client_id, str) and 0 < len(client_id) <= 100:
+                mixtape_data["client_id"] = client_id
 
             # Instantiate the manager
             mixtape_manager = MixtapeManager(

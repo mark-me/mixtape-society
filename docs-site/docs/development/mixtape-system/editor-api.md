@@ -49,11 +49,11 @@ For a slug with no mixtape, `GET /editor/<slug>` renders an empty editor titled 
 | `liner_notes` | Markdown |
 | `cover` | A new cover as a `data:image/...` URL, or `null` to keep the current one |
 | `slug` | The mixtape to change; absent for a new one |
-| `client_id` | Sent by the editor, but the route doesn't pass it on to the manager |
+| `client_id` | The editor's id for a new mixtape (a string of at most 100 characters); passed on, so a save sent again after its answer got lost updates the mixtape the first one made |
 
 The route sets each track's `cover` from the library, then calls `MixtapeManager.update` for a slug, keeping `created_at` and, without a new cover, the old one, or `MixtapeManager.save` for a new mixtape. How the manager makes the slug from the title, stores the cover and writes the file is on [Mixtape Manager](manager-backend.md).
 
-It answers `{"success": true, "title", "slug", "client_id", "url": "/editor/<slug>"}`, where `client_id` is `null`. Errors: 400 `{"error": "Empty mixtape"}` or for a title that is too long, 404 for a slug with no mixtape, 500 `{"error": "Could not save the mixtape"}`.
+It answers `{"success": true, "title", "slug", "client_id", "url": "/editor/<slug>"}`, with the `client_id` passed on, or `null`. Errors: 400 `{"error": "Empty mixtape"}` or for a title that is too long, 404 for a slug with no mixtape, 500 `{"error": "Could not save the mixtape"}`.
 
 When `AUDIO_CACHE_PRECACHE_ON_UPLOAD` is on, the route then starts caching the tracks in a thread, in the qualities of `AUDIO_CACHE_PRECACHE_QUALITIES` (see [Configuration](../configuration.md)).
 
@@ -85,6 +85,7 @@ The stream listens for at most 300 seconds. When it breaks, it sends a `failed` 
 - `tests/test_templates.py`: the editor page and its data block, also for a slug with no mixtape.
 - `tests/test_routes.py`: a broken progress stream ends with a `failed` event.
 - `tests/test_uploads.py`: the size limits of a save and of a cover.
+- `tests/test_save_retry.py`: a new mixtape's save sent again updates the mixtape the first one made.
 - `tests/test_search.py`: what the search returns.
 - `tests/browser/test_editor_search.py`: the search in the editor.
 
