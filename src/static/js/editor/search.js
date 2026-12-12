@@ -5,6 +5,9 @@ import { addToPlaylist } from "./playlist.js";
 const searchInput = document.getElementById("searchInput");
 const resultsDiv = document.getElementById("results");
 let timeoutId;
+// The search waiting for its answer: a newer search breaks it off, so its answer can't
+// replace newer results
+let searchController = null;
 
 const STORAGE_KEY = "mixtape_editor_search_query";
 
@@ -140,17 +143,27 @@ function attachAccordionLoader({
 /**
  * Performs a search query against the server and renders results
  */
+function cancelSearch() {
+    clearTimeout(timeoutId);
+    searchController?.abort();
+    searchController = null;
+    document.getElementById("loading").classList.add("visually-hidden");
+}
+
 function performSearch() {
     const query = getCurrentQuery();
     localStorage.setItem(STORAGE_KEY, query);
+    cancelSearch();
 
     if (query.length < 2) {
         resultsDiv.innerHTML = '<p class="text-muted text-center my-5">Type at least 2 characters to start searching…</p>';
         return;
     }
 
+    const controller = new AbortController();
+    searchController = controller;
     document.getElementById("loading").classList.remove("visually-hidden");
-    fetch(`/editor/search?q=${encodeURIComponent(query)}`)
+    fetch(`/editor/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
         .then(async response => {
             // Check if the response is actually JSON
             const contentType = response.headers.get("content-type");
@@ -164,8 +177,12 @@ function performSearch() {
 
             return response.json();
         })
-        .then(renderResults)
+        .then(data => {
+            if (controller === searchController) renderResults(data);
+        })
         .catch(error => {
+            // Broken off for a newer search, which shows its own results
+            if (controller !== searchController) return;
             console.error("Search error:", error);
             resultsDiv.textContent = '';
             
@@ -185,7 +202,11 @@ function performSearch() {
             
             resultsDiv.appendChild(errorDiv);
         })
-        .finally(() => document.getElementById("loading").classList.add("visually-hidden"));
+        .finally(() => {
+            if (controller !== searchController) return;
+            searchController = null;
+            document.getElementById("loading").classList.add("visually-hidden");
+        });
 }
 
 /**
@@ -1042,6 +1063,7 @@ export function initSearch() {
         clearBtn.addEventListener('click', () => {
             searchInput.value = '';
             clearBtn.style.display = 'none';
+            cancelSearch();
             localStorage.removeItem(STORAGE_KEY);
             resultsDiv.innerHTML = '<p class="text-muted text-center my-5">Type at least 2 characters to start searching…</p>';
         });

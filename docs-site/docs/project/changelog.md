@@ -36,6 +36,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🐛 Fixed
 
 - When you stopped casting, the player started the track again from its beginning, and played even when the Chromecast was paused. It now carries on from where the Chromecast was, and stays paused if it was
+- In the editor's search, a slow answer to what you typed before could replace the results of what you typed after it. The newest search now always shows its own results
 - A listener who had opened a gift link before kept seeing that gift page as it was then, also after you changed the mixtape or stopped sharing it. A gift page now comes from the server whenever it can be reached, and shows offline only when it can't
 - Cancelling the sleep timer while it waited for the track to end didn't hold: the music still stopped at the end of the track. It plays on now, also when you set a new time instead
 - High and Low quality now play at their own size and at the even volume: the server makes them ahead, as it already did Medium and the cassette sound. Before, a listener who chose High or Low got the original file. At the first start after the update, the app makes them for the mixtapes you have, in the background and one file at a time. The audio cache takes about twice the room it did
