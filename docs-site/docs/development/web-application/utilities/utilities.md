@@ -2,34 +2,37 @@
 icon: lucide/hammer
 ---
 
-![Utilities](../../../images/utilities.png){ align=right width="90" }
-
 # Utilities
 
-## 🔖 Git version utility
+![Utilities](../../../images/utilities.png){ align=right width="90" }
 
-![versioning](../../../images/version.png){ align=right width="70" }
+The small modules the routes share: the version, the composite cover, logging, the owner's preferences and the QR codes. The logger interface the core packages use is on [Common](common.md).
 
-The `version_info.py` file provides `get_version()` to access Git version information of the codebase. imported wherever version information is needed within the application. Its design ensures robust and consistent version reporting across different environments and deployment scenarios.
+## 🔖 The version {#version}
 
-It attempts to retrieve the latest Git tag, formats the version string to include commit distance and hash when not on a tag, and gracefully falls back to a default value ("dev") if Git is unavailable or an error occurs. This ensures that the application always has a meaningful version identifier, useful for debugging, deployment, and user information.
+`get_version()` in `src/utils/version_info.py` gives the version the app shows as the tooltip of its logo and writes into a backup. It takes `APP_VERSION` when set, as in the Docker image. Otherwise it asks `git describe --tags`, which gives the tag, or the tag with the number of commits after it and the commit; without Git it is `dev`.
 
-### API `get_version`
+## 🖼️ The composite cover {#composite}
 
-#### ::: src.utils.version_info
+`CoverCompositor` in `src/utils/cover_compositor.py` makes the cover of a mixtape from its tracks' album covers, for `POST /editor/generate_composite` (see [Editor Backend API](../../mixtape-system/editor-api.md#composite)). Each distinct cover becomes a square tile of 400 pixels, cropped from the middle, with a little more contrast. The tiles fill the smallest square grid that holds them; spare cells repeat the covers that occur most in the mixtape. The grid comes back as a JPEG data URL (quality 95).
 
-## 🖼️ Cover image compositor
+## 📝 Logging {#logging}
 
-![cover composition](../../../images/album_cover.png){ align=right width="70" }
+`setup_logging()` in `src/logtools/log_config.py`, called once by `create_app()`, sends the log to two places. The console (stderr, which `docker logs` shows) gets readable lines from `LOG_LEVEL` up, but never below `INFO`. `DATA_ROOT/logs/app.log` gets JSON lines from `LOG_LEVEL` up, in files of 200 KB, with 10 kept. `get_logger(name)` returns a standard logger, which `create_app()` hands to the parts of the app.
 
-This file `cover_compositor.py` defines a `CoverCompositor` utility that generates a composite “collage” image from a set of album cover images. It:
+## ⚙️ Preferences and QR codes {#others}
 
-- Takes a directory of cover images and a list of cover filenames (with possible duplicates).
-- Builds a square grid (N×N) of cover tiles sized 400×400 pixels each.
-- Uses cover frequency (duplicates) to influence which covers are repeated when filling the grid.
-- Performs basic image processing (center square crop, slight contrast boost).
-- Outputs the final composite as a base64-encoded JPEG data URL (`data:image/jpeg;base64,...`), suitable for embedding directly in HTML or APIs without separate image hosting.
+- `PreferencesManager` in `src/preferences/preferences.py` keeps the owner's name and gift style in `DATA_ROOT/preferences.json`; the routes are on [Editor Backend API](../../mixtape-system/editor-api.md#preferences).
+- `src/qr_generator/qr_generator.py` makes the QR codes; see [QR Code Generation](../../mixtape-system/qr-generation.md).
 
-### API `CoverCompositor`
+## ⚠️ Known gaps {#gaps}
 
-#### ::: src.utils.cover_compositor.CoverCompositor
+- The editor makes `CoverCompositor` without a logger. A cover file that can't be read then raises an error when it is logged, so the whole composite fails with a 500 instead of leaving that cover out.
+
+## 🔌 API {#api}
+
+### ::: src.utils.version_info
+
+### ::: src.utils.cover_compositor.CoverCompositor
+
+### ::: src.logtools.log_config

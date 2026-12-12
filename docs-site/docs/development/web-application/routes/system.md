@@ -2,42 +2,35 @@
 icon: lucide/activity
 ---
 
-![System](../../../images/system.png){ align=right width="90" }
-
 # System Routes
 
-The `routes/system.py` file defines the `system` blueprint: app‑ and library‑level housekeeping routes that don't belong to any single mixtape or feature area. It's registered in `app.py` with no URL prefix, since its routes already carry their original top‑level paths.
+![System](../../../images/system.png){ align=right width="90" }
 
-Kept separate from the mixtape/browsing/editing/playback blueprints because these routes operate on the collection or the app as a whole, not on a specific mixtape.
+The routes about the app and the collection as a whole, rather than one mixtape: the `system` blueprint in `src/routes/system.py`, registered without a prefix. `create_system_blueprint(collection, data_root, limiter, logger)` gets the shared collection, the data folder and the rate limiter.
 
-## 🔌 Construction
+## 🌐 Routes {#routes}
 
-`create_system_blueprint(collection, data_root, limiter, logger=None)` builds and returns a Blueprint named `"system"`.
+| Route | Login | What it does | Called by |
+| ----- | ----- | ------------ | --------- |
+| `GET /service-worker.js` | no | `src/service-worker.js`, with `Service-Worker-Allowed: /play/` and no caching, so a new version is picked up | `pwa-manager.js`; see [PWA](../pwa/index.md) |
+| `GET /manifest.json` | no | `src/manifest.json` | nothing; the player uses `/play/share/<slug>/manifest.json` |
+| `GET /robots.txt` | no | `Disallow: /` for every crawler | |
+| `GET /indexing-status` | no | `{"done": true}`, or `done: false` with `status`, `current`, `total` and `started_at` while the collection is indexed; not rate-limited, as it is polled | `indexing.html` |
+| `GET /collection-stats` | yes | The number of artists, albums and tracks, the total duration and the last track added | the collection statistics dialog (`collectionStats.js`) |
+| `POST /resync` | yes | Starts a resync in the background; `409` while indexing runs | the same dialog |
+| `POST /reset-database` | yes | Deletes the database and its `-wal`, `-shm` and `-journal` files, then reloads the collection in the background, which starts a rebuild; `409` while indexing runs | `databaseCorruption.js`, from the page shown when the database is corrupt |
+| `GET /check-database-health` | yes | `PRAGMA quick_check` and the track count, as `{healthy, track_count, check_result}`; `{healthy: false, requires_reset: true}` when the database is corrupt | `databaseCorruption.js` |
 
-| Parameter | Purpose |
-| --------- | ------- |
-| `collection` | The shared `MusicCollectionUI` instance to inspect (`count`, `get_collection_stats`) and maintain (`resync`, `reload`). |
-| `data_root` | Root directory the database and its `-wal`/`-shm`/`-journal` files live under. |
-| `limiter` | The app's `Limiter` instance, so `/indexing-status` can opt out of rate limiting for its polling traffic. |
-| `logger` | Optional `Logger`; falls back to `NullLogger`. |
+How rebuild and resync work is on [Creating the database](../../music-collection/loading.md#jobs).
 
-## 🌐 Routes
+## ♻️ Resetting in place {#reset}
 
-| Route | Method | Auth | Description |
-| ----- | ------ | ---- | ----------- |
-| `/service-worker.js` | GET | – | Serves the PWA service worker, scoped to `/play/`, with caching disabled so updates take effect. |
-| `/manifest.json` | GET | – | Serves the PWA manifest. |
-| `/robots.txt` | GET | – | Disallows all crawlers (`User-agent: *\nDisallow: /`). |
-| `/indexing-status` | GET (rate‑limit exempt) | – | Returns JSON with current indexing progress; used by the front‑end's polling. |
-| `/collection-stats` | GET | ✅ | Returns JSON with `num_artists`, `num_albums`, `num_tracks`, `total_duration`, `last_added`. |
-| `/resync` | POST | ✅ | Starts a background resync of the music library (daemon thread). Returns `409` if indexing is already in progress. |
-| `/reset-database` | POST | ✅ | Deletes the SQLite DB files (`*.db`, `*-wal`, `*-shm`, `*-journal`), then reloads the collection in place and rebuilds in the background. |
-| `/check-database-health` | GET | ✅ | Runs `PRAGMA quick_check` and returns `{ healthy, track_count, check_result }` or `{ healthy: false, requires_reset: true }` on corruption. |
+`/reset-database` calls `collection.reload()`, which closes the collection and opens it again as the same object. The blueprints got that object once, at startup, so they all see the new database; a new object would leave them holding the closed one.
 
-## ♻️ Reset‑and‑Reload
+## 🧪 Tests {#tests}
 
-`/reset-database` deletes the on‑disk database files, then calls `collection.reload()` on a background thread rather than constructing a new `MusicCollectionUI`. `reload()` closes and re‑initializes the *same* object in place, so every blueprint holding a reference to `collection` — registered once, at app startup — keeps working against the fresh state. Replacing the object instead would leave those references pointing at the old, closed collection.
+`tests/test_routes.py`: the service worker's scope, the collection statistics and the database health for the owner, and every route marked above asking for a login. `tests/test_security.py`: `/resync` refused from another site.
 
-## 🔌 API
+## 🔌 API {#api}
 
 ### ::: src.routes.system

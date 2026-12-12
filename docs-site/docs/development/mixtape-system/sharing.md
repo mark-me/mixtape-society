@@ -6,7 +6,7 @@ icon: lucide/share-2
 
 A mixtape's link is made from its title: `/play/share/<slug>`. Anyone with that link can play the mixtape while it is shared. The owner can share it without an end, share it for a day, a week or a month, or withdraw it. The link itself never changes, so sharing a mixtape again makes the links already given away work again. Why it works this way is decision [D6](../../project/decisions.md#d6); who may stream what is [D7](../../project/decisions.md#d7).
 
-## The `sharing` field
+## 🗂️ The `sharing` field {#field}
 
 Whether a mixtape is shared is kept in its JSON file, in the field `sharing`:
 
@@ -20,7 +20,7 @@ A mixtape saved before sharing could end has no field, so the links given away f
 
 Changing the sharing doesn't change the mixtape, so its time of change (`updated_at`) stays as it is.
 
-## The module
+## 🧩 The module {#module}
 
 `mixtape_manager/sharing.py` holds the rules; it reads and writes nothing itself.
 
@@ -39,7 +39,7 @@ A mixtape shared until a time stops being shared when that time passes, without 
 - `set_sharing(slug, term)` saves the field for a term (or removes it, for `forever`) and returns the new state. It raises `FileNotFoundError` for an unknown slug.
 - `shared_track_paths()` returns the paths of the tracks in the mixtapes that are shared now. It reads the mixtape files again only when one is added, changed or removed, but judges at every call whether each one is shared.
 
-## Routes
+## 🌐 Routes {#routes}
 
 | Route | Who | What it does |
 | ----- | --- | ------------ |
@@ -61,11 +61,11 @@ A link that is no longer shared answers `410 Gone` rather than 404: the link was
 
 Browsers keep a 410 response unless told not to. Every 410 is sent with `Cache-Control: no-store`, so a listener sees the mixtape again as soon as the owner shares it again.
 
-## The share dialog
+## 💬 The share dialog {#dialog}
 
 The share dialog is in `templates/base.html` (`#share-term`, `#share-apply`, `#share-withdraw`) and `static/js/common/qrShare.js`. When it opens, it fetches the state from `GET /mixtapes/sharing/<slug>` and says whether and until when the mixtape is shared. Share and Withdraw `POST` the chosen term and show the state that comes back. On the mixtapes page, a badge on the card shows a mixtape that is shared until a time or not shared; `browse()` adds each mixtape's state as `mixtape["share"]`.
 
-## Tests
+## 🧪 Tests {#tests}
 
 - `tests/test_sharing.py`: the rules in `sharing.py`, the routes, the 410 answers and their `no-store` header, and streaming without a login.
 - `tests/test_streaming_access.py`: which files can be streamed without a login.
