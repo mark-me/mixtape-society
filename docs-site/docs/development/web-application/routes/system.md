@@ -29,7 +29,7 @@ How rebuild and resync work is on [Creating the database](../../music-collection
 
 ## 🧪 Tests {#tests}
 
-`tests/test_routes.py`: the service worker's scope, the collection statistics and the database health for the owner. `tests/test_auth.py`: `/collection-stats` without a login. `tests/test_security.py`: `/resync` refused from another site.
+`tests/test_routes.py`: the service worker's scope, the collection statistics and the database health for the owner, and every route marked above asking for a login. `tests/test_security.py`: `/resync` refused from another site.
 
 ## 🔌 API {#api}
 
