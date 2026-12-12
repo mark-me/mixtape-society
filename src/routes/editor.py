@@ -6,6 +6,7 @@ from pathlib import Path
 
 from flask import (
     Blueprint,
+    abort,
     Response,
     current_app,
     jsonify,
@@ -130,12 +131,15 @@ def create_editor_blueprint(
             slug: The unique identifier for the mixtape.
 
         Returns:
-            str: The rendered HTML page for editing the mixtape.
+            str: The rendered HTML page for editing the mixtape, or 404 if there is no such mixtape.
         """
         mixtape_manager = MixtapeManager(
             path_mixtapes=current_app.config["MIXTAPE_DIR"], collection=collection
         )
         mixtape = mixtape_manager.get(slug)
+        if mixtape is None:
+            # An editor for a mixtape that isn't there would only fail at saving, with the work lost
+            abort(404)
         return render_template(
             "editor.html", preload_mixtape=mixtape, editing_slug=slug
         )
