@@ -24,9 +24,9 @@ def _asked_for() -> set[str]:
 def _integrity() -> list[tuple[str, str, str]]:
     found = []
     for template in (ROOT / "src" / "templates").rglob("*.html"):
-        for tag in re.findall(r"<(?:script|link)\b[^>]*>", template.read_text(encoding="utf-8")):
-            url = re.search(r'(?:src|href)="(https://[^"]+)"', tag)
-            integrity = re.search(r'integrity="(sha\d+)-([^"]+)"', tag)
+        for tag in re.findall(r"<(?:script|link)\b[^>]*>", template.read_text(encoding="utf-8"), flags=re.IGNORECASE):
+            url = re.search(r'(?:src|href)="(https://[^"]+)"', tag, flags=re.IGNORECASE)
+            integrity = re.search(r'integrity="(sha\d+)-([^"]+)"', tag, flags=re.IGNORECASE)
             if url and integrity:
                 found.append((url.group(1), integrity.group(1), integrity.group(2)))
     return found
