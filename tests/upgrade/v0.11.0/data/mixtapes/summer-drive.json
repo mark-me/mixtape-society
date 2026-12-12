@@ -1,0 +1,50 @@
+{
+  "title": "Summer Drive",
+  "tracks": [
+    {
+      "album": "First Album",
+      "artist": "Tester",
+      "cover": "covers/Tester_First Album.jpg",
+      "duration": "0:02",
+      "filename": "01 Opening.flac",
+      "path": "Tester/First Album/01 Opening.flac",
+      "track": "Opening"
+    },
+    {
+      "album": "First Album",
+      "artist": "Tester",
+      "cover": "covers/Tester_First Album.jpg",
+      "duration": "0:02",
+      "filename": "02 Café Société.flac",
+      "path": "Tester/First Album/02 Café Société.flac",
+      "track": "Café Société"
+    },
+    {
+      "album": "First Album",
+      "artist": "Tester",
+      "cover": "covers/Tester_First Album.jpg",
+      "duration": "0:02",
+      "filename": "03 Rock & Roll.flac",
+      "path": "Tester/First Album/03 Rock & Roll.flac",
+      "track": "Rock & Roll"
+    },
+    {
+      "album": "Night Songs",
+      "artist": "Owl",
+      "cover": "covers/_fallback.jpg",
+      "duration": "0:02",
+      "filename": "01 Moonlight.mp3",
+      "path": "Owl/Night Songs/01 Moonlight.mp3",
+      "track": "Moonlight"
+    }
+  ],
+  "liner_notes": "# For the road\n\nStart with **#2**, then turn it up.",
+  "creator_name": "",
+  "gift_flow_enabled": false,
+  "unwrap_style": "playful",
+  "show_tracklist_after_completion": true,
+  "created_at": "2026-12-13T00:13:46.051607",
+  "schema_version": 2,
+  "updated_at": "2026-12-13T00:13:46.051607",
+  "cover": "covers/summer-drive.jpg"
+}

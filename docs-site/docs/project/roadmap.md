@@ -28,7 +28,7 @@ Sharing:
 
 The promise:
 
-- A test that upgrades the data of the previous release (mixtapes, covers, preferences) and checks that every mixtape still opens and plays; a change to how a mixtape is stored comes with a migration
+- ✅ A test that upgrades the data of every release from v0.11.0 on (mixtapes, covers, preferences, a backup) and checks that every mixtape still opens and plays; a change to how a mixtape is stored comes with a migration
 - The guides describe what the app does, and nothing it doesn't: every promised feature checked against the app
 - A page for developers and self-hosters on what stays stable: the share and play URLs, the mixtape and backup formats, the environment variables and the folders in `DATA_ROOT`. These change only in a new major version
 

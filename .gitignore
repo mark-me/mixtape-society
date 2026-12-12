@@ -28,3 +28,7 @@ test-results/
 
 # The browser tests' copies of CDN files keep the CDN's paths, dist/ included
 !tests/browser/cdn/**/dist/
+
+# The data releases left behind, for the upgrade test
+!tests/upgrade/**/mixtapes/
+!tests/upgrade/**/covers/

@@ -106,6 +106,14 @@ uv run python -m pytest
 
 The tests start the app on empty temporary directories, so they never touch your own music or data.
 
+`tests/test_upgrade.py` checks that an update doesn't break what you have. Each folder in `tests/upgrade` holds the data a release left behind: a small music library, the data folder without its caches, a backup, and what that release showed (`expected.json`). The test starts this version of the app on a copy of each, and checks that every mixtape opens and plays as it did, with its cover, liner notes and sharing, that the gift preferences are kept, and that the release's backup restores. A change to how a mixtape or a preference is stored fails it until it comes with a migration.
+
+After tagging a release, make its folder with the release's own code, and commit it (this needs ffmpeg):
+
+```bash
+scripts/make-upgrade-snapshot.sh v0.12.0
+```
+
 The browser tests in `tests/browser` drive a real browser through the main flows: playing, skipping and seeking, playing on to the next track, playing offline, and sharing a mixtape as a link or a gift. They start the app with a mixtape of three short tracks that ffmpeg makes, so ffmpeg must be installed. They don't run with the other tests; ask for them by name:
 
 ```bash

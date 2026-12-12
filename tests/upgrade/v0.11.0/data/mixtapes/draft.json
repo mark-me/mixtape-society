@@ -1,0 +1,31 @@
+{
+  "title": "Final cut",
+  "tracks": [
+    {
+      "album": "First Album",
+      "artist": "Tester",
+      "cover": "covers/Tester_First Album.jpg",
+      "duration": "0:02",
+      "filename": "01 Opening.flac",
+      "path": "Tester/First Album/01 Opening.flac",
+      "track": "Opening"
+    },
+    {
+      "album": "First Album",
+      "artist": "Tester",
+      "cover": "covers/Tester_First Album.jpg",
+      "duration": "0:02",
+      "filename": "02 Café Société.flac",
+      "path": "Tester/First Album/02 Café Société.flac",
+      "track": "Café Société"
+    }
+  ],
+  "liner_notes": "Second go",
+  "creator_name": "",
+  "gift_flow_enabled": false,
+  "unwrap_style": "playful",
+  "show_tracklist_after_completion": true,
+  "created_at": "2026-12-13T00:13:46.060220",
+  "schema_version": 2,
+  "updated_at": "2026-12-13T00:13:46.068537"
+}
