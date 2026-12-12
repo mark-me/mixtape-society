@@ -47,10 +47,6 @@ Both need a login.
 | `GET /play/admin/cache/stats` | The cache's size in bytes and MB, and its number of MP3 files |
 | `POST /play/admin/cache/clear` | Removes cached files, or with `?older_than_days=` only older ones, and says how many |
 
-## ⚠️ Known gaps {#gaps}
-
-- `AUDIO_CACHE_ENABLED`, `AUDIO_CACHE_DEFAULT_QUALITY` and `AUDIO_CACHE_MAX_WORKERS` in `src/config/config.py` aren't read anywhere.
-
 ## 🧪 Tests {#tests}
 
 - `tests/test_even_volume.py`: the even level, the original left as it is, and a lossy track not made larger.
