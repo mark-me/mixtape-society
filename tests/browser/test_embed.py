@@ -79,3 +79,42 @@ def test_another_site_cannot_frame_the_player_page(page: Page, app_url: str, oth
     frames = [frame.url for frame in page.frames if frame != page.main_frame]
     assert len(frames) == 1
     assert not frames[0].startswith(app_url)
+
+
+def _embed_frame(page: Page):
+    return next(f for f in page.frames if f != page.main_frame and "/play/embed/" in f.url)
+
+
+def test_after_the_last_track_the_player_stops_and_says_play(page: Page, app_url: str, other_site: str):
+    embed = _framed(page, other_site, f"{app_url}/play/embed/{SLUG}")
+    embed.locator(".embed-track", has_text="Third").click()
+    _playing_in(page, "Third")
+
+    frame = _embed_frame(page)
+    frame.evaluate("() => { const audio = document.getElementById('embed-audio'); audio.currentTime = audio.duration - 0.5; }")
+    frame.wait_for_function("() => document.getElementById('embed-audio').ended", timeout=10_000)
+
+    expect(embed.locator("#embed-play")).to_have_attribute("aria-label", "Play")
+    expect(embed.locator(".embed-track.active")).to_have_attribute("data-title", "Third")
+
+
+def test_a_track_that_cant_be_played_says_so(page: Page, app_url: str, other_site: str):
+    page.route("**/play/Tester/**", lambda route: route.fulfill(status=500))
+    embed = _framed(page, other_site, f"{app_url}/play/embed/{SLUG}")
+
+    embed.locator("#embed-play").click()
+
+    expect(embed.locator("#embed-now")).to_have_text("This track can't be played now")
+    expect(embed.locator("#embed-play")).to_have_attribute("aria-label", "Play")
+
+
+def test_the_controls_fit_a_narrow_frame(page: Page, app_url: str):
+    # A full-width embed on a small phone
+    page.set_viewport_size({"width": 320, "height": 420})
+    page.goto(f"{app_url}/play/embed/{SLUG}")
+
+    overflow = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    assert overflow <= 0
+    for control in ["#embed-prev", "#embed-play", "#embed-next", "#embed-seek", "#embed-time"]:
+        box = page.locator(control).bounding_box()
+        assert box["x"] + box["width"] <= 320, control

@@ -691,12 +691,14 @@ async function copyText(text, message, failure) {
         document.body.appendChild(textarea);
         textarea.select();
 
+        // execCommand says false, rather than throwing, when it couldn't copy
+        let copied = false;
         try {
-            document.execCommand('copy');
-            showToast(message, 'success');
+            copied = document.execCommand('copy');
         } catch (e) {
-            showToast(failure, 'danger');
+            copied = false;
         }
+        showToast(copied ? message : failure, copied ? 'success' : 'danger');
 
         document.body.removeChild(textarea);
     }
@@ -741,6 +743,11 @@ function setupEmbedTab(getSlugFn) {
             preview.src = embedUrl(slug);
         }
     });
+
+    // Unloaded when the tab or the dialog closes, so a preview that plays stops with it
+    const unloadPreview = () => { if (preview) preview.src = 'about:blank'; };
+    tab.addEventListener('hidden.bs.tab', unloadPreview);
+    tab.closest('.modal')?.addEventListener('hidden.bs.modal', unloadPreview);
 
     document.getElementById('embed-copy-btn')?.addEventListener('click', () => {
         if (code.value) copyText(code.value, 'Embed code copied to clipboard!', 'Failed to copy code');

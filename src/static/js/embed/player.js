@@ -21,6 +21,20 @@ function formatTime(seconds) {
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+function showPlaying(playing) {
+    playButton.textContent = playing ? '⏸' : '▶';
+    playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+
+function playFailed(error) {
+    // Another track chosen before this one started: not a failure
+    if (error?.name === 'AbortError') return;
+    console.warn('Play failed:', error);
+    now.textContent = "This track can't be played now";
+    // Firefox fires play before the track fails to load, and no pause after it
+    showPlaying(false);
+}
+
 function play(index) {
     if (index < 0 || index >= tracks.length) return;
     current = index;
@@ -28,14 +42,14 @@ function play(index) {
     tracks.forEach((item, i) => item.classList.toggle('active', i === index));
     now.textContent = `${track.dataset.title} – ${track.dataset.artist}`;
     audio.src = track.dataset.src;
-    audio.play().catch(error => console.warn('Play failed:', error));
+    audio.play().catch(playFailed);
 }
 
 function togglePlay() {
     if (current < 0) {
         play(0);
     } else if (audio.paused) {
-        audio.play().catch(error => console.warn('Play failed:', error));
+        audio.play().catch(playFailed);
     } else {
         audio.pause();
     }
@@ -49,16 +63,16 @@ tracks.forEach((track, index) => track.addEventListener('click', () => {
     else play(index);
 }));
 
-audio.addEventListener('play', () => {
-    playButton.textContent = '⏸';
-    playButton.setAttribute('aria-label', 'Pause');
+audio.addEventListener('play', () => showPlaying(true));
+audio.addEventListener('pause', () => showPlaying(false));
+// On to the next track; after the last one the player stops. The browser fires pause before
+// ended, so the play button is back to Play then. An ended that arrives after the listener chose
+// another track belongs to the track before: the new one hasn't ended, so it is left alone.
+audio.addEventListener('ended', () => {
+    if (audio.ended) play(current + 1);
 });
-audio.addEventListener('pause', () => {
-    playButton.textContent = '▶';
-    playButton.setAttribute('aria-label', 'Play');
-});
-// On to the next track; after the last one the player stops
-audio.addEventListener('ended', () => play(current + 1));
+// A track the server refuses or that fails to load: the play() promise doesn't always say so
+audio.addEventListener('error', () => playFailed(audio.error));
 
 audio.addEventListener('loadedmetadata', () => {
     seek.max = Number.isFinite(audio.duration) ? Math.floor(audio.duration) : 0;

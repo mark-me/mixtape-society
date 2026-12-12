@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -69,7 +70,11 @@ def test_the_embedded_player_loads_nothing_from_elsewhere(client, mixtape):
     # A page on another site shows it: it gets its tracks and cover from this server only
     page = client.get(EMBED).get_data(as_text=True)
 
-    assert "https://" not in page
+    addresses = re.findall(r'(?:src|href)="([^"]*)"', page)
+    assert addresses
+    for address in addresses:
+        # A path on this server: not another host, nor one without a scheme (//host/...)
+        assert address.startswith("/") and not address.startswith("//"), address
 
 
 def test_a_mixtape_no_longer_shared_is_not_played_in_a_frame(client, mixtape):

@@ -244,3 +244,22 @@ def test_the_embed_tab_gives_the_code_for_another_site(owner: Page, app_url: str
 
     owner.click("#regular-share-tab")
     expect(owner.locator("#share-footer")).to_be_visible()
+    # The preview is unloaded, so a preview that played stops
+    expect(owner.locator("#embed-preview")).to_have_attribute("src", "about:blank")
+
+
+def test_a_copy_that_fails_says_so(owner: Page):
+    # No clipboard, and the old way of copying says false rather than throwing
+    owner.add_init_script("""
+        Object.defineProperty(navigator, 'clipboard', {
+            value: { writeText: async () => { throw new DOMException('Not allowed', 'NotAllowedError'); } },
+            configurable: true,
+        });
+        document.execCommand = () => false;
+    """)
+    owner.reload()
+    open_share_dialog(owner)
+
+    owner.click("#qr-copy-link-btn")
+
+    expect(owner.locator("#toast-container .toast")).to_contain_text("Failed to copy link")

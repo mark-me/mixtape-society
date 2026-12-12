@@ -68,11 +68,11 @@ The share dialog is in `templates/base.html` (`#share-term`, `#share-apply`, `#s
 
 **Copy Link** and **Share…** (`#qr-native-share-btn`) give the same link: the player page on the Share tab, the gift link as the Gift tab sets it up. **Share…** shows only where the browser has `navigator.share`, as phones do, and passes only the address: a chat app takes the title and cover from the page's link preview. Closing the menu without a choice shows nothing; another failure shows a toast.
 
-The **Embed** tab (`#embed-share-pane`) shows the `<iframe>` for the [embedded player](#embed), as `embedCode()` makes it, with **Copy Code** and a preview: the embedded player itself, loaded when the tab opens. While the tab shows, the dialog's footer (`#share-footer`, with **Copy Link**, **Share…** and **Download QR**) is hidden.
+The **Embed** tab (`#embed-share-pane`) shows the `<iframe>` for the [embedded player](#embed), as `embedCode()` makes it, with **Copy Code** and a preview: the embedded player itself, loaded when the tab opens and unloaded when the tab or the dialog closes, so a preview that plays stops. While the tab shows, the dialog's footer (`#share-footer`, with **Copy Link**, **Share…** and **Download QR**) is hidden.
 
 ## 🖼️ The embedded player {#embed}
 
-`GET /play/embed/<slug>` is a small player for another site to show in an `<iframe>`: the cover, the title, play and pause, the previous and next track, a position bar, the tracklist, and a link that opens the full player in a new tab. It plays the tracks in order at Medium quality, and stops after the last one.
+`GET /play/embed/<slug>` is a small player for another site to show in an `<iframe>`: the cover, the title, play and pause, the previous and next track, a position bar, the tracklist, and a link that opens the full player in a new tab. It plays the tracks in order at Medium quality, and stops after the last one. A track that can't be played says so where the track's name shows. In a frame under 400 pixels wide the cover is smaller and the position bar can move to a line of its own.
 
 - `templates/embed_mixtape.html`, `static/css/embed.css` and `static/js/embed/player.js`. The page doesn't use `base.html`: it loads no Bootstrap, nothing from a CDN, and no service worker, and it keeps nothing in the browser. It follows the device's light or dark setting.
 - `@allow_framing` (in `security.py`) below the route decorator lets any site frame it: the answer has no `X-Frame-Options`, and its reported policy has `frame-ancestors *`. Every other page keeps `X-Frame-Options: DENY`.

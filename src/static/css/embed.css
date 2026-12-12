@@ -179,3 +179,20 @@ body {
     font-size: 0.8rem;
     text-decoration: none;
 }
+
+/* A narrow frame, as a full-width embed on a phone: a smaller cover, and the position bar on a
+   line of its own when the buttons leave it too little room */
+@media (max-width: 400px) {
+    .embed-cover {
+        width: 64px;
+        height: 64px;
+    }
+
+    .embed-controls {
+        flex-wrap: wrap;
+    }
+
+    #embed-seek {
+        min-width: 120px;
+    }
+}
