@@ -29,6 +29,17 @@ let currentPlaylist = [];
 let currentCastIndex = 0;
 
 /**
+ * Where the cast device was and whether it was paused, as last read while connected:
+ * once the session has ended the remote player no longer says
+ */
+let lastCastState = { time: 0, paused: false };
+
+function rememberCastState() {
+    if (!remotePlayer?.isConnected) return;
+    lastCastState = { time: remotePlayer.currentTime || 0, paused: !!remotePlayer.isPaused };
+}
+
+/**
  * The order the cast queue plays the tracks in: position in the queue → track index.
  * Without shuffle it is 0, 1, 2, …
  */
@@ -210,6 +221,7 @@ function handleConnectionChange(e) {
         console.log('🚀 Cast session started');
         castSession = cast.framework.CastContext.getInstance().getCurrentSession();
         lastQueueIndex = -1; // Reset
+        lastCastState = { time: 0, paused: false };
         
         // Start time updates
         startCastTimeUpdates();
@@ -227,9 +239,9 @@ function handleConnectionChange(e) {
         // Stop time updates
         stopCastTimeUpdates();
         
-        // Call callback
+        // Call callback, with where the device was, so the page carries on from there
         if (castCallbacks.onCastEnd) {
-            castCallbacks.onCastEnd();
+            castCallbacks.onCastEnd({ ...lastCastState });
         }
     }
 }
@@ -316,6 +328,7 @@ function handlePlayStateChange() {
     
     const isPlaying = !remotePlayer.isPaused;
     console.log(`▶️ Play state changed: ${isPlaying ? 'playing' : 'paused'}`);
+    rememberCastState();
     
     if (castCallbacks.onPlayStateChange) {
         castCallbacks.onPlayStateChange(isPlaying);
@@ -352,6 +365,7 @@ function startCastTimeUpdates() {
     // Poll every second
     castTimeUpdateInterval = setInterval(() => {
         if (remotePlayer?.isConnected) {
+            rememberCastState();
             const currentTime = remotePlayer.currentTime || 0;
             const duration = remotePlayer.duration || 0;
             

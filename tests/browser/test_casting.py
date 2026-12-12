@@ -1,6 +1,7 @@
 """A listener casts the mixtape to a Chromecast: it carries on there from where it was."""
 
 import re
+import time
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -20,6 +21,9 @@ FAKE_CAST_SDK = r"""
         remotePlayer.isConnected = value;
         (listeners.isConnectedChanged || []).forEach((listener) => listener({ value }));
     };
+    // A test moves the "device" on or pauses it through these
+    window.castRemotePlayer = remotePlayer;
+    window.castFire = (type) => (listeners[type] || []).forEach((listener) => listener({}));
     window.castLoaded = [];
     window.castQueueCalls = [];
     window.cast = { framework: {
@@ -42,6 +46,8 @@ FAKE_CAST_SDK = r"""
                             })),
                         });
                         request.items.forEach((item, position) => (item.itemId = 1001 + position));
+                        // The device starts playing what it was given
+                        Object.assign(remotePlayer, { isPaused: false, currentTime: request.items[request.startIndex].startTime || 0 });
                         media = {
                             items: request.items,
                             currentItemId: request.items[request.startIndex].itemId,
@@ -132,6 +138,51 @@ def test_casting_carries_on_from_the_track_and_moment_it_was_at(casting_page: Pa
     expect(player.locator("#cast-button")).to_have_class(re.compile(r"\bconnected\b"))
     # The music now plays on the cast device, not here
     assert player.evaluate("() => document.getElementById('main-player').paused")
+
+
+def _cast_and_move_the_device_to(player: Page, seconds: float, paused: bool) -> None:
+    player.click("#cast-button")
+    player.wait_for_function("() => window.castLoaded.length === 1")
+    player.evaluate(
+        """([seconds, paused]) => {
+            Object.assign(window.castRemotePlayer, { currentTime: seconds, isPaused: paused });
+            window.castFire('isPausedChanged');
+        }""",
+        [seconds, paused],
+    )
+
+
+def test_stopping_the_cast_carries_on_here_from_where_the_device_was(casting_page: Page, app_url: str):
+    player = open_player(casting_page, f"{app_url}/play/share/{SLUG}")
+    player.locator('.track-item[data-title="First"] .play-overlay-btn').click()
+    wait_until_playing(player, "First")
+    _cast_and_move_the_device_to(player, 9, paused=False)
+
+    stopped = time.monotonic()
+    player.click("#cast-button")
+
+    wait_until_playing(player, "First", after=9)
+    # Well within 9 seconds, so it is not the page playing the track from its start
+    assert time.monotonic() - stopped < 5
+
+
+def test_stopping_a_paused_cast_keeps_the_music_paused(casting_page: Page, app_url: str):
+    player = open_player(casting_page, f"{app_url}/play/share/{SLUG}")
+    player.locator('.track-item[data-title="First"] .play-overlay-btn').click()
+    wait_until_playing(player, "First")
+    _cast_and_move_the_device_to(player, 9, paused=True)
+
+    player.click("#cast-button")
+
+    expect(player.locator("#cast-button")).not_to_have_class(re.compile(r"\bconnected\b"))
+    player.wait_for_function("() => document.getElementById('main-player').currentTime >= 9")
+    player.wait_for_timeout(1000)
+    state = player.evaluate(
+        "() => { const audio = document.getElementById('main-player');"
+        " return { paused: audio.paused, src: decodeURIComponent(audio.src) }; }"
+    )
+    assert state["paused"]
+    assert "01 First.flac" in state["src"]
 
 
 def test_stopping_the_cast_gives_the_music_back_to_the_page(casting_page: Page, app_url: str):

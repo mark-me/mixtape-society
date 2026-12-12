@@ -30,7 +30,7 @@ The player's buttons go to the cast device instead of the page: play and pause, 
 
 The page can't seek on the cast device, and the keyboard shortcuts for mute and position do nothing while casting (`keyboardShortcuts.js`).
 
-When the session ends, `onCastEnd` gives the page its player back, loads the track the cast device was on and plays it.
+While connected, `chromecast.js` keeps the device's position and whether it is paused, read every second and on each change between playing and paused, as the remote player no longer says once the session has ended. When the session ends, `onCastEnd` gets them, gives the page its player back, and loads the track the cast device was on at that moment. It plays on only when the device was playing.
 
 ## 📡 What the server sends {#server}
 
@@ -38,9 +38,8 @@ The cast device asks for the tracks and covers from its own address, so both rou
 
 ## 🧪 Tests {#tests}
 
-`tests/browser/test_casting.py` replaces Google's library with a stand-in and checks that the Cast button appears, that casting starts at the track and moment the listener was at with full addresses, that the queue gets the shuffle order and repeat mode, also when they change while casting, that a track picked with shuffle on plays on the device, and that stopping gives the music back to the page.
+`tests/browser/test_casting.py` replaces Google's library with a stand-in and checks that the Cast button appears, that casting starts at the track and moment the listener was at with full addresses, that the queue gets the shuffle order and repeat mode, also when they change while casting, that a track picked with shuffle on plays on the device, and that stopping gives the music back to the page, at the moment the device was at, and paused when the device was.
 
 ## ⚠️ Known gaps {#gaps}
 
-- When casting stops, the page starts the track from its beginning, and plays even if the cast device was paused.
 - The sleep timer doesn't stop the Chromecast.

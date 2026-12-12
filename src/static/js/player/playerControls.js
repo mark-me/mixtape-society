@@ -976,7 +976,7 @@ export function initPlayerControls() {
                 clearMediaSession();
                 syncPlayIcons();
             },
-            onCastEnd: () => {
+            onCastEnd: ({ time = 0, paused = false } = {}) => {
                 console.log('🛑 Cast session ended');
                 isCurrentlyCasting = false;
                 document.getElementById('cast-button')?.classList.remove('connected');
@@ -986,19 +986,22 @@ export function initPlayerControls() {
                 if (currentIndex >= 0 && currentIndex < trackItems.length) {
                     const track = trackItems[currentIndex];
                     
-                    // Reload track into local player
+                    // Reload track into local player, at the moment the cast device was at
                     console.log('📱 Reloading track into local player after casting');
                     playbackManager.loadTrack(currentIndex, track.dataset.path, null);
+                    playbackManager.seekWhenReady(time);
                     
                     // Update Media Session
                     const metadata = extractMetadataFromDOM(track);
                     updateLocalMediaSession(metadata);
                     
-                    // Resume playback (user was listening via cast, so continue locally)
-                    player.play().catch(err => {
-                        console.warn('Could not auto-resume after casting:', err);
-                        // Not critical - user can manually play
-                    });
+                    // Carry on playing here only if the cast device was playing
+                    if (!paused) {
+                        player.play().catch(err => {
+                            console.warn('Could not auto-resume after casting:', err);
+                            // Not critical - user can manually play
+                        });
+                    }
                 }
                 
                 syncPlayIcons();
