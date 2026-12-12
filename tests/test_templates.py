@@ -89,11 +89,8 @@ def test_liner_notes_cannot_end_the_players_data_block(app, mixtape):
     assert "<script>alert(1)" not in page
 
 
-def test_the_owners_play_link_goes_to_the_public_player(owner):
-    response = owner.get("/mixtapes/play/test-tape")
-
-    assert response.status_code == 302
-    assert response.headers["Location"] == "/play/share/test-tape"
+def test_there_is_no_owners_play_address_any_more(owner):
+    assert owner.get("/mixtapes/play/test-tape").status_code == 404
 
 
 # The pages the app serves itself: its templates, and the HTML among its static files (the gift

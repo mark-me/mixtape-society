@@ -260,22 +260,6 @@ def create_browser_blueprint(
             return None
         return exists
 
-    @browser.route("/play/<slug>")
-    @require_auth
-    def play(slug: str) -> Response:
-        """
-        Redirects to the public play page for a given mixtape slug.
-
-        Takes the mixtape slug and redirects the user to the corresponding public play route.
-
-        Args:
-            slug: The unique identifier for the mixtape.
-
-        Returns:
-            Response: A redirect response to the public play page for the mixtape.
-        """
-        return redirect(url_for("play.public_play", slug=slug))
-
     @browser.route("/files/<path:filename>")
     @require_auth
     def files(filename: str) -> Response:

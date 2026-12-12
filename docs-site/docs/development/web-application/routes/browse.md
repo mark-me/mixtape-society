@@ -20,7 +20,6 @@ Every route needs a login; without one the blueprint sends the visitor to `/`.
 | `GET`, `POST /mixtapes/sharing/<slug>` | Whether a mixtape is shared, or share or withdraw it; see [Sharing](../../mixtape-system/sharing.md#routes) |
 | `POST /mixtapes/delete/<slug>` | Deletes the mixtape and its cover: JSON `{"success": true}`, or `404` when there is no such mixtape |
 | `GET /mixtapes/files/<file>` | A file from the mixtapes folder, used for the mixtape covers on this page and in the editor |
-| `GET /mixtapes/play/<slug>` | Sends the owner on to the player page `/play/share/<slug>` |
 
 ## 🔍 Sorting and searching {#search}
 
