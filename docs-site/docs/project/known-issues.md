@@ -28,7 +28,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The service worker answers range requests on cached tracks more strictly than the server: a range past the end of the file gets an error, and a range counted from the end gets the whole file. | Low | Seeking in a track downloaded for offline can fail in a browser that asks for such a range. | [Range requests](../development/audio-playback/backend/range-requests.md#gaps) |
 
 ## ✏️ Making mixtapes {#editor}
 
