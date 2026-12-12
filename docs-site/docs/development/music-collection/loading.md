@@ -37,11 +37,6 @@ While a job runs, `indexing_status.json` in `DATA_ROOT` holds `status` (`rebuild
 
 When the kernel's inotify queue overflows, events are lost. watchdog drops that signal, so `_watcher.py` hooks into where it reads the raw events. A resync follows once there has been no overflow for 30 seconds, or later if a job is running.
 
-## ⚠️ Known gaps {#gaps}
-
-- `enable_bulk_edit_mode()` and `disable_bulk_edit_mode()` are called by nothing.
-- `_populate_fts_if_needed()` is called by nothing; the triggers keep `tracks_fts` filled.
-
 ## 🧪 Tests {#tests}
 
 `tests/test_collection_sync.py`: resync finding new, changed and removed files, keeping the tracks when the music folder can't be read, one job at a time, the status file after a failed or stopped job, watching files and folders being added, changed, renamed and removed, and the resync after an inotify overflow.
