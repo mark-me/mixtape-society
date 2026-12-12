@@ -40,6 +40,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - The commented-out build section in `docker/docker-compose.yml` built from the `docker` folder, so turning it on gave a failing build. It builds from the project folder now
 - A listener who had opened a mixtape before kept seeing its old cover after you changed it. The player now asks the server for the cover whenever it can be reached
 - A shared link to a mixtape without a cover of its own could show no picture in a chat app: the page named the picture by a relative address. It names a full address now, and the Twitter card shows the same picture as other link previews
+- **Play mixtape** moved aside when **Download for offline** appeared next to it, just after the page opened, so a click at that moment could miss it. The download button has a line of its own now
 - A message asked for just as another closed could stay on screen for good, and a message pushed aside by an app message (such as "back online") was lost. Each message now goes away in its time, and one pushed aside shows again afterwards
 - In the editor, the track count lost its brackets when you added a track, until the list was drawn again. It keeps them now
 - **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid

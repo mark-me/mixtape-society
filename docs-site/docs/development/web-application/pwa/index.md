@@ -41,7 +41,7 @@ On the browser's `online` and `offline` events `PWAManager` shows a toast, shows
 
 ## 📥 Download for Offline {#download}
 
-A listener can download a whole mixtape before going somewhere without a connection. The button is `#download-mixtape-btn` in `play_mixtape.html`; `PWAManager` in `static/js/pwa/pwa-manager.js` drives it.
+A listener can download a whole mixtape before going somewhere without a connection. The button is `#download-mixtape-btn` in `play_mixtape.html`, on a line of its own under the play and share buttons, so that showing it or changing its label doesn't move them; `PWAManager` in `static/js/pwa/pwa-manager.js` drives it.
 
 **What the button shows** (`data-state` on the button):
 
