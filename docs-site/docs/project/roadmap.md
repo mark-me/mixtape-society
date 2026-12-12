@@ -23,7 +23,7 @@ From 1.0 on, an update does not break what you have: a link you gave away keeps 
 Sharing:
 
 - ✅ Withdraw a share link, or let it expire after a time. Sharing is what the app is for, and a link once given away couldn't be taken back
-- The phone's own share sheet (Web Share API) on the share button
+- ✅ The phone's own share menu (Web Share API) in the share dialog
 - Embed a mixtape on another site (iframe)
 
 The promise:

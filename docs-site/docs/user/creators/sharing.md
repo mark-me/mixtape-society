@@ -29,7 +29,7 @@ When you change a mixtape, listeners get the new version the next time they open
 
 1. Click the **Share** button of the mixtape: on **My Mixtapes**, in the editor after saving, or in the player.
 2. The **Share Mixtape** dialog opens on the **Share** tab, with the link as a QR code.
-3. Click **Copy Link** and paste the link in a message or email.
+3. Click **Copy Link** and paste the link in a message or email. On a phone, **Share…** opens the phone's own share menu, to send the link straight to a chat app, a message or an email.
 
 <figure markdown="span">
     ![The Share tab, with the QR code and the Copy Link and Download QR buttons](../images/screenshot/share.png)
@@ -56,7 +56,7 @@ A gift link opens a page that unwraps the mixtape first, with your name, theirs 
 3. Write a **Gift Note**, if you like. It replaces the mixtape's liner notes on the gift page.
 4. Choose an **Unwrap Style**: 🎉 **Playful** or ✨ **Elegant**. **Preview Style** shows it.
 5. Click **Generate Gift QR**.
-6. Click **Copy Link** to send the link, or **Download QR** to print the code.
+6. Click **Copy Link** or, on a phone, **Share…** to send the link, or **Download QR** to print the code.
 
 **Save "From" name as default** fills in your name for the next gift. **Edit gift settings** goes back to the form.
 

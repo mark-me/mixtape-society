@@ -65,8 +65,10 @@ Browsers keep a 410 response unless told not to. Every 410 is sent with `Cache-C
 
 The share dialog is in `templates/base.html` (`#share-term`, `#share-apply`, `#share-withdraw`) and `static/js/common/qrShare.js`. When it opens, it fetches the state from `GET /mixtapes/sharing/<slug>` and says whether and until when the mixtape is shared. Share and Withdraw `POST` the chosen term and show the state that comes back. On the mixtapes page, a badge on the card shows a mixtape that is shared until a time or not shared; `browse()` adds each mixtape's state as `mixtape["share"]`.
 
+**Copy Link** and **Share…** (`#qr-native-share-btn`) give the same link: the player page on the Share tab, the gift link as the Gift tab sets it up. **Share…** shows only where the browser has `navigator.share`, as phones do, and passes only the address: a chat app takes the title and cover from the page's link preview. Closing the menu without a choice shows nothing; another failure shows a toast.
+
 ## 🧪 Tests {#tests}
 
 - `tests/test_sharing.py`: the rules in `sharing.py`, the routes, the 410 answers and their `no-store` header, and streaming without a login.
 - `tests/test_streaming_access.py`: which files can be streamed without a login.
-- `tests/browser/test_sharing.py`: the share dialog, a listener playing the link, and the owner withdrawing the link and sharing it again.
+- `tests/browser/test_sharing.py`: the share dialog, a listener playing the link, the device's share menu (with a stand-in for `navigator.share`), and the owner withdrawing the link and sharing it again.

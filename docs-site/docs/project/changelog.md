@@ -14,6 +14,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### ✨ Added
 
+- **Share…** in the share dialog opens the phone's own share menu, so you can send the link or a gift link straight to a chat app, a message or an email. It shows on phones and other devices with such a menu; **Copy Link** stays
+
 - Stop sharing a mixtape, or share it for a day, a week or a month: from the share button, on the browse page or in the player. A listener with the link then sees that the mixtape is no longer shared, and its gift links, playlist and tracks stop too; you can still play it yourself, and the browse page shows which mixtapes are not shared. A mixtape is shared without an end until you choose otherwise, so every link given away so far keeps working
 
 - In the editor's search, an artist or album says how many of its albums or tracks match the search too, such as "2 matching tracks", so you see where the word is before you open it
