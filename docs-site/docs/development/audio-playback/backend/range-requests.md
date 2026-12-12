@@ -20,13 +20,9 @@ Every answer carries `Accept-Ranges: bytes`, an ETag for conditional requests, `
 
 ## 📦 The service worker {#service-worker}
 
-On the player page the service worker sees the range requests first. For a track it has kept for offline listening, it cuts the part from the whole file it keeps and answers `206` itself. While online, a part of a track it hasn't kept goes to the server, and the worker fetches the whole track once in the background, because the cache keeps only whole `200` answers. What it keeps and when is on [Progressive Web App](../../web-application/pwa/index.md).
-
-## ⚠️ Known gaps {#gaps}
-
-The service worker's own range answers (`createRangeResponse()` in `src/service-worker.js`) are stricter than the server's: a range whose end lies past the file gets `416` instead of what there is, and a request for the last bytes (`bytes=-500`) gets the whole track with `200`.
+On the player page the service worker sees the range requests first. For a track it has kept for offline listening, it cuts the part from the whole file it keeps and answers it itself, as the server would: the same `206` parts and the same `416`. While online, a part of a track it hasn't kept goes to the server, and the worker fetches the whole track once in the background, because the cache keeps only whole `200` answers. What it keeps and when is on [Progressive Web App](../../web-application/pwa/index.md).
 
 ## 🧪 Tests {#tests}
 
 - `tests/test_streaming.py`: the whole track, the kinds of range above, `416` past the end, and a part streamed from the file rather than read into memory.
-- `tests/test_service_worker.py`: parts of a kept track answered from the cache, and parts of other tracks left to the server.
+- `tests/test_service_worker.py`: parts of a kept track answered from the cache, with the same answers as Werkzeug for each kind of range, and parts of other tracks left to the server.

@@ -226,3 +226,67 @@ def test_before_it_knows_what_it_keeps_the_service_worker_answers_from_the_cache
     result = _run_audio("starting")
 
     assert result == {"answered": True, "status": 206, "fetched": []}
+
+
+_RANGE_HARNESS = r"""
+const vm = require("node:vm");
+const fs = require("node:fs");
+const [source, ranges] = process.argv.slice(1);
+const context = vm.createContext({
+    self: { addEventListener() {}, location: { origin: "https://mixtape.test" }, navigator: { onLine: true } },
+    caches: { open: async () => ({ keys: async () => [] }) },
+    console: { log() {}, warn() {}, error() {} },
+    URL, Request, Response, Headers, Map, Set, Date,
+});
+vm.runInContext(fs.readFileSync(source, "utf8"), context);
+const file = () => new Response(new Uint8Array(1000), { status: 200, headers: { "Content-Type": "audio/flac" } });
+Promise.all(JSON.parse(ranges).map(async (range) => {
+    const response = await context.createRangeResponse(file(), range);
+    return [response.status, response.headers.get("Content-Range")];
+})).then((answers) => process.stdout.write(JSON.stringify(answers)));
+"""
+
+_RANGES = [
+    "bytes=0-",
+    "bytes=100-199",
+    "bytes=0-0",
+    "bytes=999-",
+    "bytes=900-1999",
+    "bytes=-500",
+    "bytes=-1000",
+    "bytes=-2000",
+    "bytes=-0",
+    "bytes=1000-",
+    "bytes=200-100",
+    "bytes=0-99,200-299",
+    "bytes=abc",
+    "items=0-99",
+]
+
+
+def _server_answer(range_header: str) -> list:
+    from werkzeug.exceptions import RequestedRangeNotSatisfiable
+    from werkzeug.test import EnvironBuilder
+    from werkzeug.wrappers import Request, Response
+
+    request = Request(EnvironBuilder(headers={"Range": range_header}).get_environ())
+    response = Response(bytes(1000))
+    try:
+        response.make_conditional(request, accept_ranges=True, complete_length=1000)
+    except RequestedRangeNotSatisfiable as error:
+        response = error.get_response()
+    return [response.status_code, response.headers.get("Content-Range")]
+
+
+def test_the_service_worker_answers_a_part_of_a_kept_track_as_the_server_does():
+    # Offline the player gets the same parts it gets online: an end past the file is cut to it,
+    # and the last bytes of the track are what was asked for, not the whole track
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    result = subprocess.run(
+        [node, "-e", _RANGE_HARNESS, str(SRC / "service-worker.js"), json.dumps(_RANGES)],
+        capture_output=True, text=True, check=True, timeout=30,
+    )
+
+    assert dict(zip(_RANGES, json.loads(result.stdout))) == {r: _server_answer(r) for r in _RANGES}

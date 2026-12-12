@@ -446,6 +446,36 @@ async function handleAudioRequest(request) {
 }
 
 /**
+ * The part of a file a Range header asks for, as the server (Werkzeug) reads it: one range of
+ * bytes, with an open end (bytes=100-), the last bytes (bytes=-500) or an end past the file,
+ * which is cut to the file.
+ * @returns {[number, number]|null} First and last byte, or null when the range can't be given
+ */
+function byteRange(rangeHeader, length) {
+    const match = /^\s*bytes\s*=\s*(?:(\d+)\s*-\s*(\d*)|-(\d+))\s*$/i.exec(rangeHeader);
+    if (!match) {
+        return null;
+    }
+    let start;
+    let end;
+    if (match[3] !== undefined) {
+        const last = parseInt(match[3], 10);
+        if (last === 0) {
+            return null;
+        }
+        start = length - last;
+        end = length - 1;
+    } else {
+        start = parseInt(match[1], 10);
+        end = match[2] ? Math.min(parseInt(match[2], 10), length - 1) : length - 1;
+    }
+    if (start < 0 || start >= length || start > end) {
+        return null;
+    }
+    return [start, end];
+}
+
+/**
  * Creates a 206 Partial Content response from a full cached response
  * This allows serving range requests from cached full files
  */
@@ -454,18 +484,8 @@ async function createRangeResponse(fullResponse, rangeHeader) {
     const arrayBuffer = await fullResponseClone.arrayBuffer();
     const fullLength = arrayBuffer.byteLength;
 
-    // Parse range header: "bytes=0-1023" or "bytes=1024-"
-    const rangeMatch = rangeHeader.match(/bytes=(\d+)-(\d*)/);
-    if (!rangeMatch) {
-        // Invalid range header, return full response
-        return fullResponse;
-    }
-
-    const start = parseInt(rangeMatch[1], 10);
-    const end = rangeMatch[2] ? parseInt(rangeMatch[2], 10) : fullLength - 1;
-
-    // Validate range
-    if (start >= fullLength || end >= fullLength || start > end) {
+    const range = byteRange(rangeHeader, fullLength);
+    if (!range) {
         return new Response('Range Not Satisfiable', {
             status: 416,
             headers: {
@@ -473,6 +493,7 @@ async function createRangeResponse(fullResponse, rangeHeader) {
             }
         });
     }
+    const [start, end] = range;
 
     // Slice the requested range
     const rangeBuffer = arrayBuffer.slice(start, end + 1);
