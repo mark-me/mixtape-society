@@ -67,6 +67,23 @@ def test_the_public_player_shows_track_covers(app, mixtape):
     assert 'src="/covers/Artist_Album.jpg"' in page
 
 
+@pytest.mark.parametrize("cover", ["covers/test-tape.jpg", None])
+def test_the_link_preview_tags_name_full_addresses_once(app, mixtape, cover):
+    mixtape["cover"] = cover
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    def contents(attribute: str, name: str) -> list[str]:
+        return re.findall(rf'<meta {attribute}="{name}" content="([^"]*)"', page)
+
+    for attribute, name in [("property", "og:image"), ("name", "twitter:image"), ("name", "twitter:card")]:
+        assert len(contents(attribute, name)) == 1, name
+    for image in contents("property", "og:image") + contents("name", "twitter:image"):
+        assert image.startswith("http://"), image
+    # The card shows the same picture as the other link previews
+    assert contents("name", "twitter:image") == contents("property", "og:image")
+
+
 def test_the_indexing_page_renders(app):
     status = {"status": "rebuilding", "current": 1, "total": 10, "progress": 0.1, "started_at": None}
     with app.test_request_context("/"):
