@@ -41,7 +41,6 @@ A slug can come from a request, such as the slug the editor sends with a save. E
 
 ## ⚠️ Known gaps {#gaps}
 
-- The save route leaves `client_id` out of what it passes on, so `save()` never finds an earlier save of the same mixtape; see [Known Issues](../../project/known-issues.md#editor).
 - No test covers making slugs, saving, updating, or reading a mixtape with the collection's tags.
 
 ## 🧪 Tests {#tests}
