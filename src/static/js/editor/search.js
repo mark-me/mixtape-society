@@ -432,11 +432,9 @@ function createTrackListItem(entry) {
         className: 'text-truncate'
     });
     
-    // Handle highlighted tracks
-    // Note: highlighted content comes from the server's search highlighting function
-    // It contains safe <mark> tags for highlighting search terms
-    // This is the ONLY place we use innerHTML for user-related data, and it's safe
-    // because the highlighting is server-controlled, not user input
+    // Highlighted names go in as HTML, here and for the artist and album: they come from the
+    // tags of music files, and the server escapes them (MusicCollectionUI._highlight_text), so
+    // only its <mark> tags are HTML
     if (entry.highlighted_tracks && entry.highlighted_tracks[0] && entry.highlighted_tracks[0].highlighted) {
         // Server returns HTML like: "Track <mark>Name</mark> Here"
         trackTitle.innerHTML = entry.highlighted_tracks[0].highlighted;
@@ -480,8 +478,9 @@ function createTrackListItem(entry) {
                 attributes: {
                     'data-path': track.path,
                     'data-title': track.track,
-                    'data-artist': entry.artist,
-                    'data-album': entry.album,
+                    // The names as they are: entry.artist and entry.album are marked-up HTML
+                    'data-artist': entry.raw_artist,
+                    'data-album': entry.raw_album,
                     'data-cover': track.cover || ''
                 }
             }),
