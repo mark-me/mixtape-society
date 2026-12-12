@@ -66,6 +66,8 @@ const TOAST_CONFIG = {
 // Toast queue management
 let toastQueue = [];
 let currentToast = null;
+// A dismissed toast fades out for 150 ms; the next one waits for that
+let fadingOut = false;
 let toastIdCounter = 0;
 
 /**
@@ -111,16 +113,19 @@ export function showToast(message, options = {}) {
 
     // High-priority toasts (PWA, critical errors) interrupt current toast and go to front
     if (toastPriority >= 10) {
-        // If there's a current toast and it's lower priority, dismiss it
+        // A lower-priority toast on screen makes way, and comes back after this one
         if (currentToast && currentToast.priority < toastPriority) {
             const oldToast = currentToast;
             currentToast = null;
             if (oldToast.timeoutId) {
                 clearTimeout(oldToast.timeoutId);
+                oldToast.timeoutId = null;
             }
             if (oldToast.element) {
                 oldToast.element.remove();
+                oldToast.element = null;
             }
+            toastQueue.unshift(oldToast);
         }
         
         // Insert at front of queue
@@ -130,8 +135,8 @@ export function showToast(message, options = {}) {
         toastQueue.push(toastData);
     }
 
-    // Process queue if no toast is currently showing
-    if (!currentToast) {
+    // Process queue if no toast is currently showing or fading out
+    if (!currentToast && !fadingOut) {
         processToastQueue();
     }
 
@@ -270,10 +275,12 @@ function dismissToast(toastId) {
             toast.element.classList.remove('show');
             toast.element.classList.add('hide');
 
+            fadingOut = true;
             setTimeout(() => {
                 if (toast.element.parentElement) {
                     toast.element.remove();
                 }
+                fadingOut = false;
                 // Process next toast in queue
                 processToastQueue();
             }, 150);
