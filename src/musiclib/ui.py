@@ -28,6 +28,7 @@ class MusicCollectionUI(MusicCollection):
     def _highlight_text(text: str, terms: list[str]) -> str:
         """Highlights the search terms where a word of the text starts, for UI display.
         Wraps matching terms in <mark> tags to visually emphasize them in the interface.
+        Accents and case don't count, as in the search: "beyonce" marks "Beyoncé".
 
         Args:
             text: The text to highlight.
@@ -36,11 +37,25 @@ class MusicCollectionUI(MusicCollection):
         Returns:
             str: The text with matching terms wrapped in <mark> tags.
         """
-        if not terms:
+        folded_terms = sorted(
+            {MusicCollection._fold(t) for t in terms if t}, key=len, reverse=True
+        )
+        folded_terms = [t for t in folded_terms if t]
+        if not folded_terms:
             return text
-        sorted_terms = sorted(terms, key=len, reverse=True)
-        pattern = "|".join(MusicCollection._word_start(t) for t in sorted_terms if t)
-        return re.sub(f"({pattern})", r"<mark>\1</mark>", text, flags=re.I)
+        folded, origins = MusicCollection._fold_with_origins(text)
+        pattern = "|".join(MusicCollection._word_start(t) for t in folded_terms)
+
+        marked, done = [], 0
+        for match in re.finditer(pattern, folded):
+            start = origins[match.start()]
+            end = origins[match.end() - 1] + 1
+            # Take the accents that follow, when the text keeps them as characters of their own
+            while end < len(text) and not MusicCollection._fold(text[end]):
+                end += 1
+            marked += [text[done:start], "<mark>", text[start:end], "</mark>"]
+            done = end
+        return "".join(marked) + text[done:]
 
     def _track_display_dict(self, track: dict) -> dict:
         """Formats a track dictionary for UI display.
@@ -124,7 +139,7 @@ class MusicCollectionUI(MusicCollection):
             # Prefer exact quoted match
             if (
                 f'"{term_lower}"' in query_lower
-                and artist_lower == term_lower
+                and self._fold(artist_name) == self._fold(term)
                 or f'"{term_lower}"' not in query_lower
                 and self._score_text(artist_lower, [term_lower]) > 0
             ):
@@ -149,7 +164,7 @@ class MusicCollectionUI(MusicCollection):
             term_lower = term.lower()
             if (
                 f'"{term_lower}"' in query_lower
-                and album_lower == term_lower
+                and self._fold(album_name) == self._fold(term)
                 or f'"{term_lower}"' not in query_lower
                 and self._score_text(album_lower, [term_lower]) > 0
             ):

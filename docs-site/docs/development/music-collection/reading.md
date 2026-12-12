@@ -125,7 +125,7 @@ Matches are weighted using:
 * Matches at the start of a later word
 * Tag bonuses (explicit `artist:`, `album:`, `track:`)
 
-A term matches only where a word starts, as the FTS index finds it: `se` matches *Second*, not *Browser*. Scoring, the `<mark>` highlighting and the counts in `reasons` follow the same rule (`MusicCollection._word_start`).
+A term matches only where a word starts, as the FTS index finds it: `se` matches *Second*, not *Browser*. Accents and case don't count either, as the index has `remove_diacritics`: `beyonce` matches *Beyoncé*. Scoring, the `<mark>` highlighting and the counts in `reasons` follow the same rules (`MusicCollection._word_start` and `MusicCollection._fold`).
 
 This produces ranked candidate sets for artists, albums, and tracks.
 

@@ -33,6 +33,7 @@ def collection(tmp_path_factory):
     _song(music / "Band" / "Love Songs" / "03.mp3", "Gloves Off", "Band", "Love Songs")
     _song(music / "Tester" / "Browser Album" / "01.mp3", "Second", "Tester", "Browser Album")
     _song(music / "Tester" / "Other Album" / "01.mp3", "Seven", "Tester", "Other Album")
+    _song(music / "Beyonce" / "Dangerously" / "01.mp3", "Déjà Vu", "Beyoncé", "Dangerously")
     extractor = CollectionExtractor(music, db)
     extractor.rebuild()
     extractor.stop()
@@ -66,6 +67,16 @@ def test_only_the_start_of_a_word_is_marked(collection):
 
     assert track["highlighted_tracks"][0]["highlighted"] == "<mark>Se</mark>cond"
     assert track["album"] == "Browser Album"
+
+
+def test_a_search_finds_a_name_without_its_accents(collection):
+    # As the search index does: "beyonce" finds Beyoncé, and "séc" finds Second
+    artist = _result(collection.search_highlighting("beyonce"), "artist", "raw_artist", "Beyoncé")
+    track = _result(collection.search_highlighting("deja"), "track", "raw_artist", "Beyoncé")
+
+    assert artist["artist"] == "<mark>Beyoncé</mark>"
+    assert track["highlighted_tracks"][0]["highlighted"] == "<mark>Déjà</mark> Vu"
+    assert ("track", "Second") in _found(collection.search_highlighting("séc"))
 
 
 def test_an_artist_says_how_many_of_its_albums_and_tracks_match(collection):
