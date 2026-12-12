@@ -97,21 +97,6 @@ class MusicCollectionUI(MusicCollection):
         safe = "".join(c for c in track if c.isalnum() or c in " _-").strip()
         return f"{safe}{ext}"
 
-    @staticmethod
-    def _escape_for_query(name: str) -> str:
-        """
-        Escapes a string for inclusion in a search query.
-
-        * If the string contains no single‑quote characters, it is wrapped in single quotes:
-        `'Prince'`.
-        * If a single quote is present, the string is wrapped in double quotes:
-        `"O'Connor"`.
-
-        This mirrors the quoting rules used by the query parser in ``reader.py``.
-        """
-        # Single‑quote is preferred; fall back to double‑quote when needed.
-        return f"'{name}'" if "'" not in name else f'"{name}"'
-
     def _should_filter_strict(self, terms: dict) -> tuple[bool, bool]:
         """Determines if strict filtering should be applied based on search terms.
 
@@ -255,9 +240,6 @@ class MusicCollectionUI(MusicCollection):
             "reasons": reasons,
             "num_albums": artist["num_albums"],
             "albums": [],
-            "load_on_demand": True,
-            "clickable": True,
-            "click_query": f"artist:{self._escape_for_query(artist['artist'])}",
         }
 
     def _get_album_matched_track_count(self, release_dir: str, terms: dict) -> int:
@@ -327,13 +309,7 @@ class MusicCollectionUI(MusicCollection):
             "num_tracks": album["num_tracks"],
             "tracks": [],
             "highlighted_tracks": None,
-            "load_on_demand": True,
             "is_compilation": is_compilation,
-            "clickable": True,
-            "click_query": f"release_dir:{self._escape_for_query(release_dir)}",
-            "artist_click_query": None
-            if is_compilation
-            else f"artist:{self._escape_for_query(display_artist)}",
             "release_dir": release_dir,
             "cover": self.covers.get_cover(release_dir),
         }
@@ -373,8 +349,6 @@ class MusicCollectionUI(MusicCollection):
                     "match_type": "track",
                 }
             ],
-            "artist_click_query": f"artist:{self._escape_for_query(track['artist'])}",
-            "album_click_query": f"album:{self._escape_for_query(track['album'])}",
         }
 
     def search_highlighting(self, query: str, limit: int = 30) -> list[dict]:
