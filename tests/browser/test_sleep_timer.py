@@ -5,7 +5,7 @@ import time
 import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import SECONDS, SLUG, open_player, wait_until_playing
+from conftest import SECONDS, SLUG, open_player, open_sleep_timer, wait_until_playing
 
 STATE = """() => {
     const audio = document.getElementById('main-player');
@@ -28,20 +28,6 @@ def _wait_for(player: Page, check, what: str) -> dict:
     pytest.fail(f"{what}; the player is at {state}")
 
 
-def _open_the_timer(player: Page) -> None:
-    player.click("#sleep-timer-btn")
-    # Bootstrap ignores a click that would close the dialog while it is still opening
-    deadline = time.monotonic() + 5
-    while player.evaluate(
-        "() => { const modal = document.getElementById('sleepTimerModal');"
-        " const dialog = modal && bootstrap.Modal.getInstance(modal);"
-        " return !dialog || dialog._isTransitioning !== false; }"
-    ):
-        if time.monotonic() > deadline:
-            pytest.fail("The sleep timer dialog didn't open")
-        time.sleep(0.1)
-
-
 def _timer_runs_out_during_the_first_track(page: Page, app_url: str) -> Page:
     # The page's own clock, so the test needn't wait half an hour; the music plays in real time
     page.clock.install()
@@ -49,7 +35,7 @@ def _timer_runs_out_during_the_first_track(page: Page, app_url: str) -> Page:
     player.click("#big-play-btn")
     wait_until_playing(player, "First")
 
-    _open_the_timer(player)
+    open_sleep_timer(player)
     expect(player.locator("#sleep-wait-track-end")).to_be_checked()
     player.click("#sleep-start-btn")
     expect(player.locator("#sleepTimerModal")).to_be_hidden()
@@ -78,7 +64,7 @@ def test_the_timer_stops_the_music_at_the_end_of_the_track(page: Page, app_url: 
 def test_a_timer_cancelled_while_it_waits_for_the_track_lets_the_music_play_on(page: Page, app_url: str):
     player = _timer_runs_out_during_the_first_track(page, app_url)
 
-    _open_the_timer(player)
+    open_sleep_timer(player)
     player.click("#sleep-cancel-btn")
     expect(player.locator("#sleepTimerModal")).to_be_hidden()
     _play_to_the_end_of_the_track(player)

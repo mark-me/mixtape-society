@@ -322,3 +322,18 @@ def wait_until_playing(page: Page, title: str, after: float = 0.3) -> None:
 def player(page: Page, app_url: str) -> Page:
     """The mixtape's player, opened by a listener with the link."""
     return open_player(page, f"{app_url}/play/share/{SLUG}")
+
+
+def open_sleep_timer(player: Page) -> None:
+    """Opens the sleep timer dialog, and waits until it is open."""
+    player.click("#sleep-timer-btn")
+    # Bootstrap ignores a click that would close the dialog while it is still opening
+    deadline = time.monotonic() + 5
+    while player.evaluate(
+        "() => { const modal = document.getElementById('sleepTimerModal');"
+        " const dialog = modal && bootstrap.Modal.getInstance(modal);"
+        " return !dialog || dialog._isTransitioning !== false; }"
+    ):
+        if time.monotonic() > deadline:
+            pytest.fail("The sleep timer dialog didn't open")
+        time.sleep(0.1)

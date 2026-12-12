@@ -35,7 +35,7 @@ Set in the code, not by a variable:
 
 | Setting | Value | What it does |
 | ------- | ----- | ------------ |
-| `DB_PATH`, `MIXTAPE_DIR`, `COVER_DIR`, `AUDIO_CACHE_DIR` | `DATA_ROOT/collection.db`, `DATA_ROOT/mixtapes`, `DATA_ROOT/mixtapes/covers`, `DATA_ROOT/cache/audio` | Worked out from `DATA_ROOT`; change that instead |
+| `DB_PATH`, `MIXTAPE_DIR`, `COVER_DIR`, `AUDIO_CACHE_DIR` | `DATA_ROOT/collection.db`, `DATA_ROOT/mixtapes`, `DATA_ROOT/mixtapes/covers`, `DATA_ROOT/cache/audio` | Worked out from `DATA_ROOT`; change that instead. A class that sets its own `DATA_ROOT`, as `TestConfig` does, gets them worked out again from it (`BaseConfig.__init_subclass__`) |
 | `MAX_CONTENT_LENGTH` | 64 MB | The largest request the app reads; a backup may be larger |
 | `SESSION_COOKIE_SAMESITE` | `Lax` | |
 | `AUDIO_CACHE_PRECACHE_ON_UPLOAD` | `True` | Make versions of a mixtape's tracks when it is saved (see [Audio Caching System](audio-playback/backend/server-cache-system.md#when)) |
@@ -45,8 +45,11 @@ The session cookie is signed with a key made from `DATA_ROOT/session_key`, a ran
 
 ## ⚠️ Known gaps {#gaps}
 
-- `TestConfig` sets its own `DATA_ROOT` and `MUSIC_ROOT`, but the paths worked out from `DATA_ROOT` keep the normal one, so `APP_ENV=test` writes to the normal data folder. The tests don't use it: `tests/conftest.py` sets `APP_ENV=development` with folders of its own.
 - `AUDIO_CACHE_ENABLED`, `AUDIO_CACHE_DEFAULT_QUALITY` and `AUDIO_CACHE_MAX_WORKERS` are read by nothing.
+
+## 🧪 Tests {#tests}
+
+`tests/test_config.py` checks that each configuration works out its paths from its own `DATA_ROOT`, so `TestConfig` writes only in its own data folder. The tests themselves don't use `TestConfig`: `tests/conftest.py` sets `APP_ENV=development` with folders of its own.
 
 ## 🔌 API {#api}
 

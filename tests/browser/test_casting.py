@@ -6,7 +6,7 @@ import time
 import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import SLUG, open_player, wait_until_playing
+from conftest import SLUG, open_player, open_sleep_timer, wait_until_playing
 
 # Stands in for Google's Cast SDK: there is no Chromecast here. It says the browser can cast,
 # connects as soon as a session is asked for, and keeps what the page loads on the "device" in
@@ -64,6 +64,10 @@ FAKE_CAST_SDK = r"""
                                 onSuccess();
                             },
                             queueJump(jump) { this.currentItemId = jump.itemId; },
+                            pause() {
+                                window.castQueueCalls.push({ pause: true });
+                                remotePlayer.isPaused = true;
+                            },
                         };
                     },
                     endSession: () => { session = null; connect(false); },
@@ -95,6 +99,7 @@ FAKE_CAST_SDK = r"""
             QueueLoadRequest: function (items) { this.items = items; },
             QueueReorderItemsRequest: function (itemIds) { this.itemIdsToReorder = itemIds; },
             QueueJumpRequest: function (itemId) { this.itemId = itemId; },
+            PauseRequest: function () {},
             RepeatMode: { OFF: 'REPEAT_OFF', ALL: 'REPEAT_ALL', SINGLE: 'REPEAT_SINGLE' },
         },
     };
@@ -268,3 +273,57 @@ def test_picking_a_track_while_casting_with_shuffle_plays_that_track(casting_pag
             return item.media.metadata.title === 'Third';
         }"""
     )
+
+
+PAUSED_ON_DEVICE = "() => window.castQueueCalls.some((call) => call.pause)"
+
+
+def _cast_with_a_sleep_timer(page: Page, app_url: str, wait_for_track_end: bool) -> Page:
+    # The page's own clock, so the test needn't wait half an hour
+    page.clock.install()
+    player = open_player(page, f"{app_url}/play/share/{SLUG}")
+    player.locator('.track-item[data-title="First"] .play-overlay-btn').click()
+    wait_until_playing(player, "First")
+    player.click("#cast-button")
+    expect(player.locator("#cast-button")).to_have_class(re.compile(r"\bconnected\b"))
+
+    open_sleep_timer(player)
+    player.locator("#sleep-wait-track-end").set_checked(wait_for_track_end)
+    player.click("#sleep-start-btn")
+    expect(player.locator("#sleepTimerModal")).to_be_hidden()
+
+    player.clock.fast_forward("31:00")
+    return player
+
+
+def _paused_on_device(player: Page) -> bool:
+    # Asked from here: with the page's clock installed, waits inside the page don't come round
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        if player.evaluate(PAUSED_ON_DEVICE):
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def test_the_sleep_timer_pauses_the_cast_device(casting_page: Page, app_url: str):
+    player = _cast_with_a_sleep_timer(casting_page, app_url, wait_for_track_end=False)
+
+    assert _paused_on_device(player)
+
+
+def test_the_sleep_timer_pauses_the_cast_device_when_its_track_ends(casting_page: Page, app_url: str):
+    player = _cast_with_a_sleep_timer(casting_page, app_url, wait_for_track_end=True)
+    expect(player.get_by_text("Waiting for current track to finish")).to_be_visible()
+    assert not player.evaluate(PAUSED_ON_DEVICE)
+
+    # The device moves on to the next track
+    player.evaluate(
+        """() => {
+            const media = cast.framework.CastContext.getInstance().getCurrentSession().getMediaSession();
+            media.currentItemId = media.items[1].itemId;
+            window.castFire('currentItemChanged');
+        }"""
+    )
+
+    assert _paused_on_device(player)

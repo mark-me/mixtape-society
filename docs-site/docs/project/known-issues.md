@@ -17,7 +17,7 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The sleep timer doesn't stop a Chromecast. While casting the local player is paused, so the timer "stops" a player that is already silent. | Medium | A listener who falls asleep while casting finds the music still playing. | [Sleep timer](../development/audio-playback/frontend/sleep-timer.md#gaps) |
+| When casting stops while the sleep timer waits for the end of a track on the Chromecast, the timer goes on waiting for the Chromecast. | Low | The music plays on in the page after the time is up, until the listener stops it. | [Sleep timer](../development/audio-playback/frontend/sleep-timer.md#gaps) |
 | The player exports a Media Session helper that nothing calls; three other files set the state themselves. | Low | None for listeners. Developers find two ways to do one thing. | [Player utilities](../development/audio-playback/frontend/player-utilities.md) |
 | A toast asked for while another is closing can be shown next to the next one, and then stays on screen. A PWA toast drops the toast it replaces. | Low | A message in the player or the share dialog that doesn't go away, or one that is never seen. | [Toast system](../development/web-application/ui-components/toast-system.md#gaps) |
 
@@ -26,7 +26,7 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
-| Leftover casting code: a volume control for elements no page has, state nothing reads, a logger left at its debug level, and an unfinished seek path. | Low | None for listeners beyond extra log lines. Developers read code that does nothing. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
+| Leftover casting code: a volume control for elements no page has, state nothing reads, the Cast library's log level left at INFO, and an unfinished seek path. | Low | None for listeners beyond extra log lines. Developers read code that does nothing. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Android gets only the smallest cover, declared as large. | Low | The cover on an Android lock screen or car display can look blurry. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
 | The check for a connected Android Auto is true in almost any Chrome, and both branches it picks between do the same. | Low | None for listeners. Developers may trust a check that tells them nothing. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
 
@@ -50,7 +50,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| The test configuration changes `DATA_ROOT`, but the database, mixtape, cover and audio cache paths are worked out from the normal one. | Medium | Running with `APP_ENV=test` reads and writes the normal data folder instead of a separate one. | [Flask app](../development/web-application/flask-app.md#gaps) |
 | The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
 | The configuration page gives the wrong default for `DATA_ROOT`. | Low | A developer looks for the data in the wrong folder. | [Configuration](../development/configuration.md) |
 | Three audio cache settings in the configuration are read by nothing. | Low | Setting them changes nothing. | [Quality and caching](../development/audio-playback/backend/quality-caching.md#gaps) |
