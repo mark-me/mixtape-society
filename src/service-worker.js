@@ -193,7 +193,7 @@ self.addEventListener('fetch', (event) => {
     }
     // 2. Cover images
     else if (url.pathname.startsWith('/play/covers/')) {
-        event.respondWith(handleStaticAsset(request));
+        event.respondWith(handleCoverImage(request));
     }
     // 3. Audio files with caching support
     // Audio paths look like: /play/Artist/Album/Track.mp3
@@ -519,29 +519,21 @@ async function handleAppAsset(request) {
 }
 
 /**
- * Handles cover images
- * Strategy: Cache first, fallback to network
+ * Handles a mixtape's own cover images
+ * Strategy: network first, so a changed cover shows; the cache is for offline
  */
-async function handleStaticAsset(request) {
+async function handleCoverImage(request) {
     try {
-        const cache = await caches.open(CACHE_NAMES.images);
-        const cachedResponse = await cache.match(request);
-
-        if (cachedResponse) {
-            return cachedResponse;
-        }
-
-        // Not in cache - fetch from network
         const response = await fetch(request);
 
         if (response.ok) {
-            // Cache for next time
+            const cache = await caches.open(CACHE_NAMES.images);
             cache.put(request, response.clone());
         }
 
         return response;
     } catch (error) {
-        console.error('[SW] Static asset fetch failed:', error);
+        console.error('[SW] Cover fetch failed:', error);
 
         // Try to find in any cache as last resort
         const response = await caches.match(request);

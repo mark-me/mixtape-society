@@ -1,11 +1,13 @@
 """A listener plays a mixtape again without a connection, from what the service worker kept."""
 
+import shutil
 import time
 
 import pytest
+from PIL import Image
 from playwright.sync_api import Page, expect
 
-from conftest import SLUG, open_player, wait_until_playing
+from conftest import APP_DATA, SLUG, open_player, wait_until_playing
 
 KEPT_AUDIO = """async (file) => {
     for (const name of await caches.keys()) {
@@ -73,3 +75,35 @@ def test_a_gift_opened_before_shows_offline(context, page: Page, app_url: str):
         expect(page.locator(".receiver")).to_have_text("For Sam")
     finally:
         context.set_offline(False)
+
+
+COVER_WIDTH = """async (url) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image.naturalWidth;
+}"""
+
+
+def test_a_changed_cover_shows_to_a_listener_who_was_here_before(page: Page, app_url: str, tmp_path):
+    cover = APP_DATA["root"] / "mixtapes" / "covers" / f"{SLUG}.jpg"
+    url = f"/play/covers/{SLUG}.jpg"
+    open_player(page, f"{app_url}/play/share/{SLUG}")
+    # Asked once the service worker runs the page, so it keeps the cover
+    page.reload()
+    assert page.evaluate(COVER_WIDTH, url) == 800
+    deadline = time.monotonic() + 20
+    while not page.evaluate(KEPT_PAGE, url):
+        if time.monotonic() > deadline:
+            pytest.fail("The service worker did not keep the cover")
+        page.wait_for_timeout(250)
+
+    shutil.copy(cover, tmp_path / "cover.jpg")
+    try:
+        Image.new("RGB", (400, 400), "gold").save(cover)
+        page.reload()
+
+        assert page.evaluate(COVER_WIDTH, url) == 400
+    finally:
+        # The other tests share this mixtape: it gets its own cover back
+        shutil.copy(tmp_path / "cover.jpg", cover)
