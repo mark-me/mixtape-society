@@ -28,7 +28,7 @@ A lossy file is never made at a higher bitrate than it has, since that would mak
 
 ## 🛠️ When versions are made {#making}
 
-When a mixtape is saved, the editor starts making the versions for its tracks in the background, at the qualities in `AUDIO_CACHE_PRECACHE_QUALITIES` (`medium` and `cassette`), and reports its progress to the editor (see [Editor Backend API](../../mixtape-system/editor-api.md#progress)). At startup, the app makes those versions for tracks of saved mixtapes that lack one, one file at a time.
+When a mixtape is saved, the editor starts making the versions for its tracks in the background, at the qualities in `AUDIO_CACHE_PRECACHE_QUALITIES`: every quality but `original`, per track in the order `medium`, `cassette`, `high`, `low`. It reports its progress to the editor (see [Editor Backend API](../../mixtape-system/editor-api.md#progress)). At startup, the app makes those versions for tracks of saved mixtapes that lack one, one file at a time.
 
 ## 🔊 Even volume {#even-volume}
 
@@ -49,11 +49,11 @@ Both need a login.
 
 ## ⚠️ Known gaps {#gaps}
 
-- Nothing makes `high` and `low` versions: only the qualities in `AUDIO_CACHE_PRECACHE_QUALITIES` are made. A listener who chooses High or Low gets the original, larger and at its own volume.
 - `AUDIO_CACHE_ENABLED`, `AUDIO_CACHE_DEFAULT_QUALITY` and `AUDIO_CACHE_MAX_WORKERS` in `src/config/config.py` aren't read anywhere.
 
 ## 🧪 Tests {#tests}
 
 - `tests/test_even_volume.py`: the even level, the original left as it is, and a lossy track not made larger.
+- `tests/test_qualities.py`: every quality but `original` is made, `medium` and `cassette` first, and High and Low play the version made for them.
 - `tests/test_cassette.py`: the cassette version, the stand-in until it is made, files still being written, and making missing versions at startup.
 - `tests/test_security.py`: the admin endpoints need a login.

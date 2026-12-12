@@ -60,8 +60,10 @@ class BaseConfig:
     AUDIO_CACHE_DEFAULT_QUALITY = "medium"
     AUDIO_CACHE_MAX_WORKERS = 4
     AUDIO_CACHE_PRECACHE_ON_UPLOAD = True
-    # "cassette" is the tape sound of the player's cassette mode. Can add "low" and "high".
-    AUDIO_CACHE_PRECACHE_QUALITIES = ["medium", "cassette"]
+    # Every quality the player offers but the original, so each plays at the even volume.
+    # "cassette" is the tape sound of the player's cassette mode. Per track they are made in
+    # this order: the default and cassette mode first.
+    AUDIO_CACHE_PRECACHE_QUALITIES = ["medium", "cassette", "high", "low"]
 
 
     @classmethod
