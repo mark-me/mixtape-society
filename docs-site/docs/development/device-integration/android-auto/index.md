@@ -10,7 +10,7 @@ icon: lucide/car
 
 ## 🔀 When it is used {#when}
 
-`updateLocalMediaSession()` in `playerControls.js` uses `setupAndroidAutoMediaSession()` on every Android device, as `detectAndroid()` sees it from the user agent, and `setupLocalMediaSession()` from `playerUtils.js` on iOS and desktop browsers (see [Player Utilities](../../audio-playback/frontend/player-utilities.md)). While casting it sets no Media Session: the Chromecast has its own.
+`updateLocalMediaSession()` in `playerControls.js` uses `setupAndroidAutoMediaSession()` on every Android device, as `detectAndroid()` sees it from the user agent, and `setupLocalMediaSession()` from `playerUtils.js` on iOS and desktop browsers (see [Player Utilities](../../audio-playback/frontend/player-utilities.md#devices)). While casting it sets no Media Session: the Chromecast has its own.
 
 ## 🎵 What it sets {#session}
 

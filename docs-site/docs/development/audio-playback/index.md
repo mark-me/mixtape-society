@@ -34,7 +34,7 @@ play = Blueprint("play", __name__)   # registered in the main Flask app
 | HTTP Method | URL Pattern | Handler | Description | Documentation |
 | ----------- | ----------- | ------- | ----------- | ------------- |
 | `GET` | `/play/<path:file_path>` | `stream_audio(file_path)` | Streams audio file with quality & range support | [Audio Streaming](backend/audio-streaming.md) |
-| `GET` | `/share/<slug>` | `public_play(slug)` | Renders public mixtape player page | [Audio Streaming](backend/audio-streaming.md#-public-mixtape-page) |
+| `GET` | `/share/<slug>` | `public_play(slug)` | Renders public mixtape player page | [Audio Streaming](../mixtape-system/sharing.md#routes) |
 | `GET` | `/covers/<filename>` | `serve_cover(filename)` | Serves cover images | [Covers Route](../media-assets/cover-art/routes.md) |
 | `GET` | `/qr/<slug>.png` | `qr.generate_qr(slug)` | Simple QR code PNG | [QR Codes](../web-application/routes/qr-codes.md) |
 | `GET` | `/qr/<slug>/download` | `qr.download_qr(slug)` | Enhanced QR with cover art | [QR Codes](../web-application/routes/qr-codes.md) |
@@ -239,7 +239,7 @@ Frontend JavaScript that consumes these routes.
 - Check logs for path validation errors
 - Verify CORS headers for Chromecast
 - Test range requests with curl
-- See: [Audio Streaming](backend/audio-streaming.md#-logging)
+- See: [Audio Streaming](backend/audio-streaming.md#answer)
 
 **Performance optimization:**
 
