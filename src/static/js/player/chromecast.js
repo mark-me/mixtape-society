@@ -18,15 +18,8 @@ let castCallbacks = {
     onCastEnd: null,
     onTrackChange: null,
     onPlayStateChange: null,
-    onTimeUpdate: null,
-    onVolumeChange: null
+    onTimeUpdate: null
 };
-
-/**
- * Current playlist data (stored when casting starts)
- */
-let currentPlaylist = [];
-let currentCastIndex = 0;
 
 /**
  * Where the cast device was and whether it was paused, as last read while connected:
@@ -123,9 +116,6 @@ function initializeCastApi() {
         autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
     });
     
-    // Enable debug logging (optional - remove in production)
-    castContext.setLoggerLevel(cast.framework.LoggerLevel.INFO);
-    
     // Create remote player
     remotePlayer = new cast.framework.RemotePlayer();
     remotePlayerController = new cast.framework.RemotePlayerController(remotePlayer);
@@ -180,27 +170,10 @@ function setupCastEventListeners() {
         handleTrackChange
     );
     
-    // Media info changes (BACKUP)
-    remotePlayerController.addEventListener(
-        cast.framework.RemotePlayerEventType.MEDIA_INFO_CHANGED,
-        handleMediaInfoChange
-    );
-    
     // Play/pause state changes
     remotePlayerController.addEventListener(
         cast.framework.RemotePlayerEventType.IS_PAUSED_CHANGED,
         handlePlayStateChange
-    );
-    
-    // Volume changes
-    remotePlayerController.addEventListener(
-        cast.framework.RemotePlayerEventType.VOLUME_LEVEL_CHANGED,
-        handleVolumeChange
-    );
-    
-    remotePlayerController.addEventListener(
-        cast.framework.RemotePlayerEventType.IS_MUTED_CHANGED,
-        handleVolumeChange
     );
     
     console.log('✅ Cast event listeners registered');
@@ -293,7 +266,6 @@ function handleTrackChange() {
     if (trackIndex >= 0 && trackIndex !== lastQueueIndex) {
         console.log(`🎵 Track changed from ${lastQueueIndex} to ${trackIndex}`);
         lastQueueIndex = trackIndex;
-        currentCastIndex = trackIndex;
         
         // Call callback
         if (castCallbacks.onTrackChange) {
@@ -304,24 +276,6 @@ function handleTrackChange() {
     } else {
         console.log('   ℹ️ Index unchanged, not triggering callback');
     }
-}
-
-/**
- * Handle media info changes - BACKUP METHOD
- */
-function handleMediaInfoChange() {
-    if (!remotePlayer?.isConnected || !remotePlayer.mediaInfo) {
-        return;
-    }
-    
-    const mediaInfo = remotePlayer.mediaInfo;
-    const metadata = mediaInfo.metadata;
-    
-    console.log('📻 Media info changed:', {
-        title: metadata?.title,
-        artist: metadata?.artist,
-        album: metadata?.albumName
-    });
 }
 
 /**
@@ -336,20 +290,6 @@ function handlePlayStateChange() {
     
     if (castCallbacks.onPlayStateChange) {
         castCallbacks.onPlayStateChange(isPlaying);
-    }
-}
-
-/**
- * Handle volume changes
- */
-function handleVolumeChange() {
-    if (!remotePlayer?.isConnected) return;
-    
-    const volume = remotePlayer.volumeLevel;
-    const muted = remotePlayer.isMuted;
-    
-    if (castCallbacks.onVolumeChange) {
-        castCallbacks.onVolumeChange(volume, muted);
     }
 }
 
@@ -507,9 +447,6 @@ export function castJumpToTrack(index) {
 export function loadPlaylistAndCast(tracks, startIndex = 0, startTime = 0, { order = null, repeat = 'off' } = {}) {
     console.log(`🎵 Loading ${tracks.length} tracks to Chromecast, starting at ${startIndex}`);
     
-    // Store playlist for reference
-    currentPlaylist = tracks;
-    currentCastIndex = startIndex;
     castOrder = isFullOrder(order, tracks.length) ? [...order] : tracks.map((_, index) => index);
     
     const castSession = cast.framework.CastContext.getInstance().getCurrentSession();
