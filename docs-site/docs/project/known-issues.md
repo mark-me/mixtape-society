@@ -48,7 +48,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | A slow answer to an earlier search can replace the results of a newer one. | Medium | While typing quickly in the search box, you can see results for what you typed before. | [Editor frontend](../development/mixtape-system/editor-frontend.md#gaps) |
-| Opening the editor for a mixtape that doesn't exist shows an empty editor; only saving answers "Mixtape not found". **Decision**: a not-found page when opening instead? | Low | You can fill in a mixtape from an old or mistyped link and lose the work when you save. | |
 | The track count loses its brackets after you add a track, until the list is drawn again. | Low | A count that shows `12` instead of `(12)` for a moment. | |
 | Leftover editor code: the reorder toggle calls a function nothing sets, and the liner notes fall back to a value nothing sets. | Low | The reorder toggle doesn't redraw the list. Developers read code that does nothing. | |
 | Search results carry fields the editor never reads, one of them a search tag the search doesn't know. | Low | None for you. Developers may build on fields that don't work. | [Reading the collection](../development/music-collection/reading.md#gaps) |
@@ -61,10 +60,8 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | ----- | ---- | ------ | ---- |
 | The test configuration changes `DATA_ROOT`, but the database, mixtape, cover and audio cache paths are worked out from the normal one. | Medium | Running with `APP_ENV=test` reads and writes the normal data folder instead of a separate one. | [Flask app](../development/web-application/flask-app.md#gaps) |
 | The commented-out build section in `docker/docker-compose.yml` builds from the wrong folder. | Low | A self-hoster who turns it on to build their own image gets a failing build. | |
-| `docker/test/docker-compose.yml` has been out of date since the first commit. **Decision**: update or remove it. | Low | Anyone who uses it gets a placeholder image, a password that is ignored and a music path from one machine. | |
 | The configuration page gives the wrong default for `DATA_ROOT`. | Low | A developer looks for the data in the wrong folder. | [Configuration](../development/configuration.md) |
 | Three audio cache settings in the configuration are read by nothing. | Low | Setting them changes nothing. | [Quality and caching](../development/audio-playback/backend/quality-caching.md#gaps) |
 | `/mixtapes/play/<slug>` is linked from no page or script. **Decision**: remove it, or keep it for old bookmarks. | Low | None, unless someone kept a bookmark to it. | |
-| A mixtape's own cover at `/play/covers/<file>` and its preview picture at `/og/cover/<file>` can be opened without a login, also when the mixtape isn't shared. **Decision**: meant, like the album covers, or only for shared mixtapes? | Low | Someone who guesses a slug can see the cover of a mixtape you haven't shared. | |
 | Code nothing calls: bulk edit mode and the full-text bootstrap in the indexer, four audio cache methods, and `src/corrupt_db.py`, a script that breaks the database at a path on one machine. | Low | None for you. Developers read code that does nothing, and the script could break a database by accident. | [Creating the database](../development/music-collection/loading.md#gaps), [Audio caching](../development/audio-playback/backend/server-cache-system.md#gaps) |
 | No test covers saving a mixtape, its slug, or reading it with the collection's tags. | Low | A change there can break without a test noticing. | [Mixtape Manager](../development/mixtape-system/manager-backend.md#gaps) |

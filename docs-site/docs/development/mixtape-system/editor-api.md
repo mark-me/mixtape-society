@@ -30,7 +30,7 @@ The QR codes of the share dialog are on [QR Codes](../web-application/routes/qr-
 
 Both page routes render `templates/editor.html`. The mixtape goes in as a JSON block (`#preloaded-mixtape`), which `static/js/editor/preloadedMixtape.js` reads into `window.PRELOADED_MIXTAPE`; for a new mixtape its fields are empty. `GET /editor/<slug>` also puts the slug in the hidden `#editing-slug` input, which tells the editor to change that mixtape rather than make a new one.
 
-For a slug with no mixtape, `GET /editor/<slug>` renders an empty editor titled "Edit Mixtape"; only saving then answers 404.
+For a slug with no mixtape, `GET /editor/<slug>` answers 404.
 
 ## 🔍 Search {#search}
 

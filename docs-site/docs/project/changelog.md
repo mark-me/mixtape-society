@@ -35,6 +35,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🐛 Fixed
 
 - Saving a new mixtape again, after the answer to the first save got lost on the way, made a second copy of it; it changes the mixtape the first save made now
+- Opening the editor at the address of a mixtape that doesn't exist, such as an old or mistyped link, showed an empty editor, and only saving said "Mixtape not found", with the work lost. It says the page is not found straight away now
 - Casting to a Chromecast works again: the **Cast** button didn't show, and a cast started from the browser's own menu stayed silent. Casting now carries on from the track and the moment you were at, instead of the first track
 - At the bottom of the player page, the footer lay over the player bar and took the clicks meant for its audio controls
 - The player page said when a mixtape last changed with a Dutch word ("om") in the English text
