@@ -21,7 +21,7 @@ The worker keeps four caches, named with `CACHE_VERSION`; on activation it delet
 | `static` | The app's files the player page needs (`STATIC_ASSETS`) and the CDN libraries it loads (`CDN_ASSETS`), all fetched on install | `/static/` network first, so a new release is used at once; the CDN cache first |
 | `metadata` | Pages under `/play/share/`, and the gift pages `/play/gift-playful/<slug>` and `/play/gift-elegant/<slug>` | Network first; a `410` removes the kept copy, so an unshared mixtape isn't shown offline either. Offline without a copy: an offline page with `503` |
 | `audio` | Whole tracks, under the address the player asks for | See [Range Requests](../../audio-playback/backend/range-requests.md#service-worker) and [Download for offline](#download). A response with `no-store` is never kept |
-| `images` | `/play/covers/` | Cache first; offline, an image that isn't kept becomes a grey "Offline" placeholder |
+| `images` | `/play/covers/` | Network first, so a changed cover shows; offline, an image that isn't kept becomes a grey "Offline" placeholder |
 
 A failure to fetch a file on install fails the install, so the worker never takes over without what a saved player page needs offline. `tests/test_service_worker.py` checks that `STATIC_ASSETS` covers every file the player page loads and that `CDN_ASSETS` are the exact addresses the pages use.
 
@@ -69,5 +69,5 @@ A track is kept under the address the player asks for (`/play/<path>?quality=<q>
 - `tests/test_service_worker.py`: the files kept on install, the CDN addresses, and the worker's answers to audio requests.
 - `tests/test_routes.py`: the worker is served with its `/play/` scope.
 - `tests/test_offline_download.py` and `tests/browser/test_offline_download.py`: download for offline.
-- `tests/browser/test_offline.py`: a track that was played plays again offline, and a gift page opened before shows offline.
+- `tests/browser/test_offline.py`: a track that was played plays again offline, a gift page opened before shows offline, and a changed cover shows to a listener who was here before.
 - `tests/browser/test_sharing.py`: a gift page opened before shows that the mixtape is no longer shared once the owner withdraws the link.
