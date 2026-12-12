@@ -14,7 +14,7 @@ Each mixtape is a JSON file `<slug>.json` in `MIXTAPE_DIR` (`DATA_ROOT/mixtapes`
 
 | Field | What it holds |
 | ----- | ------------- |
-| `title`, `liner_notes` | As the owner wrote them; a mixtape without a title is `Untitled Mixtape` |
+| `title`, `liner_notes` | As the owner wrote them; the editor saves a mixtape without a title as `Unnamed Mixtape` (see [Editor Backend API](editor-api.md)) |
 | `tracks` | Each with `path`, relative to the music folder, and `artist`, `album`, `track`, `filename`, `duration` and the album's `cover` |
 | `cover` | `covers/<slug>.jpg`, or absent |
 | `created_at`, `updated_at` | Local time, ISO 8601, without a zone ([D11](../../project/decisions.md#d11)) |
@@ -39,12 +39,9 @@ A slug can come from a request, such as the slug the editor sends with a save. E
 - `list_all()` reads every mixtape, without asking the collection, newest change first. A file that can't be read is skipped and logged.
 - Both rename an old `saved_at` to `updated_at` and fill in an empty `liner_notes` and `client_id`; `get()` also renames an old track field `title` to `track`.
 
-## ⚠️ Known gaps {#gaps}
-
-- No test covers making slugs, saving, updating, or reading a mixtape with the collection's tags.
-
 ## 🧪 Tests {#tests}
 
+- `tests/test_mixtape_manager.py`: slugs from the title and numbered when taken, the slug kept when the title changes, saving with a known `client_id`, the fields an update may change, and reading with the collection's tags, without them, and from an old mixtape.
 - `tests/test_uploads.py`: a cover with too many pixels is refused before it is decoded.
 - `tests/test_sharing.py`: `share_state_of`, `set_sharing` and `shared_track_paths`.
 - `tests/test_backup.py`: the mixtapes and covers in a backup.
