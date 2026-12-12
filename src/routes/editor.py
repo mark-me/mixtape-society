@@ -431,7 +431,6 @@ def create_editor_blueprint(
                 audio_cache=current_app.audio_cache,
                 logger=logger,
                 qualities=qualities,
-                async_mode=True,
                 progress_callback=progress_callback,
             )
 
