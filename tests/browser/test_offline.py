@@ -3,7 +3,7 @@
 import time
 
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 
 from conftest import SLUG, open_player, wait_until_playing
 
@@ -42,5 +42,34 @@ def test_a_played_track_plays_again_offline(context, page: Page, app_url: str):
         page.wait_for_selector('.track-item[data-title="First"]')
         page.click("#big-play-btn")
         wait_until_playing(page, "First")
+    finally:
+        context.set_offline(False)
+
+
+KEPT_PAGE = """async (path) => {
+    for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        for (const request of await cache.keys()) {
+            if (new URL(request.url).pathname === path) return true;
+        }
+    }
+    return false;
+}"""
+
+
+def test_a_gift_opened_before_shows_offline(context, page: Page, app_url: str):
+    open_player(page, f"{app_url}/play/share/{SLUG}")
+    page.goto(f"{app_url}/play/gift-elegant/{SLUG}?to=Sam")
+    expect(page.locator(".receiver")).to_have_text("For Sam")
+    deadline = time.monotonic() + 20
+    while not page.evaluate(KEPT_PAGE, f"/play/gift-elegant/{SLUG}"):
+        if time.monotonic() > deadline:
+            pytest.fail("The service worker did not keep the gift page")
+        page.wait_for_timeout(250)
+
+    context.set_offline(True)
+    try:
+        page.reload()
+        expect(page.locator(".receiver")).to_have_text("For Sam")
     finally:
         context.set_offline(False)

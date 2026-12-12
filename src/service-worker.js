@@ -116,6 +116,7 @@ self.addEventListener('activate', (event) => {
                     })
                 );
             }),
+            forgetPagesKeptAsImages(),
             // Take control of all clients immediately
             self.clients.claim()
         ]).then(() => {
@@ -123,6 +124,22 @@ self.addEventListener('activate', (event) => {
         })
     );
 });
+
+/**
+ * Earlier versions kept the gift pages and the admin cache stats in the images cache, and
+ * answered them from there for good: those copies go, so an old one isn't shown offline.
+ */
+async function forgetPagesKeptAsImages() {
+    const cache = await caches.open(CACHE_NAMES.images);
+    const requests = await cache.keys();
+    await Promise.all(requests
+        .filter((request) => !new URL(request.url).pathname.startsWith('/play/covers/'))
+        .map((request) => cache.delete(request)));
+}
+
+function isGiftPage(pathname) {
+    return pathname.startsWith('/play/gift-playful/') || pathname.startsWith('/play/gift-elegant/');
+}
 
 // ======================
 // Fetch Strategy
@@ -169,8 +186,9 @@ self.addEventListener('fetch', (event) => {
     // Route to appropriate strategy for /play/ routes only
     // FIXED: Check for specific patterns in correct order
 
-    // 1. Mixtape share pages (HTML pages)
-    if (url.pathname.startsWith('/play/share/')) {
+    // 1. Mixtape share and gift pages (HTML pages): from the server while it can be reached,
+    // so an edit or a withdrawn link shows
+    if (url.pathname.startsWith('/play/share/') || isGiftPage(url.pathname)) {
         event.respondWith(handleMixtapePage(request));
     }
     // 2. Cover images
@@ -194,10 +212,7 @@ self.addEventListener('fetch', (event) => {
         }
         event.respondWith(handleAudioRequest(request));
     }
-    // 4. Static assets (fallback for anything else)
-    else {
-        event.respondWith(handleStaticAsset(request));
-    }
+    // 4. Anything else, such as the admin cache stats, is left to the server
 });
 
 /**
@@ -504,7 +519,7 @@ async function handleAppAsset(request) {
 }
 
 /**
- * Handles static assets (images, CSS, JS)
+ * Handles cover images
  * Strategy: Cache first, fallback to network
  */
 async function handleStaticAsset(request) {
