@@ -96,25 +96,7 @@ The development server automatically reloads when you edit files (Flask’s buil
 
 ## 🐳 Docker‑Based Development
 
-The repository ships with a **Docker Compose** configuration for rapid iteration:
-
-```bash
-# Build the development image
-docker compose -f docker/docker-compose.yml build
-
-# Start the stack (Flask + optional reverse‑proxy)
-docker compose -f docker/docker-compose.yml up -d
-```
-
-The compose file mounts the source code into the container, so you can edit files locally and see changes instantly (no hot‑reload inside the container, but the Flask dev server picks up changes).
-
-### Useful shortcuts
-
-| Command | What it does |
-| ------ | ------------- |
-| `docker compose logs -f mixtape` | Tail the Flask logs. |
-| `docker compose exec mixtape bash` | Drop into the container shell. |
-| `docker compose down -v` | Tear down and delete the persisted volume (useful for a clean start). |
+To build and run the image yourself, to try a change to the `Dockerfile` or to the app as it runs in a container, see [The Docker Image](deployment.md). The container runs Gunicorn without the source mounted, so a change to the code needs a new build.
 
 ## 🏛️ Architectural Documentation
 

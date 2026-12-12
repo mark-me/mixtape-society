@@ -41,7 +41,7 @@ nav = [
   ] },
   { "Architecture & Development" = [
     { "Project Overview" = "development/intro.md" },
-    { "Deployment" = "development/deployment.md" },
+    { "Docker Image" = "development/deployment.md" },
     { "Configuration" = "development/configuration.md" },
     { "Music Collection" = [
       { "Overview" = "development/music-collection/index.md" },
