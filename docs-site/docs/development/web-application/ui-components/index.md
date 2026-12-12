@@ -6,4 +6,4 @@ icon: lucide/layout-dashboard
 
 Front-end components the pages share.
 
-- **[Toast Notification System](toast-system.md)**: Short messages that appear and go by themselves
+- **[Toast Notification System](toast-system.md)**: Short messages at the bottom of the screen, one at a time
