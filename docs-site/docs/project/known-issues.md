@@ -25,7 +25,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| Stopping the cast starts the current track again from the beginning, and plays it even when the Chromecast was paused. | Medium | The listener loses their place in the track, and music starts on the phone when they expected silence. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Leftover casting code: a volume control for elements no page has, state nothing reads, a logger left at its debug level, and an unfinished seek path. | Low | None for listeners beyond extra log lines. Developers read code that does nothing. | [Chromecast](../development/device-integration/chromecast/index.md#gaps) |
 | Android gets only the smallest cover, declared as large. | Low | The cover on an Android lock screen or car display can look blurry. | [Android Auto](../development/device-integration/android-auto/index.md#gaps) |
