@@ -2,7 +2,7 @@ services:
   mixtape:
     image: ghcr.io/mark-me/mixtape-society:latest
     # build:
-    #   context: .
+    #   context: ..
     #   dockerfile: docker/Dockerfile
     container_name: mixtape-society
     restart: unless-stopped
