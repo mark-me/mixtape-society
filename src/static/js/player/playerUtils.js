@@ -233,19 +233,6 @@ export function updateMediaSessionPosition(currentTime, duration, playbackRate =
 }
 
 /**
- * Update Media Session playback state
- */
-export function updateMediaSessionPlaybackState(state) {
-    if (!('mediaSession' in navigator)) return;
-
-    try {
-        navigator.mediaSession.playbackState = state; // 'none', 'paused', 'playing'
-    } catch (e) {
-        console.warn('Error updating playback state:', e);
-    }
-}
-
-/**
  * Get MIME type from URL extension
  */
 export function getMimeTypeFromUrl(url) {
