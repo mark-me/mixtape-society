@@ -27,12 +27,13 @@ When playback stops, `stopPlayback()` empties the Media Session again with `clea
 
 ## 🖼️ Artwork {#artwork}
 
-`extractMetadataFromDOM()` in `playerUtils.js` builds the cover's addresses in the sizes the device uses (see [Player Utilities](../../audio-playback/frontend/player-utilities.md#track-details)). `prepareArtwork()` here takes the first of them and declares it at 96, 128, 192, 256 and 512 pixels. The server makes each size of a cover the first time it is asked for; see [Cover Art Routes](../../media-assets/cover-art/routes.md).
+`extractMetadataFromDOM()` in `playerUtils.js` builds the cover's addresses in the sizes the device uses (see [Player Utilities](../../audio-playback/frontend/player-utilities.md#track-details)). `setupAndroidAutoMediaSession()` passes that list on as it is, each address at its own size. The server makes each size of a cover the first time it is asked for; see [Cover Art Routes](../../media-assets/cover-art/routes.md).
 
 ## ⚠️ Known gaps {#gaps}
 
+- `isAndroidAutoConnected()` also counts any browser that has `navigator.getInstalledRelatedApps`, which Chrome on Android has, so it says "connected" almost everywhere. It only chooses between two ways of emptying the Media Session that do the same, and a log line.
 - `prepareArtwork()` uses only the first address, the smallest size the player asked for: in a car that is the 96-pixel cover, declared as up to 512 pixels.
 
 ## 🧪 Tests {#tests}
 
-There are no automated tests for this module. Check it on an Android phone: play a mixtape, lock the phone, and use the controls in the notification.
+`tests/browser/test_android.py` plays a mixtape with an Android user agent and checks that each cover address in the Media Session is declared at its own size. The rest needs an Android phone: play a mixtape, lock the phone, and use the controls in the notification.
