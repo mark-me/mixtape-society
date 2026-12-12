@@ -42,4 +42,6 @@ The cast device asks for the tracks and covers from its own address, so both rou
 
 ## ⚠️ Known gaps {#gaps}
 
-- The sleep timer doesn't stop the Chromecast.
+- Every queue item is labelled `audio/mpeg`. At Medium the server sends an MP3 once that version is made; before that it sends the original, such as a FLAC file, under that label. Not checked on a real Chromecast.
+- Leftover code: `playerControls.js` drives a cast volume control (`#cast-volume-slider` and its icon and value) that no template has; `currentPlaylist` and `currentCastIndex` in `chromecast.js` are written but never read; the Cast SDK's log level is set to `INFO`; and seeking while casting only logs that it isn't implemented.
+

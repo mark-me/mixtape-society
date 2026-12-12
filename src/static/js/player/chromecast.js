@@ -297,6 +297,8 @@ function handleTrackChange() {
         if (castCallbacks.onTrackChange) {
             castCallbacks.onTrackChange(trackIndex);
         }
+        // For anyone else who waits for the cast device to move on, such as the sleep timer
+        document.dispatchEvent(new CustomEvent('cast-track-changed', { detail: { index: trackIndex } }));
     } else {
         console.log('   ℹ️ Index unchanged, not triggering callback');
     }

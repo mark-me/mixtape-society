@@ -18,6 +18,7 @@ import {
     showSuccessToast,
     showWarningToast 
 } from '../common/toastSystem.js';
+import { isCasting, isCastPlaying, castPause } from './chromecast.js';
 
 // Storage key for persistent settings
 const STORAGE_KEY_SLEEP_TIMER = 'sleep_timer_duration';
@@ -206,8 +207,8 @@ function startCountdown() {
 
 // The timer ran out and waits for the track to end: it must not fade into the next one
 let stoppingAtTrackEnd = false;
-// What stops the music at the end of the track, so cancelling the timer can take it away
-let trackEndWait = null;
+// Takes away what waits to stop the music at the end of the track, so cancelling the timer can
+let cancelTrackEndWait = null;
 
 export function isStoppingAtTrackEnd() {
     return stoppingAtTrackEnd;
@@ -226,27 +227,31 @@ function stopPlayback() {
     }
     
     const player = document.getElementById('main-player');
+    // While casting the page's own player is silent and paused: the cast device plays
+    const casting = isCasting();
+    const playing = casting ? isCastPlaying() : (player && !player.paused);
     
-    if (sleepTimerState.waitForTrackEnd && player && !player.paused) {
-        // Wait for track to end
-        const handleEnd = () => {
-            player.pause();
-            cleanupSleepTimer();
-            showSuccessToast('Sleep timer ended - playback stopped', { duration: 5000 });
-        };
-        
-        stoppingAtTrackEnd = true;
-        trackEndWait = { player, handleEnd };
-        player.addEventListener('ended', handleEnd, { once: true });
-        
-        showInfoToast('Waiting for current track to finish...', { duration: 3000 });
-    } else {
-        // Stop immediately
-        if (player) {
+    const stop = () => {
+        if (casting) {
+            castPause();
+        } else if (player) {
             player.pause();
         }
         cleanupSleepTimer();
         showSuccessToast('Sleep timer ended - playback stopped', { duration: 5000 });
+    };
+    
+    if (sleepTimerState.waitForTrackEnd && playing) {
+        // Wait for track to end: on the cast device, until it moves on to the next track
+        const target = casting ? document : player;
+        const event = casting ? 'cast-track-changed' : 'ended';
+        target.addEventListener(event, stop, { once: true });
+        cancelTrackEndWait = () => target.removeEventListener(event, stop);
+        stoppingAtTrackEnd = true;
+        
+        showInfoToast('Waiting for current track to finish...', { duration: 3000 });
+    } else {
+        stop();
     }
 }
 
@@ -260,9 +265,9 @@ function cleanupSleepTimer() {
     }
     
     // A timer cancelled or set again while it waits for the track to end stops nothing
-    if (trackEndWait) {
-        trackEndWait.player.removeEventListener('ended', trackEndWait.handleEnd);
-        trackEndWait = null;
+    if (cancelTrackEndWait) {
+        cancelTrackEndWait();
+        cancelTrackEndWait = null;
     }
     stoppingAtTrackEnd = false;
     

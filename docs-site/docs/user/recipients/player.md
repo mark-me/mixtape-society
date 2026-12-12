@@ -61,6 +61,8 @@ The **Sleep timer** (the alarm clock) stops the music after a while, for falling
 3. Leave **Wait until current track ends** on to stop at the end of a track rather than in the middle of one.
 4. Click **Start Timer**.
 
+While you cast, the timer stops the Chromecast.
+
 While the timer runs, the button is yellow. A message an hour, 30, 15, 10, 5 and 1 minute before the end lets you **Extend** or **Cancel** it. Click the button again to change the time (**Update Timer**) or stop it (**Cancel Timer**).
 
 ## 🔊 Sound quality {#quality}
