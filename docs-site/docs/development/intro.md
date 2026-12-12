@@ -2,85 +2,46 @@
 icon: lucide/code
 ---
 
-![Development](../images/development.png){ align=right width="90" }
-
 # Development Guide
 
-Welcome to the **Mixtape Society** development guide. This section explains how the project is organized, how to set up a local development environment, how to run tests, and where to find the architectural documentation.
+![Development](../images/development.png){ align=right width="90" }
 
----
+How to run Mixtape Society from the source, test a change, and find the page on the part you are changing. How to propose a change is on [Contributing](../project/contributing.md); the choices a change must respect are on [Decisions](../project/decisions.md).
 
-## 📂 Project Structure
+## 📂 The repository {#repository}
 
-- 📁 **mixtape‑society/**
-    - 👷‍♀️ **.github/**
-        - ⚙️ **workflows/**
-            - `docker-image.yml` – Build Docker images on GHCR
-            - `docs.yml` – Publish GitHub Pages
-    - 🐳 **docker/** – Dockerfiles & Compose configs
-    - 📚 **docs-site/** – The documentation site, apart from the app
-        - 📂 `docs/` – Zensical source (this folder)
-        - 📄 `zensical.toml` – Zensical site configuration
-        - 📂 `site/` – The built site (not in Git)
-    - 📂 **src/**
-        - `app.py` – Flask entry point
-        - 📂 `audio_cache/` – Audio transcoding & caching
-        - `auth.py` – Authentication utilities
-        - 📂 `common/` – Infrastructure‑free abstractions
-        - 📂 `config/` – Environment‑variable handling
-        - 📂 `logtools/` – Structured logging helpers
-        - 📂 `mixtape_manager/` – Mixtape persistence layer
-        - 📂 `musiclib/` – Music indexing (TinyTag + SQLite)
-        - 📂 `routes/` – Flask blueprints (browser, editor, …)
-        - 📂 `static/`
-            - 📂 `css/` – Stylesheets for Jinja2 templates
-            - 📂 `js/` – Front‑end scripts
-        - 📂 `templates/` – Jinja2 views
-        - 📂 `utilities/` – Miscellaneous helper functions
-    - 📄 `.gitignore` – Ignored files for Git
-    - 📄 `LICENSE` – Project license
-    - 📄 `pyproject.toml` – Poetry‑style project metadata
-    - 📄 `.python-version` – Python version pinning (3.13+)
-    - 📄 `README.md` – Repository overview
-    - 📄 `uv.lock` – uv‑managed lockfile
+| Path | What is in it |
+| ---- | ------------- |
+| `src/app.py` | `create_app()`, which builds the app, and `serve()`, the development server |
+| `src/routes/` | The Flask blueprints; see [Flask App Structure](web-application/flask-app.md) |
+| `src/musiclib/` | Indexing and searching the music collection; see [Music Collection](music-collection/index.md) |
+| `src/mixtape_manager/` | The mixtape files, sharing, backups; see [Mixtape Manager](mixtape-system/manager-backend.md) |
+| `src/audio_cache/` | The versions of tracks the server streams; see [Audio Caching System](audio-playback/backend/server-cache-system.md) |
+| `src/qr_generator/`, `src/preferences/`, `src/utils/`, `src/common/`, `src/logtools/` | QR codes, the owner's preferences, the composite cover and version, the logger interface, and logging setup; see [Utilities](web-application/utilities/utilities.md) |
+| `src/config/` | The settings; see [Configuration](configuration.md) |
+| `src/templates/`, `src/static/` | The Jinja2 pages, the styles and the scripts (no build step) |
+| `src/service-worker.js`, `src/manifest.json` | The service worker of the player; see [PWA](web-application/pwa/index.md) |
+| `tests/`, `tests/browser/` | The unit tests, and the browser tests with Playwright |
+| `docker/` | The Dockerfile and a Compose file; see [The Docker Image](deployment.md) |
+| `docs-site/` | This documentation site, built with Zensical |
+| `scripts/browser-tests-like-ci.sh` | The browser tests as CI runs them |
 
-!!! TIP
-    The `src/` package is deliberately **framework‑agnostic**; core modules (`musiclib`, `mixtape_manager`, `audio_cache`) contain no Flask imports, making them easy to unit‑test.
+`musiclib`, `mixtape_manager` and `audio_cache` don't import Flask, so they can be tested without the app.
 
----
+## 🚀 Running it {#running}
 
-## 🛠️ Prerequisites
-
-| Tool | Minimum Version | Install Command |
-| ---- | --------------- | --------------- |
-| **Python** | 3.13+ (pinned in `.python-version`) | Use your system package manager or `pyenv` |
-| **uv** (modern Python package manager) | Latest | `curl -LsSf <https://astral.sh/uv/install.sh> | sh` |
-| **Docker** (optional, for containerised dev) | Engine ≥ 20.10 | Follow Docker’s official install guide |
-
-**Why `uv`?** It resolves and installs dependencies **without a `requirements.txt`**, speeds up virtual‑environment creation, and produces a deterministic `uv.lock`.
-
----
-
-## 🚀 Local Development Workflow (uv)
+You need Python 3.13 or later, [uv](https://docs.astral.sh/uv/) and ffmpeg. From the repository root:
 
 ```bash
-# 1️⃣ Install the dependencies, with the tools for tests, linting and the docs
-uv sync
-
-# 2️⃣ Create a .env in the repository root (see below)
-
-# 3️⃣ Run the Flask development server
-uv run python -m app
-
-# 4️⃣ Add a new runtime dependency (updates pyproject.toml & uv.lock)
-uv add <package-name>
+uv sync                    # the app, with the tools for tests, linting and the docs
+uv run python -m app       # the development server on port 5000
 ```
 
-*All commands are executed from the repository root.*
+The first start indexes the music collection. The server doesn't reload when you change a file: stop it and start it again. With `FLASK_DEBUG=1` it runs Flask's debugger and listens on this computer only.
 
 ### The `.env` file {#env}
 
-In development the app reads its settings from a `.env` file in the repository root. Git ignores this file, so each developer makes their own; at least `MUSIC_ROOT` is needed, as without it the app looks for the music in `/music`:
+In development the app reads its settings from a `.env` file in the repository root. Git ignores this file, so each developer makes their own. At least `MUSIC_ROOT` is needed, as without it the app looks for the music in `/music`:
 
 ```bash
 # .env (read only when APP_ENV is not "production")
@@ -90,110 +51,27 @@ DATA_ROOT=/home/youruser/mixtape-data  # Optional, defaults to collection-data/ 
 LOG_LEVEL=DEBUG                        # Optional, defaults to INFO
 ```
 
-Never commit it: it holds your password. Every setting is described in [Configuration](configuration.md).
+Never commit it: it holds your password. Every setting is described in [Configuration](configuration.md). To run the app in a container instead, see [The Docker Image](deployment.md).
 
-The development server automatically reloads when you edit files (Flask’s built‑in reloader is enabled because `APP_ENV=development`).
+## 🧪 Checking a change {#checking}
 
-## 🐳 Docker‑Based Development
+| What | Command |
+| ---- | ------- |
+| Lint | `uv run python -m ruff check src tests` |
+| Unit tests | `uv run python -m pytest` |
+| Browser tests | `uv run --group browser python -m pytest tests/browser` (once: `uv run --group browser python -m playwright install chromium`) |
+| Browser tests as in CI | `scripts/browser-tests-like-ci.sh`: CI is slower and has no sound card, which a local run doesn't show |
+| Docs | `uv run python -m zensical build --strict` from `docs-site` |
 
-To build and run the image yourself, to try a change to the `Dockerfile` or to the app as it runs in a container, see [The Docker Image](deployment.md). The container runs Gunicorn without the source mounted, so a change to the code needs a new build.
+CI (`.github/workflows/tests.yml`) runs the lint and the unit tests on every pull request, and the browser tests in Chromium and Firefox unless the pull request changes only the docs. `MIXTAPE_BROWSER=firefox` runs them locally in Firefox. How the docs are written is in the [Docs Style Guide](../project/style-guide.md).
 
-## 🏛️ Architectural Documentation
+## 🧭 The parts of the app {#parts}
 
-This section dives into the inner workings of **Mixtape Society**. Each page focuses on a specific subsystem, explains its responsibilities, and shows how it interacts with the rest of the project.
-
----
-
-### Core Modules
-
-| Module | What it does |
-| ------ | ------------ |
-| **[Music Library (`musiclib`)](music-collection/index.md)** | Handles scanning, indexing, and full‑text search of the audio collection (TinyTag + SQLite FTS5). |
-| **[Mixtape Manager](mixtape-system/manager-backend.md)** | Persists mixtape JSON files, manages cover images, and provides CRUD operations. |
-| **[Audio Caching](audio-playback/backend/server-cache-system.md)** | Transcodes FLAC files to MP3/OGG on‑demand, stores them in a cache, and streams via HTTP range requests. |
-| **[Progressive Web App (PWA)](web-application/pwa/index.md)** | Enables offline playback for public shared mixtapes via service workers, smart caching, and installable app features. |
-| **[Configuration](configuration.md)** | Centralised environment‑variable handling, directory layout, and defaults. |
-| **[Utilities](web-application/utilities/utilities.md)** | Helper functions (logging, image processing, misc tools). |
-
-### Flask Application (Entry Point)
-
-The **`app.py`** file wires everything together:
-
-- Initializes the Flask app, CORS, and rate limiting.
-- Sets up core services (`MusicCollectionUI`, `MixtapeManager`, `AudioCache`).
-- Registers blueprints for **auth**, **browser**, **play**, **editor**, and **OG‑cover** routes.
-- Provides global error handling (e.g., `DatabaseCorruptionError`).
-
-📄 [**Read the full walkthrough**](web-application/flask-app.md)
-
-### Blueprint / Route Overview
-
-| Blueprint | URL Prefix | Primary Concern |
-| --------- | ---------- | --------------- |
-| **Authentication** | `/auth` | Login / logout, session handling. |
-| **Browser** | `/mixtapes` | List, play, delete, and serve static mixtape files. |
-| **Play** | `/play` | Audio streaming endpoint (`/play/<slug>`), range requests, and public player page. |
-| **Editor** | `/editor` | Mixtape creation / editing UI, JSON save, cover generation, and background caching trigger. |
-| **OG‑Cover** | `/og` | Dynamic Open‑Graph images for social sharing. |
-
-Each blueprint has its own Markdown file that details the routes, request flow, and any special middleware:
-
-- [Browser UI & mixtape management](web-application/routes/browse.md)
-- [Editor UI, save logic, and progress modal.](mixtape-system/index.md)
-- [Streaming, MIME detection, and range handling.](audio-playback/index.md)
-- [Session‑based login flow.](web-application/routes/authentication.md)
-- [OG image generation.](media-assets/opengraph.md)
-
-## 🔀 Data Flow Summary
-
-```mermaid
-flowchart TD
-    subgraph Client
-        UI["Web UI"]
-    end
-
-    subgraph Server
-        A["Flask app (app.py)"]
-        B[MusicCollectionUI]
-        C[MixtapeManager]
-        D[AudioCache]
-        E[Routes]
-    end
-
-    UI -->|HTTP request| A
-    A -->|calls| B
-    A -->|calls| C
-    A -->|calls| D
-    A -->|dispatches to| E
-
-    B -->|reads/writes| SQLite[(SQLite DB)]
-    C -->|reads/writes| JSON[(Mixtape JSON files)]
-    D -->|stores| Cache[(Cached audio files)]
-
-    style Client stroke:#333,stroke-width:1px
-    style Server stroke:#333,stroke-width:1px
-```
-
-*The diagram illustrates how a request travels from the browser through the Flask entry point, into the core services, and finally reaches the persistent storage.*
-
-## 🛡️ Contributing Guidelines
-
-1. Fork the repository and create a feature branch (`git checkout -b feature/awesome-feature`).
-2. Install the dependencies (`uv sync`) and create your [`.env`](#env).
-3. Lint & format (`uv run ruff check . && uv run ruff format .`).
-4. Commit with a clear, conventional‑commit‑style message.
-5. Open a Pull Request targeting `master`. Include:
-    - A concise description of the change.
-    - Screenshots or diagrams if UI is affected.
-    - A reference to any related issue (Closes #123).
-
-!!! TIP
-    Code Style – Follow the existing codebase: type hints everywhere, use `logtools.get_logger` for logging, and keep Flask‑specific code inside the `routes/` package.
-
-## 🧭 Where to Go Next?
-
-- Deep dive into a module – Click any link in the tables above.
-- Explore the code – All source files live under `src/` (e.g., `src/musiclib/reader.py`).
-- Contribute – Follow the guidelines in this page and submit a PR.
-
-Happy hacking! 🎧🚀
+| Section | What it covers |
+| ------- | -------------- |
+| [Music Collection](music-collection/index.md) | Indexing the music folder and searching it |
+| [Mixtape Editor](mixtape-system/index.md) | Making, saving and sharing a mixtape |
+| [Playback](audio-playback/index.md) | Streaming, qualities and the player |
+| [Device Integration](device-integration/index.md) | Chromecast and Android Auto |
+| [Media Assets](media-assets/index.md) | Album covers and link preview images |
+| [Web Application](web-application/index.md) | The Flask app, the PWA, the other routes, the toasts and the utilities |
