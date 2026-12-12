@@ -230,6 +230,7 @@ function handleConnectionChange(e) {
         if (castCallbacks.onCastStart) {
             castCallbacks.onCastStart();
         }
+        document.dispatchEvent(new CustomEvent('cast-started'));
     } else {
         // Cast disconnected
         console.log('🛑 Cast session ended');
@@ -243,6 +244,7 @@ function handleConnectionChange(e) {
         if (castCallbacks.onCastEnd) {
             castCallbacks.onCastEnd({ ...lastCastState });
         }
+        document.dispatchEvent(new CustomEvent('cast-ended'));
     }
 }
 
