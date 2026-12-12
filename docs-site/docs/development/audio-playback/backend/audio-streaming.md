@@ -298,7 +298,7 @@ This is safe because:
 - No authentication credentials in responses
 - Read-only operation (no state changes)
 
-See [Chromecast Integration](../../device-integration/chromecast/index.md#-backend-requirements) for details.
+See [Chromecast Integration](../../device-integration/chromecast/index.md#server) for details.
 
 ### Why Accept-Ranges?
 
