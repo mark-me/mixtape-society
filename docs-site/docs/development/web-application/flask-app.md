@@ -56,7 +56,7 @@ Every template gets `app_version`, `now` (UTC), `is_authenticated` and `is_index
 | Browser | `/mixtapes` | [Browse Mixtapes](routes/browse.md) |
 | Play | `/play` | [Audio Streaming](../audio-playback/backend/audio-streaming.md), [Sharing](../mixtape-system/sharing.md#routes) |
 | Editor | `/editor` | [Editor Backend API](../mixtape-system/editor-api.md) |
-| OG cover | `/og` | The mixtape cover with the logo, for link previews (`/og/cover/<file>`) |
+| OG cover | `/og` | [OpenGraph Images](../media-assets/opengraph.md) |
 | QR | none | [QR Codes](routes/qr-codes.md) |
 | System | none | [System](routes/system.md) |
 | Covers | none | [Cover Art Routes](../media-assets/cover-art/routes.md) |
