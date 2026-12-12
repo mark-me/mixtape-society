@@ -2,215 +2,47 @@
 icon: lucide/hard-drive
 ---
 
-![Audio cache](../../../images/cache.png){ align=right width="90" }
-
 # Audio Caching System
 
-The audio‑caching subsystem makes an MP3 version of each track in a mixtape, at the quality asked for and at an even volume (see [Even Volume](quality-caching.md#even-volume)). Large lossless files (FLAC, WAV, AIFF, …) become far smaller streams, dramatically reducing bandwidth while preserving a pleasant listening experience.
+![Audio cache](../../../images/cache.png){ align=right width="90" }
 
-> **TL;DR** – The cache turns a 40 MB FLAC track into a ~5 MB MP3 (≈ 87 % bandwidth saving) and serves the MP3 via HTTP range requests.
+How the versions of tracks that the server streams are made and stored: `AudioCache` in `src/audio_cache/audio_cache.py` and `CacheWorker` in `src/audio_cache/cache_worker.py`. Which quality gets which version, the even volume and the cassette sound are on [Quality & Caching](quality-caching.md).
 
-## 📖 Overview
+## 🗂️ The cache {#cache}
 
-When streaming lossless audio over the web, bandwidth quickly becomes a bottleneck:
+The versions are kept in `AUDIO_CACHE_DIR`, which is `DATA_ROOT/cache/audio`. A version is named `<hash>_<quality>_<bitrate>_even.mp3`, where `<hash>` is the MD5 of the original's absolute path and `<bitrate>` is the quality's (`192k` for `medium`). The name keeps the quality's bitrate when a lossy track is made at its own, lower one. Because the name comes from the absolute path, moving the music folder makes every version miss until it is made again.
 
-| Format | Approx. size (4‑min track) | Typical bitrate |
-| ------ | ------------------------- | --------------- |
-| **FLAC (original)** | **40‑50 MB** | ~1 000 kbps |
-| **MP3 – High (256 kbps)** | **≈ 8 MB** | 256 kbps |
-| **MP3 – Medium (192 kbps)** | **≈ 5 MB** | 192 kbps |
-| **MP3 – Low (128 kbps)** | **≈ 3 MB** | 128 kbps |
+A version counts as made (`is_cached`) when its file exists and is newer than the original, so a changed track is made again. `src/audio_cache/debug_cache.py` prints the name a track's version should have: `python src/audio_cache/debug_cache.py <MUSIC_ROOT> <path in the music folder> <AUDIO_CACHE_DIR>`.
 
-> **Result:** A 4‑minute track drops from ~45 MB to ~5 MB (≈ 87 % bandwidth reduction) with negligible audible loss for casual listening.
+## 🛠️ Making a version {#making}
 
-The cache is **transparent** to the rest of the application:
+`transcode_file(path, quality)` makes one version with ffmpeg: the first audio stream, raised or lowered to the even level, at 44.1 kHz in stereo (the cassette version runs its own filter instead), at the bitrate, with the tags copied as ID3v2.3. It writes to a temporary `.part` file and moves it into place when complete, so a file still being written is never served, and two jobs making the same version don't write into each other's. When ffmpeg fails, the error is logged and raised. ffmpeg must be installed on the server; the Docker image has it.
 
-* The UI requests a track → the Flask route asks `AudioCache` for a cached version.
-* If a suitable MP3 exists, it is streamed via HTTP range requests.
-* If not, the original file is streamed (or a background job creates the cache for the next request).
+## ⏱️ When versions are made {#when}
 
-## 🏛️ Architecture Overview
+- **When a mixtape is saved**, if `AUDIO_CACHE_PRECACHE_ON_UPLOAD` is on (it is by default). The editor route starts a thread that calls `schedule_mixtape_caching()`: the tracks that exist are made at the qualities in `AUDIO_CACHE_PRECACHE_QUALITIES` by `CacheWorker.cache_mixtape_async()`, four tracks at a time. Its progress goes to the editor as Server-Sent Events, through `ProgressTracker` and `ProgressCallback` in `src/audio_cache/progress_tracker.py`; the stream is on [Editor Backend API](../../mixtape-system/editor-api.md#progress).
+- **At startup**, `create_app()` starts a thread with `CacheWorker.regenerate_outdated_cache()` for the tracks of all saved mixtapes: every version that is missing or older than its track is made, one at a time, so playback keeps the server's attention.
 
-```mermaid
-graph TD
-    A["AudioCache (core)"] --> B["Cache Path Generation"]
-    A --> C["Transcoding (ffmpeg)"]
-    A --> D["Cache Management (size, cleanup)"]
+## 🧹 Clearing {#clearing}
 
-    E[CacheWorker] --> A
-    E --> F["ThreadPool (parallel batch)"]
-    E --> G["ProgressTracker (SSE)"]
+`clear_cache()` deletes every version, or with `older_than_days` only older ones; `.part` files left by a stopped job go once they are an hour old. `get_cache_size()` adds up the files. The owner reaches both through the [admin endpoints](quality-caching.md#admin-endpoints).
 
-    H[ProgressTracker] --> I["Frontend (EventSource)"]
-```
+## ⚠️ Known gaps {#gaps}
 
-* **`audio_cache.py`** – core logic (hash‑based filenames, transcoding, cache look‑ups).
-* **`cache_worker.py`** – batch processing, thread‑pool parallelism, progress callbacks.
-* **`progress_tracker.py`** – Server‑Sent Events (SSE) emitter that feeds the UI’s “caching progress” modal.
+- `AudioCache.get_cached_or_original()`, `AudioCache.precache_file()`, `CacheWorker.verify_mixtape_cache()` and `CacheWorker.cache_mixtape()` (the one-at-a-time path of `schedule_mixtape_caching()` with `async_mode=False`) are called by nothing.
 
----
+## 🧪 Tests {#tests}
 
-## ✨ Key Features
+`tests/test_even_volume.py` and `tests/test_cassette.py` make versions with ffmpeg: the level, the bitrate, the temporary files, and making missing versions at startup.
 
-| Feature | Description |
-| ------- | ----------- |
-| **Automatic transcoding** | Every format (FLAC, WAV, MP3, M4A, OGG, …) → MP3 (high/medium/low/cassette), brought to an even volume (-16 LUFS). |
-| **Multiple quality levels** | `high` (256 kbps), `medium` (192 kbps), `low` (128 kbps). |
-| **Smart caching** | Creates a cached file when the cache is missing or older than the source; a lossy source keeps its own bitrate when that is lower. |
-| **Pre-caching on upload** | When a mixtape is saved, the system can generate caches automatically. |
-| **Parallel batch processing** | Thread-pool (configurable workers) for fast bulk transcoding. |
-| **Progress tracking** | Real-time SSE updates displayed in a Bootstrap modal. |
-| **Cache management utilities** | Size calculation, age-based cleanup, full purge. |
-| **Config-driven** | All knobs live in `src/config/config.py` (`AUDIO_CACHE_*`). |
+## 🔌 API {#api}
 
-## 📋 How It Works (Step‑by‑Step)
+### ::: src.audio_cache.audio_cache.AudioCache
 
-### Cache Path Generation
+### ::: src.audio_cache.cache_worker.CacheWorker
 
-```mermaid
-flowchart LR
-    A[Original file path] --> B[Normalize & resolve]
-    B --> C[MD5 hash of full path]
-    C --> D[Compose filename: `<hash>_<quality>_<bitrate>.mp3`]
-    D --> E["Cache directory (`AUDIO_CACHE_DIR`)"]
-```
+### ::: src.audio_cache.cache_worker.schedule_mixtape_caching
 
-* The hash guarantees **collision‑free** filenames, even for identically named tracks in different folders.
-* Example:
-    *Original*: `/music/Radiohead/OK Computer/01 Airbag.flac`
-    *Hash*: `a1b2c3…` → Cache file `a1b2c3_medium_192k.mp3`.
+### ::: src.audio_cache.progress_tracker.ProgressTracker
 
-### Transcoding Flow
-
-```mermaid
-sequenceDiagram
-    participant UI
-    participant Flask
-    participant CacheWorker
-    participant AudioCache
-    participant ffmpeg
-
-    UI->>Flask: Request play (quality=medium)
-    Flask->>AudioCache: get_cached_or_original()
-    alt Cached version exists
-        AudioCache-->>Flask: Return cached path
-    else No cache
-        AudioCache->>CacheWorker: transcode_file()
-        CacheWorker->>ffmpeg: Run ffmpeg command
-        ffmpeg-->>CacheWorker: MP3 file created
-        CacheWorker->>AudioCache: Store in cache dir
-        AudioCache-->>Flask: Return newly cached path
-    end
-    Flask->>UI: Stream MP3
-```
-
-* If a cached file is present, it is served immediately.
-* Otherwise the worker **spawns ffmpeg**, writes the MP3, and returns the new path.
-
-### Playback Flow
-
-```mermaid
-graph TD
-    A[User clicks Play] --> B{Quality selected?}
-    B -->|Original| C[Serve original FLAC]
-    B -->|High/Med/Low| E{Cache exists?}
-    E -->|Yes| F[Serve cached MP3]
-    E -->|No| G[Log warning, fall back to original]
-    G --> C
-    F --> H[User streams small file]
-    C --> I[User streams large file]
-```
-
-## 🔌 API Reference
-
-### AudioCache (core)
-
-#### ::: src.audio_cache.audio_cache.AudioCache
-
-### CacheWorker (batch & async)
-
-#### ::: src.audio_cache.cache_worker.CacheWorker
-
-### Convenience Scheduler
-
-#### ::: src.audio_cache.cache_worker.schedule_mixtape_caching
-
-### Progress Tracker (SSE)
-
-#### ::: src.audio_cache.progress_tracker.get_progress_tracker
-
-#### ::: src.audio_cache.progress_tracker.ProgressTracker
-
-#### ::: src.audio_cache.progress_tracker.ProgressCallback
-
-## 🛠️ Configuration Options
-
-| Option | Default | Description |
-| ------ | ------- | ----------- |
-| `AUDIO_CACHE_DIR` | `"cache/audio"` | Directory where MP3 caches are stored (relative to DATA_ROOT). |
-| `AUDIO_CACHE_ENABLED` | `True` | Master switch – set to `False` to bypass the entire subsystem. |
-| `AUDIO_CACHE_DEFAULT_QUALITY` | `"medium"` | Quality used when a client does not specify one. |
-| `AUDIO_CACHE_MAX_WORKERS` | `4` | Number of parallel threads for batch transcoding. |
-| `AUDIO_CACHE_PRECACHE_ON_UPLOAD` | `True` | Auto-cache mixtape tracks when a mixtape is saved. |
-| `AUDIO_CACHE_PRECACHE_QUALITIES` | `["medium", "cassette"]` | List of qualities to pre-generate (e.g., `["low", "medium", "high"]`). `cassette` is the tape sound of the player's cassette mode. |
-
-> These values are defined in `src/config/config.py` and can be overridden with environment variables (e.g., `AUDIO_CACHE_MAX_WORKERS=8`).
-
----
-
-## ⏳ Progress Tracking (SSE)
-
-The progress modal in the editor UI subscribes to the endpoint:
-
-```text
-GET /editor/progress/<slug>
-```
-
-The server returns a **Server‑Sent Events** stream. Each event looks like:
-
-```json
-{
-  "task_id": "summer-vibes",
-  "step": "caching",
-  "status": "in_progress",
-  "message": "Caching track 3 of 15",
-  "current": 3,
-  "total": 15,
-  "timestamp": "2024-09-28T12:34:56.789012"
-}
-```
-
-The modal updates the progress bar, logs messages, and shows a final summary when the `status` becomes `completed` or `failed`.
-
-> Implementation note:`ProgressCallback.track_cached()`, `track_skipped()`, and `track_failed()` are called from `CacheWorker` to emit the above events.
-
-## 🔧 Troubleshooting FAQ
-
-### Cache Misses – “Why isn’t my file being cached?”
-
-| Symptom | Check | Fix |
-| ------- | ----- | --- |
-| Cache miss warning in logs | `grep -i "cache miss" app.log` | Verify `AUDIO_CACHE_ENABLED=True` and that the track is in a saved mixtape: versions are made when a mixtape is saved, and at startup for mixtapes saved before. |
-| Cache file exists but not found | `ls collection-data/cache/audio/` | Ensure the hash matches the current absolute path. If you moved the music folder, run `python debug_cache.py <MUSIC_ROOT> <REL_PATH> <CACHE_DIR>` (see debug_cache.py). |
-| Cache never generated | `AUDIO_CACHE_PRECACHE_ON_UPLOAD=False` | Enable pre-caching or trigger it manually via `schedule_mixtape_caching`. |
-| ffmpeg not found | `ffmpeg -version` | Install ffmpeg on the host (Ubuntu: `apt install ffmpeg`; Alpine: `apk add ffmpeg`). |
-| Permission denied on cache dir | `ls -ld collection-data/cache/audio` | The Flask process must have write permission (owner UID = the container user). |
-| High CPU usage during batch caching | `top while caching` | Reduce `AUDIO_CACHE_MAX_WORKERS` (e.g., `export AUDIO_CACHE_MAX_WORKERS=2`). |
-| Stale cache after source file change | Compare timestamps (`stat -c %Y file`) | Run `cache.clear_cache()` or set `overwrite=True` in `transcode_file`. |
-
-###  Transcoding Failures – “ffmpeg exited with error code 1”"
-
-1. **Inspect the ffmpeg stderr** – it is logged by `AudioCache.transcode_file`.
-2. Common culprits:
-   * **Corrupt source file** – try re‑encoding the source with `ffmpeg -i inut.flac -c copy output.flac`.
-   * **Unsupported codec** – ensure ffmpeg can read the source (`ffmpeg -i <file>`).
-   * **Insufficient** disk space – check free space on the cache volume.
-3. Manual test:
-
-    ```bash
-    ffmpeg -i "/music/Artist/Album/BadTrack.flac" -b:a 192k -y "/tmp/test.mp3"
-    ```
-
-    If this works, the problem is likely in the path handling (hash mismatch).
-
-4. **Fix path mismatches** – run **debug_cache.py** (see the script in the repo) to compare the hash generated by the app vs. the one you expect.
+### ::: src.audio_cache.progress_tracker.ProgressCallback
