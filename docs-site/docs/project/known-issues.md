@@ -17,7 +17,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| High and Low quality are never made. Only Medium and Cassette are made ahead; on a miss the server sends the original file. **Decision**: make every quality, make them on demand, or drop High and Low. | High | A listener who picks High or Low gets the original file: often larger, and not at the even volume the [player guide](../user/recipients/player.md#even-volume) promises. | [Quality and caching](../development/audio-playback/backend/quality-caching.md#gaps) |
 | The sleep timer doesn't stop a Chromecast. While casting the local player is paused, so the timer "stops" a player that is already silent. | Medium | A listener who falls asleep while casting finds the music still playing. | [Sleep timer](../development/audio-playback/frontend/sleep-timer.md#gaps) |
 | Cancelling the sleep timer while it waits for the end of a track leaves that wait in place. | Medium | Playback still stops at the end of the track after the listener cancelled the timer, and the crossfade into the next track stays off. | [Sleep timer](../development/audio-playback/frontend/sleep-timer.md#gaps) |
 | The player exports a Media Session helper that nothing calls; three other files set the state themselves. | Low | None for listeners. Developers find two ways to do one thing. | [Player utilities](../development/audio-playback/frontend/player-utilities.md) |

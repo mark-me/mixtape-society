@@ -36,7 +36,7 @@ Yes. Give each its own container name, port, data folder and password. Each has 
 
 ### The audio cache is large. Can I empty it?
 
-Yes, while the app is stopped: empty `cache/audio/` in the data folder. Tracks are converted again when they are played. See [What is in the data folder](installation.md#data).
+Yes, while the app is stopped: empty `cache/audio/` in the data folder. When it starts again, the app converts the tracks of your mixtapes again in the background, one at a time; until a track is converted, listeners get the original file. See [What is in the data folder](installation.md#data).
 
 ## 🎵 Music library
 

@@ -39,7 +39,7 @@ Set in the code, not by a variable:
 | `MAX_CONTENT_LENGTH` | 64 MB | The largest request the app reads; a backup may be larger |
 | `SESSION_COOKIE_SAMESITE` | `Lax` | |
 | `AUDIO_CACHE_PRECACHE_ON_UPLOAD` | `True` | Make versions of a mixtape's tracks when it is saved (see [Audio Caching System](audio-playback/backend/server-cache-system.md#when)) |
-| `AUDIO_CACHE_PRECACHE_QUALITIES` | `["medium", "cassette"]` | The qualities made |
+| `AUDIO_CACHE_PRECACHE_QUALITIES` | `["medium", "cassette", "high", "low"]` | The qualities made, per track in this order |
 
 The session cookie is signed with a key made from `DATA_ROOT/session_key`, a random key made at the first start, and the password (`derive_session_key` in `src/auth.py`). Changing the password or deleting the file logs everyone out.
 
