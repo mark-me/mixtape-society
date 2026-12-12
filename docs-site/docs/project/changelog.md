@@ -35,6 +35,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### 🐛 Fixed
 
+- The sleep timer didn't stop a Chromecast: the music played on there. It now pauses the Chromecast, at the end of its track if you asked for that
 - When you stopped casting, the player started the track again from its beginning, and played even when the Chromecast was paused. It now carries on from where the Chromecast was, and stays paused if it was
 - In the editor's search, a slow answer to what you typed before could replace the results of what you typed after it. The newest search now always shows its own results
 - A listener who had opened a gift link before kept seeing that gift page as it was then, also after you changed the mixtape or stopped sharing it. A gift page now comes from the server whenever it can be reached, and shows offline only when it can't
