@@ -88,7 +88,7 @@ At the top right of the page, **Modern** and **Cassette** switch between the nor
 
 In cassette mode the mixtape also sounds like a cassette: a TDK D90, with soft tape hiss, a slight wobble and a little less treble. Switch back to **Modern** for the normal sound; the track carries on where it was. On a Chromecast you always hear the normal sound.
 
-On a phone, cassette mode fills the screen and turns it sideways. Tap the button on the left panel to go back.
+On a phone or tablet, cassette mode fills the screen and turns it sideways. Tap the button on the left panel to go back.
 
 ## ⌨️ Keyboard shortcuts {#shortcuts}
 
