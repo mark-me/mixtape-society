@@ -48,9 +48,8 @@ export function initEditorNotes(preloadNotes = null) {
 
     const textarea = document.getElementById("liner-notes");
 
-    // Use the pre‑loaded notes as the *initial* value.
-    // Fall back to the generic global (used for a brand‑new mixtape).
-    const initialValue = preloadNotes ?? window.PRELOADED_LINER_NOTES ?? "";
+    // The pre-loaded notes as the initial value; none for a new mixtape
+    const initialValue = preloadNotes ?? "";
 
     easyMDE = new EasyMDE({
         element: textarea,
