@@ -28,13 +28,18 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
+| Tracks in OGA, MP4 or WMA files don't play offline. The service worker doesn't take them for tracks, so it neither keeps them when they are played nor answers from what **Download for offline** kept. | Medium | A listener whose mixtape has such tracks sees "Available offline", but those tracks don't play without a connection. | [PWA](../development/web-application/pwa/index.md#gaps) |
+| On an iPhone or iPad, a mixtape added to the home screen gets the app's icon, not its cover: the player page names a fixed icon for iOS, while Android takes the cover from the mixtape's manifest. **Decision**: use the cover on iOS too? | Low | A listener with several mixtapes on an iPhone's home screen can tell them apart only by name. | |
 
 ## ✏️ Making mixtapes {#editor}
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
+| A mixtape without a cover of its own looks different on each page: the editor, the Elegant gift and the link preview show the app's default cover, My Mixtapes a music note, the Playful gift the title, and the player and the embedded player no cover. **Decision**: which one everywhere? | Low | You and your listeners see the same mixtape in different ways. | |
+| The gift's **Save "From" name as default** also saves the unwrap style you chose, which its label doesn't say. | Low | The next gift starts with that style, also when you only meant to save your name. | |
 
 ## ⚙️ Running and developing the app {#running}
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
+| A music file the app may not read is still added to the library, under its file name and without its tags; a folder it may not read is left out. **Decision**: leave such files out too? | Low | Tracks show in the search that don't play when added to a mixtape. | |

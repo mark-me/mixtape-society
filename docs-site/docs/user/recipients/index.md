@@ -43,7 +43,7 @@ Both then show a card with the mixtape's title, who it is for, who it is from an
 
 ## 📼 On the page
 
-- **The cover and title**, with the number of tracks and the date the mixtape was made. Click the cover to see it large.
+- **The cover**, if the maker chose one, and **the title**, with the number of tracks and the date the mixtape was made. Click the cover to see it large.
 - **Tape Talk**, under the title, when the maker wrote liner notes: click it to read them. A reference such as #3, or #2-4, is shown as the title of that track.
 - **Play mixtape**, to start at the first track, or where you left off last time.
 - **Share**, to pass the link on, as a link or a QR code.
@@ -55,7 +55,7 @@ Once a track plays, the player bar appears at the bottom of the screen. The [Pla
 
 ## 📱 On the home screen
 
-You can put the mixtape on your phone's home screen, with its cover as the icon, so you don't have to find the link again:
+You can put the mixtape on your phone's home screen, so you don't have to find the link again. On Android, its cover is the icon.
 
 - **iPhone and iPad**, in Safari: tap the share button, then **Add to Home Screen**.
 - **Android**, in Chrome: tap the menu (three dots), then **Add to Home screen** or **Install app**.

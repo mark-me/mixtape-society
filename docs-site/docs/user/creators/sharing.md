@@ -58,7 +58,7 @@ A gift link opens a page that unwraps the mixtape first, with your name, theirs 
 5. Click **Generate Gift QR**.
 6. Click **Copy Link** or, on a phone, **Share…** to send the link, or **Download QR** to print the code.
 
-**Save "From" name as default** fills in your name for the next gift. **Edit gift settings** goes back to the form.
+**Save "From" name as default** fills in your name, and picks the style you chose, for the next gift. **Edit gift settings** goes back to the form.
 
 The two styles:
 
@@ -92,7 +92,7 @@ A link you gave away can be taken back, without deleting the mixtape.
 2. At the top of the **Share** tab you see whether the mixtape is shared, and until when.
 3. Choose what you want:
     - **Stop sharing**: the link stops working at once.
-    - Pick **For 1 day**, **For 1 week** or **For 1 month** and click **Share** (or **Change**): the link works until then, counted from now.
+    - Pick **For 1 day**, **For 1 week** or **For 1 month** and click **Change** (or **Share again** when it isn't shared): the link works until then, counted from now.
     - Pick **Without an end** to share it for as long as you like again.
 
 When a mixtape is no longer shared, or its time is over, listeners see a page that says so, without its title or tracks. The gift links, the player on other websites, the playlist for other players and the tracks themselves stop working too.
