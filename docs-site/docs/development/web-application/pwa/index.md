@@ -71,3 +71,7 @@ A track is kept under the address the player asks for (`/play/<path>?quality=<q>
 - `tests/test_offline_download.py` and `tests/browser/test_offline_download.py`: download for offline.
 - `tests/browser/test_offline.py`: a track that was played plays again offline, a gift page opened before shows offline, and a changed cover shows to a listener who was here before.
 - `tests/browser/test_sharing.py`: a gift page opened before shows that the mixtape is no longer shared once the owner withdraws the link.
+
+## ⚠️ Known gaps {#gaps}
+
+- `isAudioFile()` in `service-worker.js` takes a track by its extension, and knows `.mp3`, `.m4a`, `.flac`, `.ogg`, `.aac`, `.wav` and `.opus`. The library also reads `.oga`, `.mp4` and `.wma` (`SUPPORTED_EXTS` in `musiclib/_extractor.py`). Tracks in those formats go past the worker: a played one isn't kept, and **Download for offline** keeps one but the worker doesn't answer from it offline.

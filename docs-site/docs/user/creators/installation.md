@@ -186,7 +186,7 @@ The log tells most: `docker compose logs -f`.
 ### Music is missing
 
 - Check that the container sees your music: `docker compose exec mixtape ls /music`.
-- Files that user `1000` may not read are left out.
+- A folder that user `1000` may not read is left out. A file it may not read shows under its file name, and doesn't play.
 - See [Your Music Library](collection-management.md#resync) for changes the app missed.
 
 ### Listeners can't open a link

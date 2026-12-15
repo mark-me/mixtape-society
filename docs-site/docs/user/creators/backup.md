@@ -12,9 +12,9 @@ Your mixtapes are yours. Take them all with you in one file, bring them back whe
 
 On **My Mixtapes**, open the **Backup** menu and choose **Download backup**. You get one `.zip` file, named after today's date, with:
 
-- every mixtape: its title, tracks, liner notes and gift settings
+- every mixtape: its title, tracks, liner notes and whether it is shared
 - the cover of each mixtape
-- your gift preferences (your name as creator, and the defaults for new gifts)
+- your gift preferences: the **From** name and the unwrap style a new gift starts with
 
 Your music is **not** in the backup: a mixtape only says which tracks it plays, as their place in your music library. That keeps the file small, and it is why a backup can be restored on another server with the same library.
 
@@ -28,7 +28,7 @@ Your music is **not** in the backup: a mixtape only says which tracks it plays, 
 On **My Mixtapes**, open the **Backup** menu, choose **Restore backup…**, pick the `.zip` and press **Restore**. Afterwards a message shows what happened:
 
 - **Restored**: the mixtapes that were added
-- **Already here**: mixtapes with the same name were left as they are. Restoring never overwrites a mixtape, so it is always safe to try.
+- **Already here**: mixtapes with the same link as one on this server were left as they are. Restoring never overwrites a mixtape, so it is always safe to try.
 - **Could not be read**: files in the backup that are not a mixtape were left out
 - **Not in this server's music library**: tracks of a restored mixtape that this server does not have (see below)
 
