@@ -12,11 +12,7 @@ Interested in helping out? Here's how things work.
 
 **Share ideas** - Open a [discussion](https://github.com/mark-me/mixtape-society/discussions) or comment on existing ones. All suggestions welcome, even half-baked ones.
 
-**Report bugs** - [Open an issue](https://github.com/mark-me/mixtape-society/issues) with:
-- What you expected to happen
-- What actually happened
-- Steps to reproduce (if possible)
-- Your setup (Docker/local, browser, OS)
+**Report bugs** - Check the [known issues](known-issues.md) first, then [open an issue](https://github.com/mark-me/mixtape-society/issues/new/choose) with the **Bug** form. It asks what goes wrong, who notices it, where in the app, and your version and setup.
 
 **Improve documentation** - Typos, unclear explanations, missing info—all fair game. Docs live in the `docs-site/docs` folder.
 
@@ -71,14 +67,15 @@ I'll review when I can. Might ask for changes, might take a while—this is a si
 
 ## 🗂️ Project Organization
 
-The [GitHub Project board](https://github.com/mark-me/mixtape-society/projects) tracks work in progress:
+The [Mixtape Society project](https://github.com/users/mark-me/projects/3) shows every feature and known issue by status and release:
 
-- **Ideas** - Things being explored ([Ideas doc](ideas/ideas.md) has more)
-- **Planned** - Committed to building ([Roadmap](roadmap.md))
-- **In Progress** - Currently working on
-- **Done** - Shipped (see [Changelog](changelog.md))
+- **Backlog** - Not started; a feature is on the [roadmap](roadmap.md), a bug on the [known issues](known-issues.md) page
+- **Ready** - Designed, ready to build
+- **In progress** - Being built
+- **In review** - In a pull request
+- **Done** - On `master`, or fixed (see the [changelog](changelog.md))
 
-It's pretty informal, just helps keep things organized.
+The milestones are the releases on the [roadmap](roadmap.md). An issue made with the **Bug** or **Feature** form lands on the board by itself. A pull request names its issue with `Closes #...`, so merging it closes the issue and moves it to **Done**.
 
 ## 🎯 What Gets Prioritized
 
