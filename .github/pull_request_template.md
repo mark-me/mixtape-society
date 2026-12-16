@@ -4,7 +4,9 @@
 
 ## Why
 
-<!-- The problem this solves, or the issue it closes (Closes #...). -->
+<!-- The problem this solves. Name its issue with "Closes #...", so merging closes it and the project board moves it to Done; or say that there is none. -->
+
+Closes #
 
 ## Decisions
 

@@ -1,0 +1,37 @@
+name: Feature
+description: Something new the app should do
+labels: ["enhancement"]
+projects: ["mark-me/3"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some features are left out on purpose: check the [decisions](https://mark-me.github.io/mixtape-society/project/decisions.html) and the [roadmap](https://mark-me.github.io/mixtape-society/project/roadmap.html) first.
+
+        A feature that is planned gets a page in the [functional design](https://mark-me.github.io/mixtape-society/project/features/index.html); this issue then holds the work.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, for the owner or for a listener.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you see
+      description: The feature as the owner or the listener would meet it.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: The checks that say the feature is finished.
+      value: |
+        - [ ] 
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions
+      description: Does it clash with one of the decisions? If so, which one.
