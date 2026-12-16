@@ -39,6 +39,7 @@ The fixes for these [known issues](known-issues.md); where it says **Decision**,
 - A mixtape on an iPhone's home screen · **Decision**: its cover as the icon, as on Android · [#388](https://github.com/mark-me/mixtape-society/issues/388)
 - A music file the app may not read · **Decision**: leave it out of the library, as a folder it may not read · [#391](https://github.com/mark-me/mixtape-society/issues/391)
 - The gift's **Save "From" name as default** says what it saves · [#390](https://github.com/mark-me/mixtape-society/issues/390)
+- Right after a start, the app says indexing is done only once the resync is done · [#397](https://github.com/mark-me/mixtape-society/issues/397)
 
 ### 🖼️ v1.1.0 · Browsing & housekeeping {#v110}
 
