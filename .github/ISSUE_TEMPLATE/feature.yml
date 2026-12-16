@@ -1,6 +1,6 @@
 name: Feature
 description: Something new the app should do
-labels: ["enhancement"]
+labels: ["feature"]
 projects: ["mark-me/3"]
 body:
   - type: markdown
