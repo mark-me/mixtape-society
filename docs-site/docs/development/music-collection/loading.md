@@ -37,6 +37,10 @@ While a job runs, `indexing_status.json` in `DATA_ROOT` holds `status` (`rebuild
 
 When the kernel's inotify queue overflows, events are lost. watchdog drops that signal, so `_watcher.py` hooks into where it reads the raw events. A resync follows once there has been no overflow for 30 seconds, or later if a job is running.
 
+## ⚠️ Known gaps {#gaps}
+
+- The startup job runs in a thread of its own (`_start_background_startup_job`), and a resync writes `indexing_status.json` only inside that thread. `MusicCollection` waits for the job to start only when the database is empty, and `_indexing_job` sets that event before the file is written. So right after a start the app can say nothing runs while the resync is about to begin ([#397](https://github.com/mark-me/mixtape-society/issues/397)).
+
 ## 🧪 Tests {#tests}
 
 `tests/test_collection_sync.py`: resync finding new, changed and removed files, keeping the tracks when the music folder can't be read, one job at a time, the status file after a failed or stopped job, watching files and folders being added, changed, renamed and removed, and the resync after an inotify overflow.
