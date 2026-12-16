@@ -12,6 +12,8 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from musiclib._extractor import SUPPORTED_EXTS
+
 SRC = Path(__file__).parent.parent / "src"
 STATIC = SRC / "static"
 SERVICE_WORKER = (SRC / "service-worker.js").read_text()
@@ -94,8 +96,8 @@ def test_the_security_policy_lets_the_service_worker_fetch_the_cdn_files():
 _AUDIO_HARNESS = r"""
 const vm = require("node:vm");
 const fs = require("node:fs");
-const [source, scenario] = process.argv.slice(1);
-const TRACK = "https://mixtape.test/play/Sam%20Cooke/Live/01.flac?quality=medium";
+const [source, scenario, ext = ".flac"] = process.argv.slice(1);
+const TRACK = `https://mixtape.test/play/Sam%20Cooke/Live/01${ext}?quality=medium`;
 
 const cut = () => new Response(new ReadableStream({
     start(controller) { controller.error(new DOMException("The operation was aborted.", "AbortError")); }
@@ -177,12 +179,12 @@ async function dispatch(request) {
 """
 
 
-def _run_audio(scenario: str) -> dict:
+def _run_audio(scenario: str, ext: str = ".flac") -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
     result = subprocess.run(
-        [node, "-e", _AUDIO_HARNESS, str(SRC / "service-worker.js"), scenario],
+        [node, "-e", _AUDIO_HARNESS, str(SRC / "service-worker.js"), scenario, ext],
         capture_output=True, text=True, check=True, timeout=30,
     )
     return json.loads(result.stdout)
@@ -290,3 +292,20 @@ def test_the_service_worker_answers_a_part_of_a_kept_track_as_the_server_does():
     )
 
     assert dict(zip(_RANGES, json.loads(result.stdout))) == {r: _server_answer(r) for r in _RANGES}
+
+
+@pytest.mark.parametrize("ext", sorted(SUPPORTED_EXTS))
+def test_a_track_in_every_format_the_library_reads_is_kept_and_plays_offline(ext):
+    # The worker takes a track by its extension: one it doesn't know goes past it, so it is
+    # neither kept when played nor answered from what Download for offline kept
+    played = _run_audio("not-kept", ext)
+    kept = _run_audio("kept", ext)
+
+    assert played["kept"] is True
+    assert kept["status"] == [206, 206]
+
+
+def test_the_service_worker_takes_the_formats_the_library_reads_for_tracks():
+    block = re.search(r"const audioExtensions = \[(.*?)\];", SERVICE_WORKER, re.DOTALL)
+    assert block, "audioExtensions not found in service-worker.js"
+    assert set(re.findall(r"'([^']+)'", block.group(1))) == SUPPORTED_EXTS

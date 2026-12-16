@@ -89,6 +89,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 #### Offline & the installed app
 
+- Tracks in OGA, MP4 or WMA files didn't play offline: the player neither kept them when they were played nor played them from what **Download for offline** kept, while it said **Available offline**. They are kept and play offline now, as tracks in the other formats
 - Seeking in a track downloaded for offline listening could fail in a browser that asked for a part ending past the file, or for the last bytes of the track. The player now answers those parts as the server does
 - The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
 

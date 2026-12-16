@@ -216,10 +216,12 @@ self.addEventListener('fetch', (event) => {
 });
 
 /**
- * Determines if a URL pathname is an audio file
+ * Determines if a URL pathname is an audio file: a track keeps the extension of its file,
+ * whatever quality it is sent in. These are the formats the library reads (SUPPORTED_EXTS in
+ * musiclib/_extractor.py); tests/test_service_worker.py checks that the two lists agree.
  */
 function isAudioFile(pathname) {
-    const audioExtensions = ['.mp3', '.m4a', '.flac', '.ogg', '.aac', '.wav', '.opus'];
+    const audioExtensions = ['.mp3', '.flac', '.ogg', '.oga', '.m4a', '.mp4', '.wav', '.wma'];
     const lowerPath = pathname.toLowerCase();
     return audioExtensions.some(ext => lowerPath.endsWith(ext));
 }

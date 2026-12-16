@@ -28,7 +28,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| Tracks in OGA, MP4 or WMA files don't play offline. The service worker doesn't take them for tracks, so it neither keeps them when they are played nor answers from what **Download for offline** kept. | Medium | A listener whose mixtape has such tracks sees "Available offline", but those tracks don't play without a connection. | [PWA](../development/web-application/pwa/index.md#gaps), [#387](https://github.com/mark-me/mixtape-society/issues/387) |
 | On an iPhone or iPad, a mixtape added to the home screen gets the app's icon, not its cover: the player page names a fixed icon for iOS, while Android takes the cover from the mixtape's manifest. **Decision**: use the cover on iOS too? | Low | A listener with several mixtapes on an iPhone's home screen can tell them apart only by name. | [#388](https://github.com/mark-me/mixtape-society/issues/388) |
 
 ## ✏️ Making mixtapes {#editor}
