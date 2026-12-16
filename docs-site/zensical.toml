@@ -119,6 +119,21 @@ nav = [
     { "Overview" = "project/index.md" },
     { "Changelog" = "project/changelog.md" },
     { "Roadmap" = "project/roadmap.md" },
+    { "Functional Design" = [
+      { "Overview" = "project/features/index.md" },
+      { "v1.0.0 · Sharing, and a promise" = [
+        { "Take a Link Back" = "project/features/share-withdraw.md" },
+        { "The Phone's Share Menu" = "project/features/web-share.md" },
+        { "A Mixtape on Another Website" = "project/features/embed.md" },
+        { "What Stays Stable" = "project/features/stability-promise.md" },
+      ]},
+      { "v1.1.0 · Browsing & housekeeping" = [
+        { "Smaller Covers on My Mixtapes" = "project/features/browse-covers.md" },
+        { "A Random Mixtape" = "project/features/random-mixtape.md" },
+        { "Recently Added Tracks" = "project/features/recently-added.md" },
+        { "An Audio Cache in Bounds" = "project/features/audio-cache-limit.md" },
+      ]},
+    ]},
     { "Known Issues" = "project/known-issues.md" },
     { "Decisions" = "project/decisions.md" },
     { "Ideas" = [

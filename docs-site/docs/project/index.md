@@ -11,6 +11,7 @@ Mixtape Society is still early days—a solo project that's finding its footing.
 ## 📣 What's Happening
 
 - 🎯 [Roadmap](roadmap.md) - What I'm working on next
+- 📋 [Functional Design](features/index.md) - What each feature on the roadmap does, and when it is done; the [project board](https://github.com/users/mark-me/projects/3) shows where each one stands
 - 🐞 [Known Issues](known-issues.md) - Problems found and not fixed yet, with their risk and impact
 - 🧭 [Decisions](decisions.md) - The choices that shape the app, and what they rule out
 - 💡 [Ideas](ideas/ideas.md) - Things being explored (lots here!)
