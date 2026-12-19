@@ -301,6 +301,7 @@ def create_app() -> Flask:
     app.register_blueprint(
         create_og_cover_blueprint(
             path_logo=Path(__file__).parent / "static" / "images" / "logo.svg",
+            mixtape_manager=mixtape_manager,
             logger=logger,
         ),
         url_prefix="/og",

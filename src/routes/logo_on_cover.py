@@ -4,10 +4,13 @@ from io import BytesIO
 from pathlib import Path
 
 import cairosvg
-from flask import Blueprint, abort, current_app, request, send_file
+from flask import Blueprint, Response, abort, current_app, request, send_file
 from PIL import Image, ImageDraw, ImageFilter
 
+from auth import check_auth
 from common.logging import Logger, NullLogger
+from mixtape_manager import MixtapeManager
+from mixtape_manager.sharing import is_shared
 
 # The logo at most as large as the picture's short side, and at most this far from its edge
 MAX_LOGO_SCALE = 1.0
@@ -15,7 +18,7 @@ MAX_MARGIN = 300
 
 
 def create_og_cover_blueprint(
-    path_logo: Path, logger: Logger | None = None
+    path_logo: Path, mixtape_manager: MixtapeManager, logger: Logger | None = None
 ) -> Blueprint:
     """
     Creates a Flask blueprint for serving cover images with a logo overlay.
@@ -24,6 +27,8 @@ def create_og_cover_blueprint(
     including caching and query parameter validation.
 
     Args:
+        path_logo: The logo to draw on the cover.
+        mixtape_manager: The mixtapes, to see whether the cover's mixtape is shared.
         logger: An optional Logger instance for logging.
 
     Returns:
@@ -52,6 +57,11 @@ def create_og_cover_blueprint(
             Aborts with a 400 error if query parameters are invalid.
         """
         cover_path = _get_cover_path(filename)
+        # A mixtape's cover is <slug>.jpg: once the mixtape is no longer shared, a listener
+        # doesn't get it, as with its other files; the owner still does
+        mixtape = mixtape_manager.get(cover_path.stem)
+        if mixtape and not (check_auth() or is_shared(mixtape)):
+            return Response(status=410, headers={"Cache-Control": "no-store"})
         _validate_cover_path(cover_path)
         logo_scale, corner, margin = _get_query_params()
         _validate_query_params(logo_scale, corner, margin)

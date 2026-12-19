@@ -3,9 +3,11 @@
 import json
 import os
 from datetime import datetime, timedelta
+from io import BytesIO
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from mixtape_manager.sharing import TERMS, is_shared, share_state, sharing_for
 
@@ -28,6 +30,9 @@ PUBLIC_FILES = [
     f"/qr/{SLUG}.png",
     f"/qr/{SLUG}.png?type=gift-elegant&to=Sam",
     f"/qr/{SLUG}/download",
+    # The cover, as it is and as the share picture (#410)
+    f"/play/covers/{SLUG}.jpg",
+    f"/og/cover/{SLUG}.jpg",
 ]
 
 
@@ -91,10 +96,15 @@ def mixtape(app):
     folder = MUSIC / "Sharing"
     folder.mkdir(exist_ok=True)
     (folder / "track.mp3").write_bytes(b"ID3 audio")
+    cover = Path(app.config["COVER_DIR"]) / f"{SLUG}.jpg"
+    image = BytesIO()
+    Image.new("RGB", (64, 64), "teal").save(image, format="JPEG")
+    cover.write_bytes(image.getvalue())
     path = Path(app.config["MIXTAPE_DIR"]) / f"{SLUG}.json"
     path.write_text(
         json.dumps({
             "title": "Sharing test",
+            "cover": f"covers/{SLUG}.jpg",
             "created_at": "2026-12-01T12:00:00",
             "updated_at": "2026-12-01T12:00:00",
             "tracks": [{"artist": "A", "album": "B", "track": "C", "path": "Sharing/track.mp3"}],
@@ -102,6 +112,7 @@ def mixtape(app):
     )
     yield path
     path.unlink(missing_ok=True)
+    cover.unlink(missing_ok=True)
     for file in folder.iterdir():
         file.unlink()
     folder.rmdir()

@@ -18,7 +18,7 @@ Takes a mixtape's own cover from `COVER_DIR` (only the file name counts, so it c
 | `corner` | `center` | `center`, `top_left`, `top_right`, `bottom_left` or `bottom_right` |
 | `margin` | `10` | Pixels from the edge, for a corner; from 0 to 300 |
 
-A missing cover gets `404`, a parameter out of range `400`, before anything is drawn: the logo is drawn at its full size, so without the limit on `scale` a request could make the server draw an image of any size. The player page asks for `scale=0.20`, `corner=center`, `margin=20`. A mixtape without a cover of its own names `static/images/default_cover.jpg` instead, without a logo. Both are full addresses, and the page's Twitter card names the same picture.
+The cover of a mixtape that isn't shared gets `410` without a login, as the mixtape's other files do (see [Sharing](../mixtape-system/sharing.md#routes)). A missing cover gets `404`, a parameter out of range `400`, before anything is drawn: the logo is drawn at its full size, so without the limit on `scale` a request could make the server draw an image of any size. The player page asks for `scale=0.20`, `corner=center`, `margin=20`. A mixtape without a cover of its own names `static/images/default_cover.jpg` instead, without a logo. Both are full addresses, and the page's Twitter card names the same picture.
 
 The picture is made again on every request; nothing is cached.
 
