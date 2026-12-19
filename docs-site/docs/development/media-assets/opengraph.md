@@ -10,7 +10,7 @@ The picture a chat app or social site shows when someone shares a mixtape's link
 
 ## 🖼️ `GET /og/cover/<file>` {#route}
 
-Takes a mixtape's own cover from `COVER_DIR` (only the file name counts, so it can't lead out of that folder) and returns a PNG of 1200 × 630 pixels: the cover scaled to fill that and cropped in the middle, with `static/images/logo.svg` on top, on a black backdrop at 60 % opacity. It needs no login.
+Takes a mixtape's own cover from `COVER_DIR` (only the file name counts, so it can't lead out of that folder; a name no file can have is not found) and returns a PNG of 1200 × 630 pixels: the cover scaled to fill that and cropped in the middle, with `static/images/logo.svg` on top, on a black backdrop at 60 % opacity. It needs no login.
 
 | Parameter | Default | What it does |
 | --------- | ------- | ------------ |

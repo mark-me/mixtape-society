@@ -19,6 +19,9 @@ from .sharing import is_shared, share_state, sharing_for
 MAX_COVER_PIXELS = 50_000_000
 
 
+# The longest file name the usual file systems (ext4, btrfs, APFS, NTFS) allow
+MAX_FILE_NAME_BYTES = 255
+
 class MixtapeManager:
     """Manages mixtape files and their associated cover images.
 
@@ -68,7 +71,9 @@ class MixtapeManager:
         """The file of a mixtape in a folder, or None if the slug would lead out of it.
 
         A slug can come from a request, such as the editor's save. realpath follows '..' and
-        links first, and only a file right in the folder is taken.
+        links first, and only a file right in the folder is taken. A slug no file can have is
+        None too: one with a null byte, which realpath refuses, or a name longer than the file
+        system allows, which looking it up refuses.
 
         Args:
             folder: The mixtapes folder, or its covers folder.
@@ -78,8 +83,11 @@ class MixtapeManager:
         Returns:
             Path | None: The file, which need not exist yet.
         """
+        name = f"{slug}{suffix}"
+        if "\0" in name or len(os.fsencode(name)) > MAX_FILE_NAME_BYTES:
+            return None
         root = os.path.realpath(folder)
-        path = os.path.realpath(os.path.join(root, f"{slug}{suffix}"))
+        path = os.path.realpath(os.path.join(root, name))
         # startswith is the check CodeQL knows; dirname keeps out a file in a folder below
         if not path.startswith(root + os.sep) or os.path.dirname(path) != root:
             return None

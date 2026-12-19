@@ -61,6 +61,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 #### Sharing & gifts
 
+- An address with a slug no mixtape can have, such as one of 300 characters or with a null byte, gave a server error and a traceback in the log, also without a login: the share and gift links, the embedded player, the playlist, the manifest, the icons, the QR codes, the share picture and the track addresses. It answers that the page isn't found now
 - **Copy Link** in the share dialog could say the link was copied when the browser hadn't copied it. It says that copying failed now
 - A shared link to a mixtape without a cover of its own could show no picture in a chat app: the page named the picture by a relative address. It names a full address now, and the Twitter card shows the same picture as other link previews
 - A listener who had opened a gift link before kept seeing that gift page as it was then, also after you changed the mixtape or stopped sharing it. A gift page now comes from the server whenever it can be reached, and shows offline only when it can't
