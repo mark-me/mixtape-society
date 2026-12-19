@@ -328,6 +328,33 @@ def test_an_elegant_gift_without_a_cover_shows_the_default_cover(app, mixtape):
     assert "placeholder.com" not in page
 
 
+@pytest.mark.parametrize("page_name", ["play_mixtape.html", "embed_mixtape.html", "gift-playful.html"])
+def test_a_mixtape_without_a_cover_shows_the_default_cover(app, mixtape, page_name):
+    mixtape["cover"] = None
+    with app.test_request_context("/"):
+        page = render_template(page_name, mixtape=mixtape, public=True)
+
+    assert 'src="/static/images/default_cover.jpg"' in page
+
+
+@pytest.mark.parametrize("gift", ["gift-playful.html", "gift-elegant.html"])
+def test_the_link_preview_of_a_gift_without_a_cover_shows_the_default_cover(app, mixtape, gift):
+    mixtape["cover"] = None
+    with app.test_request_context("/"):
+        page = render_template(gift, mixtape=mixtape)
+
+    assert '<meta property="og:image" content="http://localhost/static/images/default_cover.jpg"/>' in page
+
+
+def test_my_mixtapes_shows_the_default_cover_for_a_mixtape_without_one(owner, mixtape, monkeypatch):
+    mixtape["cover"] = None
+    monkeypatch.setattr(MixtapeManager, "list_all", lambda self: [mixtape])
+
+    page = owner.get("/mixtapes/").get_data(as_text=True)
+
+    assert 'src="/static/images/default_cover.jpg" class="mixtape-cover"' in page
+
+
 GIFTS = ["gift-playful.html", "gift-elegant.html"]
 
 

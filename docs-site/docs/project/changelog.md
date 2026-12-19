@@ -50,6 +50,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - High and Low quality now play at their own size and at the even volume: the server makes them ahead, as it already did Medium and the cassette sound. Before, a listener who chose High or Low got the original file. At the first start after the update, the app makes them for the mixtapes you have, in the background and one file at a time. The audio cache takes about twice the room it did
 - Cassette mode filled the whole screen on a computer when the browser window was narrow, and didn't on an iPad. It fills the screen on a phone or tablet now, and never on a computer
 - At the bottom of the player page, the footer lay over the player bar and took the clicks meant for its audio controls
+- A mixtape without a cover of its own looked different on each page: My Mixtapes showed a music note, the Playful gift the title, and the player and the embedded player no cover at all. Every page shows the app's default cover now, as the editor and the Elegant gift already did, and so does the link preview of a gift
 - The player page said when a mixtape last changed with a Dutch word ("om") in the English text
 - Pausing just as the player moved on to the next track by itself, as it does at the start of a crossfade, didn't hold: the player started the track again a moment later
 

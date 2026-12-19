@@ -34,7 +34,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A mixtape without a cover of its own looks different on each page: the editor, the Elegant gift and the link preview show the app's default cover, My Mixtapes a music note, the Playful gift the title, and the player and the embedded player no cover. Decided: the default cover everywhere. | Low | You and your listeners see the same mixtape in different ways. | [#389](https://github.com/mark-me/mixtape-society/issues/389) |
 | The gift's **Save "From" name as default** also saves the unwrap style you chose, which its label doesn't say. | Low | The next gift starts with that style, also when you only meant to save your name. | [#390](https://github.com/mark-me/mixtape-society/issues/390) |
 
 ## ⚙️ Running and developing the app {#running}

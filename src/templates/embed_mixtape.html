@@ -18,11 +18,9 @@
 {% else %}
     <main class="embed">
         <header class="embed-head">
-            {% if mixtape.cover %}
             <img class="embed-cover"
-                 src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) }}"
+                 src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) if mixtape.cover else url_for('static', filename='images/default_cover.jpg') }}"
                  alt="Cover for {{ mixtape.title }}">
-            {% endif %}
             <div class="embed-info">
                 <h1 class="embed-title">{{ mixtape.title }}</h1>
                 <p class="embed-now" id="embed-now">{{ mixtape.tracks|length }} tracks</p>
