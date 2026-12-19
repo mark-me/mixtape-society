@@ -29,7 +29,7 @@ At startup, `MusicCollection` (`src/musiclib/reader.py`) starts a job in the bac
 - **Rebuild** empties the database, then indexes every file under the music folder. File watching is paused while it runs.
 - **Resync** compares the files on disk with the database. It indexes new files and files whose `mtime` is newer than the stored one, and deletes the rows of files that are gone. When a folder can't be read, or the music folder is missing or seems empty, it deletes nothing.
 
-While a job runs, `indexing_status.json` in `DATA_ROOT` holds `status` (`rebuilding` or `resyncing`), `started_at`, `updated_at`, `total`, `current` and `progress`; `total` is `-1` while the files are still being counted. The file is written atomically and removed when the job ends or fails. The app reads it to show the indexing page (see [Flask app](../web-application/flask-app.md)).
+While a job runs, `indexing_status.json` in `DATA_ROOT` holds `status` (`rebuilding` or `resyncing`), `started_at`, `updated_at`, `total`, `current` and `progress`; `total` is `-1` while the files are still being counted. The file is written atomically and removed when the job ends or fails. `_indexing_job` starts it afresh, with a new `started_at`, by replacing the old file in one go, so there is no moment without one. The startup job runs in a thread of its own (`_start_background_startup_job`), which writes the file before the thread starts, so the app says a job runs from the moment it starts; when the job fails before it begins, the thread removes it. The app reads it to show the indexing page (see [Flask app](../web-application/flask-app.md)).
 
 ## 👀 Watching the music folder {#watching}
 
@@ -37,13 +37,9 @@ While a job runs, `indexing_status.json` in `DATA_ROOT` holds `status` (`rebuild
 
 When the kernel's inotify queue overflows, events are lost. watchdog drops that signal, so `_watcher.py` hooks into where it reads the raw events. A resync follows once there has been no overflow for 30 seconds, or later if a job is running.
 
-## ⚠️ Known gaps {#gaps}
-
-- The startup job runs in a thread of its own (`_start_background_startup_job`), and a resync writes `indexing_status.json` only inside that thread. `MusicCollection` waits for the job to start only when the database is empty, and `_indexing_job` sets that event before the file is written. So right after a start the app can say nothing runs while the resync is about to begin ([#397](https://github.com/mark-me/mixtape-society/issues/397)).
-
 ## 🧪 Tests {#tests}
 
-`tests/test_collection_sync.py`: resync finding new, changed and removed files, keeping the tracks when the music folder can't be read, leaving out a file that can't be read, one job at a time, the status file after a failed or stopped job, watching files and folders being added, changed, renamed and removed, and the resync after an inotify overflow.
+`tests/test_collection_sync.py`: resync finding new, changed and removed files, keeping the tracks when the music folder can't be read, leaving out a file that can't be read, one job at a time, the status file right after a start and after a failed or stopped job, watching files and folders being added, changed, renamed and removed, and the resync after an inotify overflow.
 
 ## 🔌 API {#api}
 

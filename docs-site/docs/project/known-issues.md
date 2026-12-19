@@ -29,9 +29,3 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | A mixtape's manifest names its cover as a 512-pixel square icon, though a cover needn't be square or that size, and a mixtape without a cover gets the app's icon, not the default cover. | Low | On Android, a mixtape on the home screen may get a stretched or badly cut icon, and one without a cover looks like the app itself. | [Home screen](../development/web-application/pwa/optimizations.md#home-screen) · [#401](https://github.com/mark-me/mixtape-society/issues/401) |
-
-## ⚙️ Running and developing the app {#running}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| Right after a start, the app can say that indexing is done while the resync of the music folder hasn't begun: the resync writes its status only once its thread runs. | Low | For a moment the owner sees the library as it was before the app stopped, then the indexing page. | [Gaps](../development/music-collection/loading.md#gaps) · [#397](https://github.com/mark-me/mixtape-society/issues/397) |
