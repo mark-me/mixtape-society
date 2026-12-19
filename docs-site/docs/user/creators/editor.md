@@ -40,7 +40,7 @@ The **Tracks** tab lists the mixtape in order. Drag a track to move it. The expa
 
 ## 🖼️ Choose a cover {#cover}
 
-Without a cover of your own, the player shows the mixtape without one. The button on the cover gives two choices:
+Without a cover of your own, every page shows the app's default cover, a cassette with Mixtape Society on it. The button on the cover gives two choices:
 
 - **Upload Image**: a JPG, PNG, GIF or WebP image of at most 32 MB. The app makes it at most 1200 pixels wide.
 - **Generate Composite**: a grid of the album covers of the tracks in the mixtape.

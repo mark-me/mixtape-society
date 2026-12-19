@@ -9,9 +9,7 @@
     <meta property="og:type" content="music.playlist"/>
     <meta property="og:url" content="{{ url_for('play.gift_playful', slug=mixtape.slug, _external=True) }}"/>
     <meta property="og:description" content="Someone made you a special mixtape. Click to unwrap it!"/>
-    {% if mixtape.cover %}
-        <meta property="og:image" content="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1], _external=True) }}"/>
-    {% endif %}
+    <meta property="og:image" content="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1], _external=True) if mixtape.cover else url_for('static', filename='images/default_cover.jpg', _external=True) }}"/>
     <meta name="robots" content="noindex, nofollow">
 {% endblock %}
 
@@ -37,16 +35,10 @@
 
         <!-- Step 2: Cover reveal -->
         <div class="cover-reveal" id="cover-reveal">
-            {% if mixtape.cover %}
-            <img src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) }}"
+            <img src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) if mixtape.cover else url_for('static', filename='images/default_cover.jpg') }}"
                  alt="Cover for {{ mixtape.title }}"
                  class="cover-image"
                  id="cover-image">
-            {% else %}
-            <div class="cover-image placeholder-cover">
-                <div class="placeholder-text">{{ mixtape.title }}</div>
-            </div>
-            {% endif %}
         </div>
 
         <!-- Step 3: Message / liner notes card -->

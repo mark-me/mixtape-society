@@ -109,15 +109,13 @@
             <div class="row g-5">
                 <!-- Cover + title -->
                 <div class="col-lg-4 text-center">
-                    {% if mixtape.cover %}
                     <button type="button" class="cover-zoom-btn mb-4" data-caption="{{ mixtape.title }}"
                             aria-label="Show the cover large">
-                        <img src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) }}"
+                        <img src="{{ url_for('play.serve_cover', filename=mixtape.cover.split('/')[-1]) if mixtape.cover else url_for('static', filename='images/default_cover.jpg') }}"
                             class="img-fluid rounded shadow"
                             style="max-height: 400px; object-fit: cover;"
                             alt="Cover for {{ mixtape.title }}">
                     </button>
-                    {% endif %}
 
                     <h1 class="display-6 mb-2">{{ mixtape.title }}</h1>
                     <p class="text-muted small mb-3">{{ mixtape.tracks|length }} tracks</p>
