@@ -41,6 +41,7 @@ The fixes for these [known issues](known-issues.md); where it says **Decision**,
 - ✅ The gift's **Save "From" name as default** says what it saves · [#390](https://github.com/mark-me/mixtape-society/issues/390)
 - ✅ Right after a start, the app says indexing is done only once the resync is done · [#397](https://github.com/mark-me/mixtape-society/issues/397)
 - ✅ A mixtape installed on Android gets its cover as a square icon, and the default cover without one · [#401](https://github.com/mark-me/mixtape-society/issues/401)
+- ✅ A track tapped while the player page loads plays, as the tracklist no longer moves under the tap · [#406](https://github.com/mark-me/mixtape-society/issues/406)
 
 ### 🖼️ v1.1.0 · Browsing & housekeeping {#v110}
 

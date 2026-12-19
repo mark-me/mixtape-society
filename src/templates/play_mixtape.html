@@ -248,12 +248,14 @@
                         </button>
                     </div>
                     {# On a line of its own: it shows, and its label changes, once the page knows what
-                       is kept offline, and next to the play button that would move the play button #}
+                       is kept offline, and next to the play button that would move the play button.
+                       Hidden, it keeps its place, or the tracklist would move down as it shows,
+                       just as a listener taps a track #}
                     <div class="mt-3">
                         <button id="download-mixtape-btn"
                                 class="btn btn-outline-success btn-lg rounded-pill px-4 py-3 shadow"
                                 title="Download all tracks for offline playback"
-                                style="display: none;">
+                                style="visibility: hidden;">
                             <i class="bi bi-download me-2"></i>
                             <span class="btn-text">Download for Offline</span>
                         </button>

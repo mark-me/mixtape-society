@@ -271,8 +271,9 @@ class PWAManager {
     showDownloadButton(state, done = 0, total = 0) {
         const button = document.getElementById('download-mixtape-btn');
         if (!button) return;
+        // Hidden, it keeps its place: the tracklist under it doesn't move as it shows or goes
         if (state === null) {
-            button.style.display = 'none';
+            button.style.visibility = 'hidden';
             return;
         }
         const label = {
@@ -299,7 +300,7 @@ class PWAManager {
             kept: 'All tracks are on this device: the mixtape plays without a connection',
             progress: 'Downloading the tracks',
         }[state];
-        button.style.display = '';
+        button.style.visibility = '';
     }
 
     /**

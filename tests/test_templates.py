@@ -316,6 +316,15 @@ def test_each_button_a_keyboard_shortcut_presses_is_on_the_player(app, mixtape):
     assert "initKeyboardShortcuts();" in (SRC / "static" / "js" / "player" / "index.js").read_text()
 
 
+def test_the_download_button_keeps_its_place_until_it_shows(app, mixtape):
+    # display: none would move the tracklist down as it shows, just as a listener taps a track
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    button = re.search(r'<button id="download-mixtape-btn"[^>]*>', page).group(0)
+    assert 'style="visibility: hidden;"' in button
+
+
 def test_the_player_says_when_the_mixtape_last_changed_in_english(app, mixtape):
     mixtape["updated_at"] = "2026-11-02T14:30:00"
     with app.test_request_context("/play/share/test-tape"):
