@@ -161,6 +161,51 @@ def test_a_cover_that_is_not_a_picture_is_left_out(tmp_path):
     assert json.loads((new.path_mixtapes / "summer.json").read_text())["cover"] is None
 
 
+def _damaged(archive: io.BytesIO, name: str) -> io.BytesIO:
+    """The backup with one file's bytes changed, so its check sum no longer matches."""
+    data = bytearray(archive.getvalue())
+    with zipfile.ZipFile(io.BytesIO(bytes(data))) as z:
+        info = z.getinfo(name)
+    # The file's bytes start after its local header: 30 bytes, its name and its extra field
+    start = info.header_offset + 30 + len(info.filename.encode()) + len(info.extra)
+    data[start] ^= 0xFF
+    return io.BytesIO(bytes(data))
+
+
+@pytest.mark.parametrize("compression", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+def test_a_damaged_mixtape_is_left_out_and_the_rest_restored(tmp_path, compression):
+    new, prefs = _server(tmp_path / "new")
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", compression) as z:
+        z.writestr("backup.json", json.dumps({"format": "mixtape-society-backup", "version": 1}))
+        for slug in ("autumn", "summer"):
+            z.writestr(f"mixtapes/{slug}.json", json.dumps({"title": slug.title(), "tracks": [{"path": "A/01.flac"}]}))
+
+    result = restore_backup(new, prefs, DEFAULTS, _damaged(archive, "mixtapes/autumn.json"), None)
+
+    assert result.invalid == ["mixtapes/autumn.json"]
+    assert result.restored == ["Summer"]
+    assert not (new.path_mixtapes / "autumn.json").exists()
+
+
+def test_a_damaged_cover_is_left_out(tmp_path):
+    new, prefs = _server(tmp_path / "new")
+    mixtape = json.dumps({"title": "Summer", "tracks": [{"path": "A/01.flac"}], "cover": "covers/summer.jpg"})
+    archive = _zip({"mixtapes/summer.json": mixtape, "mixtapes/covers/summer.jpg": _jpeg()})
+
+    result = restore_backup(new, prefs, DEFAULTS, _damaged(archive, "mixtapes/covers/summer.jpg"), None)
+
+    assert result.restored == ["Summer"]
+    assert not (new.path_cover / "summer.jpg").exists()
+
+
+def test_a_backup_with_a_damaged_description_is_refused(tmp_path):
+    new, prefs = _server(tmp_path / "new")
+
+    with pytest.raises(BackupError, match="This backup is damaged"):
+        restore_backup(new, prefs, DEFAULTS, _damaged(_zip({}), "backup.json"), None)
+
+
 @pytest.mark.parametrize(
     ("archive", "message"),
     [
@@ -303,6 +348,22 @@ def test_restoring_a_file_that_is_not_a_backup_says_so(owner):
     )
 
     assert "This file is not a .zip" in response.get_data(as_text=True)
+
+
+def test_restoring_a_damaged_backup_says_what_came_of_it(owner, saved):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("backup.json", json.dumps({"format": "mixtape-society-backup", "version": 1}))
+        z.writestr("mixtapes/damaged-one.json", json.dumps({"title": "Damaged", "tracks": [{"path": "A/01.flac"}]}))
+
+    response = owner.post(
+        "/mixtapes/backup/restore",
+        data={"backup": (_damaged(archive, "mixtapes/damaged-one.json"), "backup.zip")},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert "1 file in the backup could not be read as a mixtape and was left out" in response.get_data(as_text=True)
 
 
 def test_anyone_with_the_link_gets_the_playlist(client, saved):

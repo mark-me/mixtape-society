@@ -86,6 +86,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - In a large library, the editor's search could miss tracks while you typed on: `sec` typed after `se` found less than `sec` typed at once. Each search now looks through the whole library
 - The editor's search found nothing for a name typed without its accents, such as `beyonce` for *Beyoncé*; accents don't count now, and the match is marked
 - The editor's search put artist, album and track names from your music files into the page as HTML: a tag holding HTML, such as `<img src=x onerror=...>`, could run a script in your editor. The names are shown as text now
+- Restoring a backup with a damaged file in it ended in an error page, without saying what had been restored. The damaged file is left out now, and the message counts it with the files that could not be read
 
 #### Casting & Android
 

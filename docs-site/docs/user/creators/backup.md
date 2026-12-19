@@ -29,7 +29,7 @@ On **My Mixtapes**, open the **Backup** menu, choose **Restore backup…**, pick
 
 - **Restored**: the mixtapes that were added
 - **Already here**: mixtapes with the same link as one on this server were left as they are. Restoring never overwrites a mixtape, so it is always safe to try.
-- **Could not be read**: files in the backup that are not a mixtape were left out
+- **Could not be read**: files in the backup that are not a mixtape, or are damaged, were left out. The rest is restored.
 - **Not in this server's music library**: tracks of a restored mixtape that this server does not have (see below)
 
 Your gift preferences come back only if you have not changed them on this server yet.

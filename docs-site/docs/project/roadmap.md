@@ -37,6 +37,7 @@ The fixes for these [known issues](known-issues.md); where it says **Decision**,
 - ✅ Tracks in OGA, MP4 or WMA files play offline, as the others do · [#387](https://github.com/mark-me/mixtape-society/issues/387)
 - ✅ A mixtape without a cover of its own shows the default cover on every page · [#389](https://github.com/mark-me/mixtape-society/issues/389)
 - ✅ A mixtape on an iPhone's home screen gets its cover as the icon, as on Android · [#388](https://github.com/mark-me/mixtape-society/issues/388)
+- ✅ A backup with a damaged file is restored without it, and says so, rather than ending in a server error · [#411](https://github.com/mark-me/mixtape-society/issues/411)
 - ✅ A music file the app may not read is left out of the library, as a folder it may not read is, and the log names it · [#391](https://github.com/mark-me/mixtape-society/issues/391)
 - ✅ The gift's **Save "From" name as default** says what it saves · [#390](https://github.com/mark-me/mixtape-society/issues/390)
 - ✅ Right after a start, the app says indexing is done only once the resync is done · [#397](https://github.com/mark-me/mixtape-society/issues/397)
