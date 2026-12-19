@@ -21,7 +21,8 @@ PUBLIC_PAGES = [
 PUBLIC_FILES = [
     f"/play/share/{SLUG}/playlist.m3u8",
     f"/play/share/{SLUG}/manifest.json",
-    f"/play/share/{SLUG}/apple-touch-icon.png",
+    f"/play/share/{SLUG}/icon-180.png",
+    f"/play/share/{SLUG}/icon-512.png",
     f"/play/share/{SLUG}/offline.json",
     # The QR codes show the title and the cover, which a withdrawn mixtape no longer gives away
     f"/qr/{SLUG}.png",

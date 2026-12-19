@@ -31,8 +31,9 @@ from security import allow_framing
 # The qualities a track can be streamed in; see stream_audio
 QUALITIES = ("high", "medium", "low", "cassette", "original")
 
-# The size iOS asks for a home-screen icon of an iPhone; it scales it down for other devices
-APPLE_TOUCH_ICON_SIZE = 180
+# The sizes of a mixtape's home-screen icon: 180 for iOS (which scales it down for other
+# devices), 192 and 512 for the manifest, as Android asks for them
+ICON_SIZES = (180, 192, 512)
 
 
 def create_play_blueprint(
@@ -493,13 +494,16 @@ def create_play_blueprint(
             abort(404)
         if not _listeners_may_open(mixtape):
             return _not_shared()
-        # Get cover URL or use default icon
-        if mixtape.get("cover"):
-            mime_type = _guess_mime_type(Path(mixtape["cover"]))
-            icon_url = f"/play/covers/{mixtape['cover'].split('/')[-1]}"
-        else:
-            mime_type = _guess_mime_type(Path("/static/icons/icon-512.png"))
-            icon_url = "/static/icons/icon-512.png"
+        # The cover, or the default cover, cut to a square of each size: a cover needn't be
+        # square, and Android stretches or crops an icon that isn't the size it says. Only these,
+        # or Android may pick the app's icon instead.
+        def icon(size: int, purpose: str) -> dict:
+            return {
+                "src": url_for("play.mixtape_icon", slug=slug, size=size),
+                "sizes": f"{size}x{size}",
+                "type": "image/png",
+                "purpose": purpose,
+            }
 
         manifest = {
             "name": mixtape.get("title", "Mixtape"),
@@ -511,26 +515,8 @@ def create_play_blueprint(
             "background_color": "#198754",
             "theme_color": "#198754",
             "orientation": "portrait-primary",
-            "icons": [
-                {
-                    "src": icon_url,
-                    "sizes": "512x512",
-                    "type": mime_type,
-                    "purpose": "any maskable",
-                },
-                {
-                    "src": "/static/icons/icon-192.png",
-                    "sizes": "192x192",
-                    "type": "image/png",
-                    "purpose": "any maskable",
-                },
-                {
-                    "src": "/static/icons/icon-512.png",
-                    "sizes": "512x512",
-                    "type": "image/png",
-                    "purpose": "any maskable",
-                },
-            ],
+            # A cover fills its square, so Android may cut it to its own shape (maskable)
+            "icons": [icon(192, "any"), icon(512, "any"), icon(512, "maskable")],
         }
 
         return Response(
@@ -539,15 +525,18 @@ def create_play_blueprint(
             headers={"Cache-Control": "public, max-age=3600"},
         )
 
-    @play.route("/share/<slug>/apple-touch-icon.png")
-    def apple_touch_icon(slug: str) -> Response:
+    @play.route("/share/<slug>/icon-<int:size>.png")
+    def mixtape_icon(slug: str, size: int) -> Response:
         """
-        The home-screen icon of a mixtape on an iPhone or iPad: its cover, or the default cover
-        without one, cut to a square of APPLE_TOUCH_ICON_SIZE pixels.
+        The home-screen icon of a mixtape: its cover, or the default cover without one, cut to
+        a square of one of ICON_SIZES pixels; another size is not found.
 
-        iOS doesn't read the manifest's icons, and a cover needn't be square; iOS fills a
-        transparent part with black, so the icon is opaque.
+        The player page names the 180-pixel one for iOS, which doesn't read the
+        manifest's icons; the manifest names the others. A cover needn't be square, and iOS
+        fills a transparent part with black, so the icon is an opaque square.
         """
+        if size not in ICON_SIZES:
+            abort(404)
         mixtape = mixtape_manager.get(slug)
         if not mixtape:
             abort(404)
@@ -565,10 +554,10 @@ def create_play_blueprint(
             logger.warning(f"Cover of {slug} could not be read; its icon is the default cover")
             image = Image.open(default_cover)
         with image:
-            square = ImageOps.fit(image.convert("RGB"), (APPLE_TOUCH_ICON_SIZE, APPLE_TOUCH_ICON_SIZE), Image.LANCZOS)
+            square = ImageOps.fit(image.convert("RGB"), (size, size), Image.LANCZOS)
         square.save(icon, format="PNG")
         icon.seek(0)
-        # Short: the owner can change the cover, and iOS fetches the icon when it is added
+        # Short: the owner can change the cover, and a device fetches the icon when it is added
         return send_file(icon, mimetype="image/png", max_age=3600)
 
     @play.route("/covers/<filename>")
