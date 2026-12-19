@@ -68,6 +68,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 #### Editor & search
 
+- A music file the app may not read showed in the search under its file name, without its tags, and didn't play when added to a mixtape. It is left out of the library now, as a folder the app may not read already was, and the log names it
 - In the editor, the track count lost its brackets when you added a track, until the list was drawn again. It keeps them now
 - **Generate Composite** failed with an error when one of the album covers couldn't be read. It leaves that cover out now, and a missing cover no longer leaves an empty square in the grid
 - In the editor's search, a slow answer to what you typed before could replace the results of what you typed after it. The newest search now always shows its own results

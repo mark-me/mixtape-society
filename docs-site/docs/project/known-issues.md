@@ -34,5 +34,4 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| A music file the app may not read is still added to the library, under its file name and without its tags; a folder it may not read is left out. Decided: leave such files out too, and say in the log which file couldn't be read. | Low | Tracks show in the search that don't play when added to a mixtape. | [#391](https://github.com/mark-me/mixtape-society/issues/391) |
 | Right after a start, the app can say that indexing is done while the resync of the music folder hasn't begun: the resync writes its status only once its thread runs. | Low | For a moment the owner sees the library as it was before the app stopped, then the indexing page. | [Gaps](../development/music-collection/loading.md#gaps) · [#397](https://github.com/mark-me/mixtape-society/issues/397) |
