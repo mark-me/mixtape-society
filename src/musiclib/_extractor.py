@@ -722,7 +722,8 @@ class CollectionExtractor:
         This method reads tags and file metadata for the given path and upserts
         a normalized record into the tracks table so the database reflects the
         current state of the file on disk. If the file disappears during
-        processing, it logs a warning and skips indexing; if a database error
+        processing, it logs a warning and skips indexing; a file it may not read is logged and
+        left out, and removed if it was indexed before; if a database error
         occurs, it logs the failure and re-raises the exception.
 
         Args:
@@ -734,6 +735,17 @@ class CollectionExtractor:
         """
         if not path.exists():
             self._logger.warning(f"File no longer exists during indexing: {path}")
+            return
+
+        # A file the app may not read wouldn't play either: it is left out, as a folder the app
+        # may not read is, and so is what was indexed of it before. A file that opens but has
+        # tags that can't be read is kept, under its file name: it plays.
+        try:
+            with open(path, "rb"):
+                pass
+        except OSError as e:
+            self._logger.warning(f"Left out of the library, as it can't be read: {path} ({e.strerror})")
+            conn.execute("DELETE FROM tracks WHERE path = ?", (self._to_relpath(path),))
             return
 
         tag = self._read_tags(path)

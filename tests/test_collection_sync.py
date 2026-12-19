@@ -1,6 +1,7 @@
 """Tests for keeping the collection in step with the music folder: resync, and lost file events."""
 
 import json
+import logging
 import os
 import sqlite3
 import struct
@@ -378,3 +379,53 @@ def test_opening_an_emptied_collection_does_not_wait_for_a_rebuild(indexed_colle
         assert time.monotonic() - started < 3
     finally:
         collection.close()
+
+
+cannot_lock = pytest.mark.skipif(
+    os.name != "posix" or os.geteuid() == 0, reason="needs a file its user cannot read"
+)
+
+
+@cannot_lock
+def test_a_file_it_cannot_read_is_left_out_and_named_in_the_log(tmp_path, caplog):
+    # It wouldn't play: a track in the search that can't be added to a mixtape
+    music = tmp_path / "music"
+    _song(music / "Artist" / "Album" / "01 Song.mp3", "Song")
+    locked = _song(music / "Artist" / "Album" / "02 Locked.mp3", "Locked")
+    locked.chmod(0)
+    collection = CollectionExtractor(music, tmp_path / "data" / "collection.db", logging.getLogger("unreadable"))
+    try:
+        with caplog.at_level(logging.WARNING, logger="unreadable"):
+            collection.rebuild()
+        titles = _titles(collection)
+    finally:
+        locked.chmod(0o644)
+        collection.stop()
+
+    assert set(titles) == {"Artist/Album/01 Song.mp3"}
+    assert any(str(locked) in record.getMessage() for record in caplog.records)
+
+
+@cannot_lock
+def test_a_file_that_can_no_longer_be_read_leaves_the_library_when_it_changes(extractor):
+    song = extractor.music_root / "Artist" / "Album" / "01 Song.mp3"
+    later = time.time() + 10
+    os.utime(song, (later, later))
+    song.chmod(0)
+    try:
+        extractor.resync()
+        titles = _titles(extractor)
+    finally:
+        song.chmod(0o644)
+
+    assert set(titles) == {"Artist/Album/02 Gone.mp3"}
+
+
+def test_a_file_whose_tags_cannot_be_read_is_kept_under_its_name(extractor):
+    # It opens, so it may well play: only the tags are lost
+    broken = extractor.music_root / "Artist" / "Album" / "03 Broken.mp3"
+    broken.write_bytes(b"not an mp3 file at all")
+
+    extractor.resync()
+
+    assert _titles(extractor)["Artist/Album/03 Broken.mp3"] == "03 Broken"

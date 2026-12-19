@@ -16,7 +16,7 @@ The database is `collection.db` in `DATA_ROOT`, in SQLite's WAL mode. It has thr
 - `tracks_fts`: an FTS5 table over `tracks` (tokenizer `unicode61` without diacritics), kept in step by the triggers `tracks_ai`, `tracks_ad` and `tracks_au`.
 - `meta`: the flag `initial_indexing_done`, set once a first rebuild has finished.
 
-The files read are those with the extensions in `SUPPORTED_EXTS`: `.mp3`, `.flac`, `.ogg`, `.oga`, `.m4a`, `.mp4`, `.wav` and `.wma`. Their tags are read with TinyTag. A track without an artist gets its album artist, a track without a title its file name, and what is still missing becomes `Unknown`. A database that SQLite finds malformed when it opens is deleted and made again.
+The files read are those with the extensions in `SUPPORTED_EXTS`: `.mp3`, `.flac`, `.ogg`, `.oga`, `.m4a`, `.mp4`, `.wav` and `.wma`. Their tags are read with TinyTag. A file that can't be opened, such as one the app may not read, is left out with a warning in the log, and its row is deleted if it was indexed before; a file that opens but whose tags can't be read is kept. A track without an artist gets its album artist, a track without a title its file name, and what is still missing becomes `Unknown`. A database that SQLite finds malformed when it opens is deleted and made again.
 
 ## ✍️ One writer {#writer}
 
@@ -43,7 +43,7 @@ When the kernel's inotify queue overflows, events are lost. watchdog drops that 
 
 ## 🧪 Tests {#tests}
 
-`tests/test_collection_sync.py`: resync finding new, changed and removed files, keeping the tracks when the music folder can't be read, one job at a time, the status file after a failed or stopped job, watching files and folders being added, changed, renamed and removed, and the resync after an inotify overflow.
+`tests/test_collection_sync.py`: resync finding new, changed and removed files, keeping the tracks when the music folder can't be read, leaving out a file that can't be read, one job at a time, the status file after a failed or stopped job, watching files and folders being added, changed, renamed and removed, and the resync after an inotify overflow.
 
 ## 🔌 API {#api}
 
