@@ -205,6 +205,46 @@ def test_a_status_left_by_a_stopped_job_is_gone_after_a_restart(indexed_collecti
         collection.close()
 
 
+def test_right_after_a_start_the_app_says_the_resync_runs(indexed_collection, monkeypatch):
+    # Until the job's thread wrote the status, the app said nothing ran and showed the library
+    # as it was before it stopped
+    music, db = indexed_collection
+    go = threading.Event()
+    resync = CollectionExtractor.resync
+
+    def held_back(self):
+        go.wait(timeout=30)
+        resync(self)
+
+    monkeypatch.setattr(CollectionExtractor, "resync", held_back)
+    collection = MusicCollection(music, db)
+    try:
+        status = get_indexing_status(db.parent)
+        assert status is not None and status["status"] == "resyncing"
+        assert collection.is_indexing()
+    finally:
+        go.set()
+    try:
+        assert _wait_for(lambda: get_indexing_status(db.parent) is None, timeout=30)
+        assert not collection.is_indexing()
+    finally:
+        collection.close()
+
+
+def test_a_startup_job_that_fails_before_it_begins_leaves_no_status(indexed_collection, monkeypatch):
+    music, db = indexed_collection
+
+    def broken(self):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(CollectionExtractor, "resync", broken)
+    collection = MusicCollection(music, db)
+    try:
+        assert _wait_for(lambda: get_indexing_status(db.parent) is None, timeout=30)
+    finally:
+        collection.close()
+
+
 def test_files_added_while_the_app_was_not_running_are_found_at_its_start(indexed_collection):
     music, db = indexed_collection
     _song(music / "Artist" / "Album" / "02 New.mp3", "New")

@@ -894,17 +894,21 @@ class CollectionExtractor:
     # === Main operations ===
 
     @contextmanager
-    def _indexing_job(self):
+    def _indexing_job(self, job_type: str):
         """Runs one rebuild or resync at a time, and keeps the status file to the job that runs.
 
         A job that is asked for while another runs waits for it. The job starts from a fresh
         file, so it gets its own start time, and the file is removed when the job fails. A file
         left behind would show the indexing page for good, and make the resync after lost file
-        events wait for a job that no longer runs.
+        events wait for a job that no longer runs. The fresh file replaces the old one in one
+        go: removing it first would leave a moment in which no job seems to run.
+
+        Args:
+            job_type (str): "rebuilding" or "resyncing", as the status file says.
         """
         with self._job_lock:
+            set_indexing_status(self.data_root, job_type, total=-1, current=0, fresh=True)
             self._initial_status_event.set()
-            clear_indexing_status(self.data_root)
             try:
                 yield
             except BaseException:
@@ -924,8 +928,7 @@ class CollectionExtractor:
         self._logger.info("Starting full rebuild")
 
         # Pause file monitoring to prevent race conditions with watcher
-        with self._pause_observer(), self._indexing_job():
-            set_indexing_status(self.data_root, "rebuilding", total=-1, current=0)
+        with self._pause_observer(), self._indexing_job("rebuilding"):
             self._write_queue.put(IndexEvent("CLEAR_DB"))
             self._write_queue.join()
 
@@ -955,8 +958,7 @@ class CollectionExtractor:
 
         # File monitoring keeps running, so a change made while the folder is scanned is not
         # missed; a file it reports that the resync also handles is just indexed twice.
-        with self._indexing_job():
-            set_indexing_status(self.data_root, "resyncing", total=-1, current=0)
+        with self._indexing_job("resyncing"):
 
             with self._db_lock:
                 fs_mtimes, complete = self._scan_filesystem_paths()

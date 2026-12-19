@@ -10,7 +10,7 @@ from common.logging import Logger, NullLogger
 
 from ._extractor import CollectionExtractor
 from .covers import CoverCache
-from .indexing_status import clear_indexing_status, get_indexing_status
+from .indexing_status import clear_indexing_status, get_indexing_status, set_indexing_status
 
 
 class DatabaseCorruptionError(Exception):
@@ -116,6 +116,11 @@ class MusicCollection:
         initial_done = self._extractor.is_initial_indexing_done()
 
         self._background_task_running = True
+        # Written before the thread starts: until the job writes it, the app would say that
+        # nothing runs, and show the library as it was before the app stopped
+        set_indexing_status(
+            self.db_path.parent, "resyncing" if initial_done else "rebuilding", total=-1, current=0, fresh=True
+        )
 
         def task():
             try:
@@ -127,6 +132,8 @@ class MusicCollection:
                 self._logger.debug("Initial indexing completed and marked as done")
             except Exception as e:
                 self._logger.error(f"Startup indexing failed: {e}", exc_info=True)
+                # Also when it failed before the job began, which would leave the file for good
+                clear_indexing_status(self.db_path.parent)
             finally:
                 self._background_task_running = False
 

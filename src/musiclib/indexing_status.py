@@ -9,7 +9,7 @@ from common.logging import Logger, NullLogger
 
 
 def set_indexing_status(
-    data_root: Path | str, status: str, total: int | None, current: int
+    data_root: Path | str, status: str, total: int | None, current: int, fresh: bool = False
 ) -> None:
     """Writes the current indexing status to a JSON file.
 
@@ -20,6 +20,8 @@ def set_indexing_status(
         status (str): The current status string (e.g., 'rebuilding', 'resyncing').
         total (int): The total number of items to process.
         current (int): The number of items processed so far.
+        fresh (bool): Start the job's time now, rather than keep the one in the file. The file
+            is replaced in one go, so there is no moment without one.
 
     Returns:
         None
@@ -31,7 +33,7 @@ def set_indexing_status(
         progress = 0.0
     else:
         progress = _calculate_progress(total, current)
-    started_at = _get_started_at(status_file) or datetime.now(timezone.utc).isoformat()
+    started_at = (None if fresh else _get_started_at(status_file)) or datetime.now(timezone.utc).isoformat()
     data = _build_status_data(status, started_at, total, current, progress)
     _atomic_write_json(status_file, data)
 
