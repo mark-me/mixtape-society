@@ -34,7 +34,7 @@ Searching works in two ways (`search.js`):
 
 ## 💾 Backup and restore {#backup}
 
-`write_backup()` and `restore_backup()` in `src/mixtape_manager/portability.py` do the work. A restore never overwrites a mixtape that is here already, leaves out entries that are no mixtape or name another place, and keeps the gift preferences changed on this server. When the library can be asked, it lists the tracks this server doesn't have; while the library is being indexed it doesn't check them. The outcome travels to the list as a flashed message and is shown above the mixtapes; a backup over 1 GB gets the same message on the list instead of a bare `413`. What the owner does is on [Backup & Export](../../../user/creators/backup.md).
+`write_backup()` and `restore_backup()` in `src/mixtape_manager/portability.py` do the work. A restore never overwrites a mixtape that is here already, leaves out entries that are no mixtape, name another place or are damaged (their check sum doesn't match, or they can't be unpacked), refuses a backup whose `backup.json` is damaged, and keeps the gift preferences changed on this server. When the library can be asked, it lists the tracks this server doesn't have; while the library is being indexed it doesn't check them. The outcome travels to the list as a flashed message and is shown above the mixtapes; a backup over 1 GB gets the same message on the list instead of a bare `413`. What the owner does is on [Backup & Export](../../../user/creators/backup.md).
 
 ## 🧪 Tests {#tests}
 

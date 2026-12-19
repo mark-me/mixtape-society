@@ -10,6 +10,7 @@ import os
 import posixpath
 import re
 import zipfile
+import zlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -156,12 +157,24 @@ def restore_backup(
     return result
 
 
+def _read(archive: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes | None:
+    """A file from the backup, or None when it is damaged: its check sum doesn't match, or it
+    can't be unpacked. Such a file is left out, as one that isn't a mixtape is."""
+    try:
+        return archive.read(info)
+    except (zipfile.BadZipFile, zlib.error, EOFError):
+        return None
+
+
 def _read_manifest(archive: zipfile.ZipFile, entries: dict) -> dict:
     info = entries.get(MANIFEST)
     if info is None or info.file_size > MAX_MIXTAPE_BYTES:
         raise BackupError("This .zip is not a Mixtape Society backup")
+    raw = _read(archive, info)
+    if raw is None:
+        raise BackupError("This backup is damaged")
     try:
-        manifest = json.loads(archive.read(info))
+        manifest = json.loads(raw)
     except ValueError as e:
         raise BackupError("This .zip is not a Mixtape Society backup") from e
     return manifest if isinstance(manifest, dict) else {}
@@ -181,7 +194,10 @@ def _restore_mixtape(
         result.invalid.append(name)
         return
     slug = found.group(1)
-    raw = archive.read(info)
+    raw = _read(archive, info)
+    if raw is None:
+        result.invalid.append(name)
+        return
     try:
         data = json.loads(raw)
     except ValueError:
@@ -233,7 +249,9 @@ def _read_cover(archive: zipfile.ZipFile, entries: dict, slug: str) -> bytes | N
     info = entries.get(f"mixtapes/covers/{slug}.jpg")
     if info is None or info.file_size > MAX_COVER_BYTES:
         return None
-    data = archive.read(info)
+    data = _read(archive, info)
+    if data is None:
+        return None
     try:
         with Image.open(BytesIO(data)) as image:
             image.verify()
@@ -268,8 +286,11 @@ def _restore_preferences(
     if known != default_preferences:
         # Changed on this server: those are kept
         return False
+    raw = _read(archive, info)
+    if raw is None:
+        return False
     try:
-        saved = json.loads(archive.read(info))
+        saved = json.loads(raw)
     except ValueError:
         return False
     if not isinstance(saved, dict):
