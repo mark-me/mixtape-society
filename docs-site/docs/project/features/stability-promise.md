@@ -6,7 +6,7 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | In review | [#381](https://github.com/mark-me/mixtape-society/issues/381) | [What Stays Stable](../../development/stability.md), [Changelog](../changelog.md), [Installation](../../user/creators/installation.md#update) |
+| [v1.0.0](../roadmap.md#v100) | Done: [#408](https://github.com/mark-me/mixtape-society/pull/408) | [#381](https://github.com/mark-me/mixtape-society/issues/381) | [What Stays Stable](../../development/stability.md), [Changelog](../changelog.md), [Installation](../../user/creators/installation.md#update) |
 
 ## Why
 
