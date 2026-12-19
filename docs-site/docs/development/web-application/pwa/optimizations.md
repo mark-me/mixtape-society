@@ -10,7 +10,7 @@ What the player page does for phones and tablets, beyond the service worker and 
 
 ## 📱 On the home screen {#home-screen}
 
-Besides the manifest link, `play_mixtape.html` sets a theme colour (`#198754`), and for iOS the `apple-mobile-web-app-*` tags (full screen when started from the home screen, default status bar, the title "Mixtape Society") and the touch icon: `/play/share/<slug>/apple-touch-icon.png`, which `play.apple_touch_icon` makes from the mixtape's cover, or from `static/images/default_cover.jpg` when it has none or the cover can't be read. iOS doesn't read the manifest's icons, and a cover needn't be square, so the route cuts it to an opaque square of 180 pixels (iOS fills a transparent part with black). The page replaces the `apple_touch_icon` block of `base.html`, so it names only this icon.
+Besides the manifest link, `play_mixtape.html` sets a theme colour (`#198754`), and for iOS the `apple-mobile-web-app-*` tags (full screen when started from the home screen, default status bar, the title "Mixtape Society") and the touch icon, `/play/share/<slug>/icon-180.png`, as iOS doesn't read the manifest's icons. `play.mixtape_icon` makes each icon, at `/play/share/<slug>/icon-<size>.png`, from the mixtape's cover, or from `static/images/default_cover.jpg` when it has none or the cover can't be read. A cover needn't be square, so the route cuts it to an opaque square (iOS fills a transparent part with black) of one of `ICON_SIZES`: 180 for iOS, 192 and 512 for the manifest. Another size is not found, so a request can't have the server draw an image of any size. The page replaces the `apple_touch_icon` block of `base.html`, so it names only this icon.
 
 ## 🔒 Lock screen and screen {#lock-screen}
 

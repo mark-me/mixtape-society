@@ -74,7 +74,7 @@
 
 {% block apple_touch_icon %}
     <!-- iOS doesn't read the manifest's icons: the mixtape's cover, cut to a square -->
-    <link rel="apple-touch-icon" href="{{ url_for('play.apple_touch_icon', slug=mixtape.slug) }}">
+    <link rel="apple-touch-icon" href="{{ url_for('play.mixtape_icon', slug=mixtape.slug, size=180) }}">
 {% endblock %}
 
 {% block extra_css %}

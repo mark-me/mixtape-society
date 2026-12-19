@@ -1,4 +1,4 @@
-"""A mixtape on an iPhone's home screen gets its cover as the icon, as on Android."""
+"""A mixtape on the home screen gets its cover as the icon, on iOS and on Android."""
 
 import json
 import os
@@ -11,7 +11,7 @@ from PIL import Image
 
 MUSIC = Path(os.environ["MUSIC_ROOT"])
 SLUG = "icon-test"
-ICON = f"/play/share/{SLUG}/apple-touch-icon.png"
+ICON = f"/play/share/{SLUG}/icon-180.png"
 
 
 @pytest.fixture
@@ -49,8 +49,8 @@ def _image(size: tuple[int, int], colour: str) -> bytes:
     return out.getvalue()
 
 
-def _icon(client) -> Image.Image:
-    response = client.get(ICON)
+def _icon(client, url: str = ICON) -> Image.Image:
+    response = client.get(url)
     assert response.status_code == 200
     assert response.mimetype == "image/png"
     return Image.open(BytesIO(response.data))
@@ -103,7 +103,7 @@ def test_the_icon_is_opaque(client, save):
 
 
 def test_a_mixtape_that_is_not_there_has_no_icon(client):
-    assert client.get("/play/share/not-there/apple-touch-icon.png").status_code == 404
+    assert client.get("/play/share/not-there/icon-180.png").status_code == 404
 
 
 def test_the_player_names_the_mixtapes_icon_for_ios(client, save):
@@ -112,3 +112,35 @@ def test_the_player_names_the_mixtapes_icon_for_ios(client, save):
     page = client.get(f"/play/share/{SLUG}").get_data(as_text=True)
 
     assert re.findall(r'<link rel="apple-touch-icon" href="([^"]*)"', page) == [ICON]
+
+
+@pytest.mark.parametrize("size", [180, 192, 512])
+def test_the_icon_comes_in_the_sizes_ios_and_android_ask_for(client, save, size):
+    save(_image((1200, 800), "white"))
+
+    assert _icon(client, f"/play/share/{SLUG}/icon-{size}.png").size == (size, size)
+
+
+def test_no_icon_comes_in_another_size(client, save):
+    # Each is made when asked for: any size would let a request make the server draw any image
+    save(None)
+
+    assert client.get(f"/play/share/{SLUG}/icon-5000.png").status_code == 404
+
+
+@pytest.mark.parametrize("cover", [b"cover", None])
+def test_the_manifest_names_only_the_mixtapes_own_square_icons(client, save, cover):
+    # A cover named as it is needn't be the square it says; the app's icon would be picked
+    # over it, and a mixtape without a cover would look like the app
+    save(_image((1200, 800), "white") if cover else None)
+
+    icons = client.get(f"/play/share/{SLUG}/manifest.json").get_json()["icons"]
+
+    assert {(icon["src"], icon["sizes"], icon["type"]) for icon in icons} == {
+        (f"/play/share/{SLUG}/icon-192.png", "192x192", "image/png"),
+        (f"/play/share/{SLUG}/icon-512.png", "512x512", "image/png"),
+    }
+    for icon in icons:
+        size = int(icon["sizes"].split("x")[0])
+        assert _icon(client, icon["src"]).size == (size, size)
+    assert {icon["purpose"] for icon in icons} == {"any", "maskable"}

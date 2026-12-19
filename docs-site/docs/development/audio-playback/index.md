@@ -18,7 +18,7 @@ How a mixtape gets from the server to a listener's ears, and which page describe
 | `GET /play/share/<slug>/playlist.m3u8` | The mixtape as an M3U playlist | [Sharing](../mixtape-system/sharing.md#routes) |
 | `GET /play/share/<slug>/offline.json` | What to download to play the mixtape offline | [PWA](../web-application/pwa/index.md#download) |
 | `GET /play/share/<slug>/manifest.json` | The page's web app manifest, with the mixtape's title and cover | [PWA](../web-application/pwa/index.md) |
-| `GET /play/share/<slug>/apple-touch-icon.png` | The mixtape's home-screen icon on iOS: its cover in a square of 180 pixels | [PWA](../web-application/pwa/optimizations.md#home-screen) |
+| `GET /play/share/<slug>/icon-<size>.png` | The mixtape's home-screen icon: its cover in a square of 180 (iOS), 192 or 512 pixels (the manifest) | [PWA](../web-application/pwa/optimizations.md#home-screen) |
 | `GET /play/covers/<file>` | A mixtape's own cover, from `DATA_ROOT/mixtapes/covers` | [Mixtape Manager](../mixtape-system/manager-backend.md) |
 | `GET /play/admin/cache/stats`, `POST /play/admin/cache/clear` | The size of the audio cache, and clearing it; owner only | [Quality & Caching](backend/quality-caching.md#admin-endpoints) |
 

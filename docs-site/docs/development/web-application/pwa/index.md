@@ -31,7 +31,7 @@ A new worker activates as soon as it is installed (`skipWaiting`, `clients.claim
 
 ## 📱 The manifest {#manifest}
 
-`play.mixtape_manifest` makes a manifest for each mixtape at `/play/share/<slug>/manifest.json`, so each can be installed as its own app: the title as name (12 characters as short name), the share page as start address, `/play/` as scope, `standalone` display, the theme colour `#198754`, and the mixtape's cover with the app icons as icons. It answers `410` for a mixtape that isn't shared (see [Sharing](../../mixtape-system/sharing.md#routes)).
+`play.mixtape_manifest` makes a manifest for each mixtape at `/play/share/<slug>/manifest.json`, so each can be installed as its own app: the title as name (12 characters as short name), the share page as start address, `/play/` as scope, `standalone` display, the theme colour `#198754`, and as icons only the mixtape's own, at `/play/share/<slug>/icon-192.png` and `icon-512.png` (the 512 one also as `maskable`, as a cover fills its square). With the app's icons listed too, Android may pick one of those. See [the icons](optimizations.md#home-screen). It answers `410` for a mixtape that isn't shared (see [Sharing](../../mixtape-system/sharing.md#routes)).
 
 `PWAManager` leaves the browser's own install prompt (`beforeinstallprompt`) alone, and shows a toast when the app has been installed (`appinstalled`).
 

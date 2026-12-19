@@ -95,6 +95,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Tracks in OGA, MP4 or WMA files didn't play offline: the player neither kept them when they were played nor played them from what **Download for offline** kept, while it said **Available offline**. They are kept and play offline now, as tracks in the other formats
 - Seeking in a track downloaded for offline listening could fail in a browser that asked for a part ending past the file, or for the last bytes of the track. The player now answers those parts as the server does
+- A mixtape installed on Android got its cover as an icon as it was, said to be a 512-pixel square though a cover needn't be square or that size, and a mixtape without a cover got the app's icon. It gets its cover cut to a square of each size Android asks for now, and the default cover without one
 - A mixtape added to the home screen of an iPhone or iPad got the app's icon, so several mixtapes there could be told apart only by name. It gets its cover now, as on Android, cut to a square; a mixtape without a cover gets the default cover
 - The player held back the browser's own offer to install a mixtape as an app, to show a button of its own that no page had. The browser may offer it again now; installing from the browser's menu works as before
 
