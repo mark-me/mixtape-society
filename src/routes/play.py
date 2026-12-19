@@ -568,12 +568,18 @@ def create_play_blueprint(
         """
         Serves a cover image file from the covers directory.
 
+        A mixtape's cover is `<slug>.jpg`. Like the mixtape's other files, it answers 410 to a
+        listener once the mixtape is no longer shared; the owner still gets it.
+
         Args:
             filename: The name of the cover image file to serve.
 
         Returns:
             Response: The Flask response object containing the requested file.
         """
+        mixtape = mixtape_manager.get(Path(filename).stem)
+        if mixtape and not _listeners_may_open(mixtape):
+            return _not_shared()
         return send_from_directory(current_app.config["COVER_DIR"], filename)
 
     # Admin/utility endpoints for cache management

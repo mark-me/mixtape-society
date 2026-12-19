@@ -71,6 +71,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - A gift page showed the liner notes as written, with the Markdown marks and the track references such as `#3`; it shows them as the player does now
 - A gift QR code saved with **Download QR** opened the gift without the names and the note; it opens the gift as you made it now, as the code in the dialog and the copied link already did
 - A QR code link with a `size` that is no whole number, such as `?size=abc`, gave a server error; it gives the code in its usual size now
+- The cover of a mixtape you stopped sharing could still be fetched without a login, as a picture and as the share picture, though its QR code and icon no longer could. It answers that the mixtape is no longer shared now
 
 #### Editor & search
 

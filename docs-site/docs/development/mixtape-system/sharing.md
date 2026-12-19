@@ -53,6 +53,7 @@ A mixtape shared until a time stops being shared when that time passes, without 
 | `GET /play/share/<slug>/manifest.json` | anyone | The page's web app manifest; 410 when it isn't shared |
 | `GET /play/share/<slug>/icon-<size>.png` | anyone | The home-screen icon, made from the cover; 410 when it isn't shared |
 | `GET /qr/<slug>.png`, `GET /qr/<slug>/download` | anyone | The QR code of the share or gift link, for the share dialog; 410 when it isn't shared, as the picture shows the title and, for the download, the cover. Sent with `Cache-Control: private`, as the owner gets the codes of mixtapes that aren't shared |
+| `GET /play/covers/<slug>.jpg`, `GET /og/cover/<slug>.jpg` | anyone | The mixtape's cover, and the share picture made from it; 410 when it isn't shared |
 | `GET /play/<path>` | anyone | Streams a track. Without a login, only a track of a mixtape that is shared now; any other file answers 404, as one that doesn't exist |
 
 The owner, logged in, can always open the pages, the playlist, the manifest and the QR codes. The player page then shows a note that only the owner can play it, with the reason.
