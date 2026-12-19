@@ -55,7 +55,7 @@ Once a track plays, the player bar appears at the bottom of the screen. The [Pla
 
 ## 📱 On the home screen
 
-You can put the mixtape on your phone's home screen, so you don't have to find the link again. On Android, its cover is the icon.
+You can put the mixtape on your phone's home screen, so you don't have to find the link again. Its cover is the icon, on Android and on an iPhone or iPad; a mixtape without a cover gets the app's cassette.
 
 - **iPhone and iPad**, in Safari: tap the share button, then **Add to Home Screen**.
 - **Android**, in Chrome: tap the menu (three dots), then **Add to Home screen** or **Install app**.

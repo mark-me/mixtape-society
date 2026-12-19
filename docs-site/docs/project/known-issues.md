@@ -28,7 +28,7 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
-| On an iPhone or iPad, a mixtape added to the home screen gets the app's icon, not its cover: the player page names a fixed icon for iOS, while Android takes the cover from the mixtape's manifest. Decided: the cover on iOS too, and the default cover when there is none. | Low | A listener with several mixtapes on an iPhone's home screen can tell them apart only by name. | [#388](https://github.com/mark-me/mixtape-society/issues/388) |
+| A mixtape's manifest names its cover as a 512-pixel square icon, though a cover needn't be square or that size, and a mixtape without a cover gets the app's icon, not the default cover. | Low | On Android, a mixtape on the home screen may get a stretched or badly cut icon, and one without a cover looks like the app itself. | [Home screen](../development/web-application/pwa/optimizations.md#home-screen) · [#401](https://github.com/mark-me/mixtape-society/issues/401) |
 
 ## ⚙️ Running and developing the app {#running}
 

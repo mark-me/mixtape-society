@@ -70,7 +70,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Mixtape Society">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+{% endblock %}
+
+{% block apple_touch_icon %}
+    <!-- iOS doesn't read the manifest's icons: the mixtape's cover, cut to a square -->
+    <link rel="apple-touch-icon" href="{{ url_for('play.apple_touch_icon', slug=mixtape.slug) }}">
 {% endblock %}
 
 {% block extra_css %}
