@@ -469,3 +469,46 @@ def test_a_file_whose_tags_cannot_be_read_is_kept_under_its_name(extractor):
     extractor.resync()
 
     assert _titles(extractor)["Artist/Album/03 Broken.mp3"] == "03 Broken"
+
+
+# The layout of the library database: a version that changes it makes the database again from
+# the music, so an update needs no Reset Database of the owner's
+
+
+def _user_version(db: Path) -> int:
+    with sqlite3.connect(db) as conn:
+        return conn.execute("PRAGMA user_version").fetchone()[0]
+
+
+def test_a_new_library_database_has_the_layout_of_this_version(extractor):
+    assert _user_version(extractor.db_path) == _extractor.SCHEMA_VERSION
+
+
+def test_a_library_database_from_before_the_layout_was_kept_is_kept(extractor):
+    # Every install before 1.0 has one: an update must not index the whole music folder again
+    extractor.stop()
+    with sqlite3.connect(extractor.db_path) as conn:
+        conn.execute("PRAGMA user_version = 0")
+
+    reopened = CollectionExtractor(extractor.music_root, extractor.db_path)
+    try:
+        assert len(_titles(reopened)) == 2
+        assert reopened.is_initial_indexing_done()
+        assert _user_version(reopened.db_path) == _extractor.SCHEMA_VERSION
+    finally:
+        reopened.stop()
+
+
+def test_a_library_database_of_another_layout_is_made_again(extractor):
+    extractor.stop()
+    with sqlite3.connect(extractor.db_path) as conn:
+        conn.execute(f"PRAGMA user_version = {_extractor.SCHEMA_VERSION + 1}")
+
+    reopened = CollectionExtractor(extractor.music_root, extractor.db_path)
+    try:
+        assert _titles(reopened) == {}
+        # So the app indexes the music folder from scratch at its start
+        assert not reopened.is_initial_indexing_done()
+        assert _user_version(reopened.db_path) == _extractor.SCHEMA_VERSION
+    finally:
+        reopened.stop()

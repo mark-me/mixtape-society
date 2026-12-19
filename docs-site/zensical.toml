@@ -43,6 +43,7 @@ nav = [
     { "Project Overview" = "development/intro.md" },
     { "Docker Image" = "development/deployment.md" },
     { "Configuration" = "development/configuration.md" },
+    { "What Stays Stable" = "development/stability.md" },
     { "Music Collection" = [
       { "Overview" = "development/music-collection/index.md" },
       { "Reading Library" = "development/music-collection/reading.md" },
