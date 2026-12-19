@@ -17,6 +17,7 @@ from flask import (
     send_from_directory,
     url_for,
 )
+from PIL import Image, ImageOps
 
 from audio_cache import AudioCache, QualityLevel
 from auth import check_auth, require_auth
@@ -29,6 +30,9 @@ from security import allow_framing
 
 # The qualities a track can be streamed in; see stream_audio
 QUALITIES = ("high", "medium", "low", "cassette", "original")
+
+# The size iOS asks for a home-screen icon of an iPhone; it scales it down for other devices
+APPLE_TOUCH_ICON_SIZE = 180
 
 
 def create_play_blueprint(
@@ -534,6 +538,38 @@ def create_play_blueprint(
             mimetype="application/manifest+json",
             headers={"Cache-Control": "public, max-age=3600"},
         )
+
+    @play.route("/share/<slug>/apple-touch-icon.png")
+    def apple_touch_icon(slug: str) -> Response:
+        """
+        The home-screen icon of a mixtape on an iPhone or iPad: its cover, or the default cover
+        without one, cut to a square of APPLE_TOUCH_ICON_SIZE pixels.
+
+        iOS doesn't read the manifest's icons, and a cover needn't be square; iOS fills a
+        transparent part with black, so the icon is opaque.
+        """
+        mixtape = mixtape_manager.get(slug)
+        if not mixtape:
+            abort(404)
+        if not _listeners_may_open(mixtape):
+            return _not_shared()
+
+        default_cover = Path(current_app.static_folder) / "images" / "default_cover.jpg"
+        cover = None
+        if mixtape.get("cover"):
+            cover = Path(current_app.config["COVER_DIR"]) / Path(mixtape["cover"]).name
+        icon = BytesIO()
+        try:
+            image = Image.open(cover if cover and cover.is_file() else default_cover)
+        except (OSError, Image.UnidentifiedImageError):
+            logger.warning(f"Cover of {slug} could not be read; its icon is the default cover")
+            image = Image.open(default_cover)
+        with image:
+            square = ImageOps.fit(image.convert("RGB"), (APPLE_TOUCH_ICON_SIZE, APPLE_TOUCH_ICON_SIZE), Image.LANCZOS)
+        square.save(icon, format="PNG")
+        icon.seek(0)
+        # Short: the owner can change the cover, and iOS fetches the icon when it is added
+        return send_file(icon, mimetype="image/png", max_age=3600)
 
     @play.route("/covers/<filename>")
     def serve_cover(filename: str) -> Response:

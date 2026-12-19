@@ -24,12 +24,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../development/device-integration/chromecast/index.md#gaps), [#386](https://github.com/mark-me/mixtape-society/issues/386) |
 
-## 📲 Offline and the installed app {#offline}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| On an iPhone or iPad, a mixtape added to the home screen gets the app's icon, not its cover: the player page names a fixed icon for iOS, while Android takes the cover from the mixtape's manifest. Decided: the cover on iOS too, and the default cover when there is none. | Low | A listener with several mixtapes on an iPhone's home screen can tell them apart only by name. | [#388](https://github.com/mark-me/mixtape-society/issues/388) |
-
 ## ⚙️ Running and developing the app {#running}
 
 | Issue | Risk | Impact | More |

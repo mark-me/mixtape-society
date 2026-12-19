@@ -10,7 +10,7 @@ What the player page does for phones and tablets, beyond the service worker and 
 
 ## 📱 On the home screen {#home-screen}
 
-Besides the manifest link, `play_mixtape.html` sets a theme colour (`#198754`), and for iOS the `apple-mobile-web-app-*` tags (full screen when started from the home screen, default status bar, the title "Mixtape Society") and `static/icons/icon-192.png` as the touch icon.
+Besides the manifest link, `play_mixtape.html` sets a theme colour (`#198754`), and for iOS the `apple-mobile-web-app-*` tags (full screen when started from the home screen, default status bar, the title "Mixtape Society") and the touch icon: `/play/share/<slug>/apple-touch-icon.png`, which `play.apple_touch_icon` makes from the mixtape's cover, or from `static/images/default_cover.jpg` when it has none or the cover can't be read. iOS doesn't read the manifest's icons, and a cover needn't be square, so the route cuts it to an opaque square of 180 pixels (iOS fills a transparent part with black). The page replaces the `apple_touch_icon` block of `base.html`, so it names only this icon.
 
 ## 🔒 Lock screen and screen {#lock-screen}
 
