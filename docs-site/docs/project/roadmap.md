@@ -40,6 +40,7 @@ The fixes for these [known issues](known-issues.md); where it says **Decision**,
 - A music file the app may not read is left out of the library, as a folder it may not read is, and the log names it · [#391](https://github.com/mark-me/mixtape-society/issues/391)
 - ✅ The gift's **Save "From" name as default** says what it saves · [#390](https://github.com/mark-me/mixtape-society/issues/390)
 - Right after a start, the app says indexing is done only once the resync is done · [#397](https://github.com/mark-me/mixtape-society/issues/397)
+- A mixtape installed on Android gets its cover as a square icon, and the default cover without one · [#401](https://github.com/mark-me/mixtape-society/issues/401)
 
 ### 🖼️ v1.1.0 · Browsing & housekeeping {#v110}
 
