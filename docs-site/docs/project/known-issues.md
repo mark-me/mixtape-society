@@ -30,12 +30,6 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | ----- | ---- | ------ | ---- |
 | On an iPhone or iPad, a mixtape added to the home screen gets the app's icon, not its cover: the player page names a fixed icon for iOS, while Android takes the cover from the mixtape's manifest. Decided: the cover on iOS too, and the default cover when there is none. | Low | A listener with several mixtapes on an iPhone's home screen can tell them apart only by name. | [#388](https://github.com/mark-me/mixtape-society/issues/388) |
 
-## ✏️ Making mixtapes {#editor}
-
-| Issue | Risk | Impact | More |
-| ----- | ---- | ------ | ---- |
-| The gift's **Save "From" name as default** also saves the unwrap style you chose, which its label doesn't say. | Low | The next gift starts with that style, also when you only meant to save your name. | [#390](https://github.com/mark-me/mixtape-society/issues/390) |
-
 ## ⚙️ Running and developing the app {#running}
 
 | Issue | Risk | Impact | More |

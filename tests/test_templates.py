@@ -216,6 +216,12 @@ def test_the_mixtapes_page_links_to_the_editor(owner):
     assert 'href="/editor/"' in page
 
 
+def test_the_gift_defaults_checkbox_says_it_saves_the_style_too(owner):
+    # saveGiftPreferences() in qrShare.js sends creator_name and default_unwrap_style
+    page = owner.get("/mixtapes/").get_data(as_text=True)
+    assert 'Save "From" name and style as default' in page
+
+
 def _preloaded(page: str) -> dict:
     block = re.search(r'<script type="application/json" id="preloaded-mixtape">(.*?)</script>', page, re.S)
     assert block, "No preloaded mixtape on the page"
