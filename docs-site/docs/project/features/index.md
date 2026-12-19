@@ -37,7 +37,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.0.0 | [Take a link back](share-withdraw.md) | Done | [#378](https://github.com/mark-me/mixtape-society/issues/378) |
 | v1.0.0 | [The phone's share menu](web-share.md) | Done | [#379](https://github.com/mark-me/mixtape-society/issues/379) |
 | v1.0.0 | [A mixtape on another website](embed.md) | Done | [#380](https://github.com/mark-me/mixtape-society/issues/380) |
-| v1.0.0 | [What stays stable](stability-promise.md) | In progress | [#381](https://github.com/mark-me/mixtape-society/issues/381) |
+| v1.0.0 | [What stays stable](stability-promise.md) | In review | [#381](https://github.com/mark-me/mixtape-society/issues/381) |
 | v1.1.0 | [Smaller covers on My Mixtapes](browse-covers.md) | Planned | [#382](https://github.com/mark-me/mixtape-society/issues/382) |
 | v1.1.0 | [A random mixtape](random-mixtape.md) | Planned | [#383](https://github.com/mark-me/mixtape-society/issues/383) |
 | v1.1.0 | [The most recently added tracks](recently-added.md) | Planned | [#384](https://github.com/mark-me/mixtape-society/issues/384) |

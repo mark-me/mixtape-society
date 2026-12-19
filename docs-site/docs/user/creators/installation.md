@@ -158,7 +158,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your data stays in the data folder. Read the [changelog](../../project/changelog.md) for what changed.
+Your data stays in the data folder. Read the [changelog](../../project/changelog.md) for what changed. From version 1.0 on, an update keeps the links you gave away, your mixtapes and backups, and your settings working: [What Stays Stable](../../development/stability.md) lists them.
 
 !!! warning "Upgrading from an image that ran as root"
     The container now runs as user `1000`, with a read-only file system apart from the data folder. Data written by an older image belongs to root, and the app won't start until you hand it over, once:

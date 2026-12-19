@@ -121,6 +121,12 @@ def checkpoint_wal(conn: sqlite3.Connection, mode: str = "PASSIVE") -> None:
 # Schema definitions (as constants for safety)
 # =========================
 
+# The layout of the library database, kept in its PRAGMA user_version. Raise it with any
+# change to the tables, indexes or triggers below: a database of another layout is made again
+# from the music when the app opens it, so an update needs no step of the owner's. A database
+# from before the version was kept has 0, and the layout of version 1.
+SCHEMA_VERSION = 1
+
 # These are hardcoded strings, not user input, so they're safe
 SCHEMA_TRACKS_TABLE = """
     CREATE TABLE IF NOT EXISTS tracks (
@@ -315,14 +321,38 @@ class CollectionExtractor:
     # === Database setup ===
 
     def _init_db(self) -> None:
-        """Initializes the SQLite database schema for music tracks and full-text search."""
+        """Initializes the SQLite database schema for music tracks and full-text search.
+
+        A database of another layout than SCHEMA_VERSION is deleted first, so it is made again
+        and the startup job indexes the music folder from scratch: it holds nothing that isn't
+        in the music.
+        """
+        found = self._schema_version()
+        if found is not None and found != SCHEMA_VERSION:
+            self._logger.warning(
+                f"The library database has layout {found}, this version uses {SCHEMA_VERSION}: "
+                f"it is made again from the music folder"
+            )
+            self._delete_database_files()
         with self._get_write_conn() as conn:
             self._create_tracks_table(conn)
             self._create_indexes(conn)
             self._create_fts_table(conn)
             self._create_triggers(conn)
             self._create_meta_table(conn)
+            # PRAGMA takes no parameters; SCHEMA_VERSION is a constant int
+            conn.execute(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
             conn.commit()
+
+    def _schema_version(self) -> int | None:
+        """The layout of the library database as it is on disk, or None when it has no tables yet."""
+        if not self.db_path.exists():
+            return None
+        with self._get_write_conn() as conn:
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tracks'").fetchone() is None:
+                return None
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+        return version or 1  # From before the version was kept: the layout of version 1
 
     def _delete_database_files(self) -> None:
         """Deletes corrupted database files."""

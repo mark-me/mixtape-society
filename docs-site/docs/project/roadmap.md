@@ -30,7 +30,7 @@ The promise ([design](features/stability-promise.md), [#381](https://github.com/
 
 - ✅ [A test](contributing.md#-testing) that upgrades the data of every release from v0.11.0 on (mixtapes, covers, preferences, a backup) and checks that every mixtape still opens and plays; a change to how a mixtape is stored comes with a migration
 - ✅ The guides describe what the app does, and nothing it doesn't: every promised feature checked against the app
-- A page for developers and self-hosters on what stays stable: the share and play URLs, the mixtape and backup formats, the environment variables and the folders in `DATA_ROOT`. These change only in a new major version
+- ✅ [A page](../development/stability.md) for developers and self-hosters on what stays stable: the share and play URLs, the mixtape and backup formats, the environment variables and the folders in `DATA_ROOT`. These change only in a new major version
 
 The fixes for these [known issues](known-issues.md); where it says **Decision**, the choice comes first:
 

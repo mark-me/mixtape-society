@@ -14,6 +14,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 ### ✨ Added
 
+- A page on [what stays stable](../development/stability.md) from version 1.0 on: the links listeners get, the mixtape files and backups, the settings and the data folder. These change only in a new major version, with update notes
+
+- When a version changes the layout of the library database, the app makes it again from the music folder at its start, so an update needs no **Reset Database**
+
 - Put a mixtape on your own website or blog: the **Embed** tab in the share dialog gives the code for a small player, with the cover, the tracklist and play controls, and a preview of it. It plays while the mixtape is shared
 
 - **Share…** in the share dialog opens the phone's own share menu, so you can send the link or a gift link straight to a chat app, a message or an email. It shows on phones and other devices with such a menu; **Copy Link** stays
