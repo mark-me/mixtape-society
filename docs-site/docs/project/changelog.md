@@ -61,6 +61,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - A listener who had opened a gift link before kept seeing that gift page as it was then, also after you changed the mixtape or stopped sharing it. A gift page now comes from the server whenever it can be reached, and shows offline only when it can't
 - An elegant gift for a mixtape without a cover tried to load a picture from another website; it shows the default cover now
 - The QR code of a mixtape that is no longer shared could still be fetched without a login, with its title and cover; like the mixtape's other files, it now answers that the mixtape is no longer shared
+- The gift's **Save "From" name as default** also saved the unwrap style you chose, which its label didn't say. It is called **Save "From" name and style as default** now
 - A gift page showed the liner notes as written, with the Markdown marks and the track references such as `#3`; it shows them as the player does now
 - A gift QR code saved with **Download QR** opened the gift without the names and the note; it opens the gift as you made it now, as the code in the dialog and the copied link already did
 - A QR code link with a `size` that is no whole number, such as `?size=abc`, gave a server error; it gives the code in its usual size now

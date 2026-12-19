@@ -58,7 +58,7 @@ A gift link opens a page that unwraps the mixtape first, with your name, theirs 
 5. Click **Generate Gift QR**.
 6. Click **Copy Link** or, on a phone, **Share…** to send the link, or **Download QR** to print the code.
 
-**Save "From" name as default** fills in your name, and picks the style you chose, for the next gift. **Edit gift settings** goes back to the form.
+**Save "From" name and style as default** fills in your name, and picks the style you chose, for the next gift. **Edit gift settings** goes back to the form.
 
 The two styles:
 

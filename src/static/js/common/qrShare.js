@@ -495,7 +495,7 @@ async function generateGiftQR() {
     giftSettings.gift_note = noteInput ? noteInput.value.trim() : '';
     giftSettings.unwrap_style = style;
     
-    // Save defaults if requested (only save creator name, not receiver/note)
+    // Save defaults if requested: the creator name and the unwrap style, not the receiver or the note
     if (saveDefaultsCheckbox && saveDefaultsCheckbox.checked) {
         await saveGiftPreferences();
         saveDefaultsCheckbox.checked = false; // Reset checkbox
