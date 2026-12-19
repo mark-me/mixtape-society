@@ -24,7 +24,7 @@ Each mixtape is a JSON file `<slug>.json` in `MIXTAPE_DIR` (`DATA_ROOT/mixtapes`
 
 The slug is made from the title when the mixtape is first saved: lower case, spaces and underscores as `-`, and every character but `a`–`z`, `0`–`9` and `-` left out, so a title in another script gives `untitled`. A slug already taken gets `-1`, `-2` and so on. The slug stays the same when the title changes later.
 
-A slug can come from a request, such as the slug the editor sends with a save. Every file is therefore found through `_file_in()`, which resolves it with `realpath` and only takes a file right in the mixtapes folder or its covers folder. A slug that would lead elsewhere reads as no such mixtape.
+A slug can come from a request, such as the slug the editor sends with a save. Every file is therefore found through `_file_in()`, which resolves it with `realpath` and only takes a file right in the mixtapes folder or its covers folder. A slug that would lead elsewhere reads as no such mixtape, and so does one no file can have: with a null byte, or a name over 255 bytes (`MAX_FILE_NAME_BYTES`). Every route that takes a slug then answers 404, rather than failing on the file system.
 
 ## 💾 Saving {#saving}
 

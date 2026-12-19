@@ -200,6 +200,9 @@ def create_play_blueprint(
         """
         # realpath follows '..' and links before the check, so neither can lead outside. The
         # file is only used inside the check: CodeQL does not know that abort() always raises.
+        # No file has a null byte in its name, and realpath refuses one.
+        if "\0" in file_path:
+            abort(404)
         path_music = os.path.realpath(current_app.config["MUSIC_ROOT"])
         full_path = os.path.realpath(os.path.join(path_music, file_path))
         if full_path.startswith(os.path.join(path_music, "")):

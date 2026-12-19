@@ -344,7 +344,12 @@ def _validate_cover_path(cover_path: Path) -> None:
     Raises:
         Aborts with a 404 error if the file is not found.
     """
-    if not cover_path.is_file():
+    # A name no file can have (too long, or with a null byte) can't be looked up: not found
+    try:
+        found = cover_path.is_file()
+    except (OSError, ValueError):
+        found = False
+    if not found:
         abort(404, description="Cover image not found")
 
 
