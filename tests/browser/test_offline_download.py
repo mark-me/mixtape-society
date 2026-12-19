@@ -62,3 +62,21 @@ def test_the_play_button_stays_where_it_is_when_the_download_button_shows(page: 
     expect(page.locator("#download-mixtape-btn")).to_be_visible(timeout=15_000)
 
     assert play.bounding_box() == before
+
+
+def test_the_tracklist_stays_where_it_is_as_the_download_button_shows_or_goes(page: Page, app_url: str):
+    # It shows once the page knows what is kept offline, after the tracks can be played: a
+    # tracklist moving down then made a tap land on the heading above the track (#406)
+    open_player(page, f"{app_url}/play/share/{SLUG}")
+    button = page.locator("#download-mixtape-btn")
+    expect(button).to_have_attribute("data-state", "download", timeout=15_000)
+    track = page.locator('.track-item[data-title="First"]')
+    shown = track.bounding_box()
+
+    page.evaluate("() => window.pwaManager.showDownloadButton(null)")
+    expect(button).to_be_hidden()
+    assert track.bounding_box() == shown
+
+    page.evaluate("() => window.pwaManager.showDownloadButton('download')")
+    expect(button).to_be_visible()
+    assert track.bounding_box() == shown

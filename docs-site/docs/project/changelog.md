@@ -44,6 +44,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 #### Player
 
 - A listener who had opened a mixtape before kept seeing its old cover after you changed it. The player now asks the server for the cover whenever it can be reached
+- The tracklist moved down when **Download for offline** appeared, just after the page opened, so a tap on a track at that moment could land on the heading above it and do nothing. The button keeps its place now, also while it is hidden
 - **Play mixtape** moved aside when **Download for offline** appeared next to it, just after the page opened, so a click at that moment could miss it. The download button has a line of its own now
 - A message asked for just as another closed could stay on screen for good, and a message pushed aside by an app message (such as "back online") was lost. Each message now goes away in its time, and one pushed aside shows again afterwards
 - Cancelling the sleep timer while it waited for the track to end didn't hold: the music still stopped at the end of the track. It plays on now, also when you set a new time instead
