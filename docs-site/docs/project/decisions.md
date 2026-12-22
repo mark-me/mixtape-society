@@ -141,3 +141,13 @@ A decision that a test checks names the test. The others are checked when a chan
 **Why:** It makes a one-person project go further, and a person stays responsible for what goes in.
 
 **Rules out:** changes that reach `master` other than through a pull request the owner merges.
+
+### D15 · Images for releases and the test branch; `latest` is the newest release {#d15}
+
+**Decided:** The Docker image is published for a release tag and for the `test` branch, not for a merge to `master`. A release `v1.2.3` gets the tags `1.2.3`, `1.2`, `1` and `latest`; the `test` branch gets `test`. A pull request that changes what the image is made from builds it without publishing it.
+
+**Why:** Most people run `latest`, and since 1.0 an update should keep what they have working ([What Stays Stable](../development/stability.md)). Code on `master` has not been through a release, and a 2.0 may need update notes, which `:1` keeps away. Testing happens on `test`, so an image of `master` added nothing.
+
+**Rules out:** `latest` pointing to anything but the newest release; publishing an image of `master`.
+
+**Checked by:** `.github/workflows/docker-image.yml`.

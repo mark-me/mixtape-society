@@ -14,7 +14,11 @@ How to run Mixtape Society with Docker, set it up, keep it up to date, and fix a
 ghcr.io/mark-me/mixtape-society:latest
 ```
 
-The image is built for `amd64` and `arm64`, so it also runs on a Raspberry Pi with a 64-bit system. `latest` follows the newest code on `master`. For a fixed version, use the release number without the `v`, such as `ghcr.io/mark-me/mixtape-society:0.11.0`.
+The image is built for `amd64` and `arm64`, so it also runs on a Raspberry Pi with a 64-bit system. `latest` is the newest release. Each release also has these tags:
+
+- `1`: the newest 1.x release. It never moves to 2.0, which may need the [update notes](../../development/stability.md), so it is the tag to use if you update without reading them.
+- `1.0`: the newest 1.0.x release, with fixes only.
+- `1.0.0`: this release and no other; the release number without the `v`.
 
 ## 🚀 Run it with Docker Compose {#run}
 
