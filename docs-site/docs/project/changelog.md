@@ -20,17 +20,19 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The help in the app is now the user guide alone, with the version at the foot of each page. The pages for developers and about the project are on [GitHub Pages](https://mark-me.github.io/mixtape-society/), where a link in the guide to one of them now goes
 
+- The docs' addresses end in a folder now, such as `user/creators/editor/` instead of `user/creators/editor.html`, and the pages for developers are under `developer/`. The old addresses, in the app's help and on GitHub Pages, go to the new ones
+
 ## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-22
 
-From this version on, an update keeps what you have working: the links you gave away, your mixtapes and backups, and your settings. [What Stays Stable](../development/stability.md) lists them.
+From this version on, an update keeps what you have working: the links you gave away, your mixtapes and backups, and your settings. [What Stays Stable](../developer/stability.md) lists them.
 
 ### ✨ Added
 
-- A page on [what stays stable](../development/stability.md) from version 1.0 on: the links listeners get, the mixtape files and backups, the settings and the data folder. These change only in a new major version, with update notes
+- A page on [what stays stable](../developer/stability.md) from version 1.0 on: the links listeners get, the mixtape files and backups, the settings and the data folder. These change only in a new major version, with update notes
 
 - When a version changes the layout of the library database, the app makes it again from the music folder at its start, so an update needs no **Reset Database**
 

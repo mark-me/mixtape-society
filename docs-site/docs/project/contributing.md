@@ -28,7 +28,7 @@ Read the [decisions](decisions.md) too: they say what the app won't do. A change
 
 ### Using Docker (Recommended)
 
-See [Docker Development guide](../development/deployment.md) for full instructions.
+See [Docker Development guide](../developer/deployment.md) for full instructions.
 
 ### Local Development
 
@@ -43,7 +43,7 @@ uv run python -m app
 
 First run will index your music library.
 
-See [the `.env` file](../development/intro.md#env) for what goes in it, and the [Local Development guide](../development/deployment.md) for more details.
+See [the `.env` file](../developer/intro.md#env) for what goes in it, and the [Local Development guide](../developer/deployment.md) for more details.
 
 ## 🎨 Code Style
 

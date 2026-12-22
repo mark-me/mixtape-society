@@ -134,7 +134,7 @@ def outside_resources(site_dir: Path) -> list[str]:
         site_dir: The built help.
 
     Returns:
-        Each page with what it loads, such as ``user/x.html: <script src="https://…"``.
+        Each page with what it loads, such as ``user/x/index.html: <script src="https://…"``.
     """
     found = []
     for page in sorted(site_dir.rglob("*.html")):

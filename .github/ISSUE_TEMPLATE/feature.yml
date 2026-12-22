@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Some features are left out on purpose: check the [decisions](https://mark-me.github.io/mixtape-society/project/decisions.html) and the [roadmap](https://mark-me.github.io/mixtape-society/project/roadmap.html) first.
+        Some features are left out on purpose: check the [decisions](https://mark-me.github.io/mixtape-society/project/decisions/) and the [roadmap](https://mark-me.github.io/mixtape-society/project/roadmap/) first.
 
-        A feature that is planned gets a page in the [functional design](https://mark-me.github.io/mixtape-society/project/features/index.html); this issue then holds the work.
+        A feature that is planned gets a page in the [functional design](https://mark-me.github.io/mixtape-society/project/features/); this issue then holds the work.
   - type: textarea
     id: why
     attributes:

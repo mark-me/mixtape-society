@@ -6,7 +6,7 @@ icon: lucide/hard-drive
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Planned | [#385](https://github.com/mark-me/mixtape-society/issues/385) | [What is in the data folder](../../user/creators/installation.md#data), [Quality and caching](../../development/audio-playback/backend/quality-caching.md) |
+| [v1.1.0](../roadmap.md#v110) | Planned | [#385](https://github.com/mark-me/mixtape-society/issues/385) | [What is in the data folder](../../user/creators/installation.md#data), [Quality and caching](../../developer/audio-playback/backend/quality-caching.md) |
 
 ## Why
 

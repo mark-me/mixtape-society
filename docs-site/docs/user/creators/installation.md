@@ -16,7 +16,7 @@ ghcr.io/mark-me/mixtape-society:latest
 
 The image is built for `amd64` and `arm64`, so it also runs on a Raspberry Pi with a 64-bit system. `latest` is the newest release. Each release also has these tags:
 
-- `1`: the newest 1.x release. It never moves to 2.0, which may need the [update notes](../../development/stability.md), so it is the tag to use if you update without reading them.
+- `1`: the newest 1.x release. It never moves to 2.0, which may need the [update notes](../../developer/stability.md), so it is the tag to use if you update without reading them.
 - `1.0`: the newest 1.0.x release, with fixes only.
 - `1.0.0`: this release and no other; the release number without the `v`.
 
@@ -164,7 +164,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your data stays in the data folder. Read the [changelog](../../project/changelog.md) for what changed. From version 1.0 on, an update keeps the links you gave away, your mixtapes and backups, and your settings working: [What Stays Stable](../../development/stability.md) lists them.
+Your data stays in the data folder. Read the [changelog](../../project/changelog.md) for what changed. From version 1.0 on, an update keeps the links you gave away, your mixtapes and backups, and your settings working: [What Stays Stable](../../developer/stability.md) lists them.
 
 !!! warning "Upgrading from an image that ran as root"
     The container now runs as user `1000`, with a read-only file system apart from the data folder. Data written by an older image belongs to root, and the app won't start until you hand it over, once:

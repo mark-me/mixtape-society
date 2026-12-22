@@ -5,8 +5,8 @@ site_author = "Mark Zwart"
 site_url = "https://mark-me.github.io/mixtape-society/"
 docs_dir = "docs"
 site_dir = "site"
-# The app links to its help pages by file name, such as user/creators/index.html.
-use_directory_urls = false
+# Each page is a folder, such as user/creators/editor/: the app links to its help pages so.
+use_directory_urls = true
 
 copyright = "Mark Zwart"
 
@@ -40,79 +40,79 @@ nav = [
     ] },
   ] },
   { "Architecture & Development" = [
-    { "Project Overview" = "development/intro.md" },
-    { "Docker Image" = "development/deployment.md" },
-    { "Configuration" = "development/configuration.md" },
-    { "What Stays Stable" = "development/stability.md" },
+    { "Project Overview" = "developer/intro.md" },
+    { "Docker Image" = "developer/deployment.md" },
+    { "Configuration" = "developer/configuration.md" },
+    { "What Stays Stable" = "developer/stability.md" },
     { "Music Collection" = [
-      { "Overview" = "development/music-collection/index.md" },
-      { "Reading Library" = "development/music-collection/reading.md" },
-      { "Loading & Indexing" = "development/music-collection/loading.md" },
+      { "Overview" = "developer/music-collection/index.md" },
+      { "Reading Library" = "developer/music-collection/reading.md" },
+      { "Loading & Indexing" = "developer/music-collection/loading.md" },
     ] },
     { "Mixtape System" = [
-      { "Overview" = "development/mixtape-system/index.md" },
-      { "Mixtape Manager (Backend)" = "development/mixtape-system/manager-backend.md" },
-      { "Editor (Frontend)" = "development/mixtape-system/editor-frontend.md" },
-      { "Editor API (Backend)" = "development/mixtape-system/editor-api.md" },
-      { "QR Code Generation" = "development/mixtape-system/qr-generation.md" },
-      { "Sharing" = "development/mixtape-system/sharing.md" },
+      { "Overview" = "developer/mixtape-system/index.md" },
+      { "Mixtape Manager (Backend)" = "developer/mixtape-system/manager-backend.md" },
+      { "Editor (Frontend)" = "developer/mixtape-system/editor-frontend.md" },
+      { "Editor API (Backend)" = "developer/mixtape-system/editor-api.md" },
+      { "QR Code Generation" = "developer/mixtape-system/qr-generation.md" },
+      { "Sharing" = "developer/mixtape-system/sharing.md" },
     ] },
     { "Audio Playback" = [
-      { "System Overview" = "development/audio-playback/index.md" },
+      { "System Overview" = "developer/audio-playback/index.md" },
       { "Backend (Streaming)" = [
-        { "Overview" = "development/audio-playback/backend/index.md" },
-        { "Audio Streaming" = "development/audio-playback/backend/audio-streaming.md" },
-        { "Range Requests" = "development/audio-playback/backend/range-requests.md" },
-        { "Quality & Caching" = "development/audio-playback/backend/quality-caching.md" },
-        { "Server Cache System" = "development/audio-playback/backend/server-cache-system.md" },
+        { "Overview" = "developer/audio-playback/backend/index.md" },
+        { "Audio Streaming" = "developer/audio-playback/backend/audio-streaming.md" },
+        { "Range Requests" = "developer/audio-playback/backend/range-requests.md" },
+        { "Quality & Caching" = "developer/audio-playback/backend/quality-caching.md" },
+        { "Server Cache System" = "developer/audio-playback/backend/server-cache-system.md" },
       ] },
       { "Frontend (Player)" = [
-        { "Overview" = "development/audio-playback/frontend/index.md" },
-        { "Player Controls" = "development/audio-playback/frontend/player-controls.md" },
-        { "Player Utilities" = "development/audio-playback/frontend/player-utilities.md" },
-        { "Sleep Timer" = "development/audio-playback/frontend/sleep-timer.md" },
+        { "Overview" = "developer/audio-playback/frontend/index.md" },
+        { "Player Controls" = "developer/audio-playback/frontend/player-controls.md" },
+        { "Player Utilities" = "developer/audio-playback/frontend/player-utilities.md" },
+        { "Sleep Timer" = "developer/audio-playback/frontend/sleep-timer.md" },
       ] },
-      { "Media Session Integration" = "development/audio-playback/media-integration.md" },
+      { "Media Session Integration" = "developer/audio-playback/media-integration.md" },
     ] },
     { "Device Integration" = [
-      { "Overview" = "development/device-integration/index.md" },
+      { "Overview" = "developer/device-integration/index.md" },
       { "Chromecast" = [
-        { "Integration Guide" = "development/device-integration/chromecast/index.md" },
+        { "Integration Guide" = "developer/device-integration/chromecast/index.md" },
       ] },
       { "Android Auto" = [
-        { "Integration Overview" = "development/device-integration/android-auto/index.md" },
+        { "Integration Overview" = "developer/device-integration/android-auto/index.md" },
       ] },
     ] },
     { "Media Assets" = [
-      { "Overview" = "development/media-assets/index.md" },
+      { "Overview" = "developer/media-assets/index.md" },
       { "Cover Art System" = [
-        { "Overview" = "development/media-assets/cover-art/index.md" },
-        { "Route Handler" = "development/media-assets/cover-art/routes.md" },
+        { "Overview" = "developer/media-assets/cover-art/index.md" },
+        { "Route Handler" = "developer/media-assets/cover-art/routes.md" },
       ] },
-      { "OpenGraph Images" = "development/media-assets/opengraph.md" },
+      { "OpenGraph Images" = "developer/media-assets/opengraph.md" },
     ] },
     { "Web Application" = [
-      { "Overview" = "development/web-application/index.md" },
-      { "Flask App Structure" = "development/web-application/flask-app.md" },
+      { "Overview" = "developer/web-application/index.md" },
+      { "Flask App Structure" = "developer/web-application/flask-app.md" },
       { "Progressive Web App (PWA)" = [
-        { "PWA Introduction" = "development/web-application/pwa/index.md" },
-        { "PWA Optimizations" = "development/web-application/pwa/optimizations.md" },
+        { "PWA Introduction" = "developer/web-application/pwa/index.md" },
+        { "PWA Optimizations" = "developer/web-application/pwa/optimizations.md" },
       ] },
       { "Routes & APIs" = [
-        { "Overview" = "development/web-application/routes/index.md" },
-        { "Browse Mixtapes" = "development/web-application/routes/browse.md" },
-        { "Authentication" = "development/web-application/routes/authentication.md" },
-        { "QR Code Routes" = "development/web-application/routes/qr-codes.md" },
-        { "System Routes" = "development/web-application/routes/system.md" },
+        { "Overview" = "developer/web-application/routes/index.md" },
+        { "Browse Mixtapes" = "developer/web-application/routes/browse.md" },
+        { "Authentication" = "developer/web-application/routes/authentication.md" },
+        { "QR Code Routes" = "developer/web-application/routes/qr-codes.md" },
+        { "System Routes" = "developer/web-application/routes/system.md" },
       ] },
       { "UI Components" = [
-        { "Overview" = "development/web-application/ui-components/index.md" },
-        { "Toast Notification System" = "development/web-application/ui-components/toast-system.md" },
+        { "Overview" = "developer/web-application/ui-components/index.md" },
+        { "Toast Notification System" = "developer/web-application/ui-components/toast-system.md" },
       ] },
       { "Shared Utilities" = [
-        { "Overview" = "development/web-application/utilities/index.md" },
-        { "Common Module" = "development/web-application/utilities/common.md" },
-        { "Utilities" = "development/web-application/utilities/utilities.md" },
+        { "Overview" = "developer/web-application/utilities/index.md" },
+        { "Common Module" = "developer/web-application/utilities/common.md" },
+        { "Utilities" = "developer/web-application/utilities/utilities.md" },
       ] },
     ] },
   ] },
