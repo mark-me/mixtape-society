@@ -15,7 +15,7 @@ ROOT = Path(__file__).parent.parent
 def site(tmp_path):
     site = tmp_path / "site"
     (site / "user").mkdir(parents=True)
-    (site / "index.html").write_text("home")
+    (site / "user" / "getting-started.html").write_text("start")
     (site / "user" / "index.html").write_text("user")
     (tmp_path / "secret.txt").write_text("secret")
     return site
@@ -30,9 +30,16 @@ def _client(help_dir):
 def test_the_built_site_is_served(site):
     client = _client(site)
 
-    assert client.get("/help/").data == b"home"
+    assert client.get("/help/user/getting-started.html").data == b"start"
     assert client.get("/help/user/index.html").data == b"user"
     assert client.get("/help/nothing.html").status_code == 404
+
+
+def test_the_help_starts_at_the_first_page_of_the_user_guide(site):
+    client = _client(site)
+
+    assert client.get("/help/").headers["Location"] == "/help/user/getting-started.html"
+    assert client.get("/help/index.html").headers["Location"] == "/help/user/getting-started.html"
 
 
 def test_a_folder_goes_to_its_page_so_relative_links_work(site):

@@ -27,7 +27,7 @@ COPY src ./src
 RUN uv sync --locked --no-cache --no-dev
 
 
-# Docs stage: the documentation site, which the app serves as its help.
+# Docs stage: the user guide alone, which the app serves as its help.
 FROM python:3.13-slim-trixie AS docs
 
 COPY --from=uv /uv /usr/local/bin/uv
@@ -45,13 +45,10 @@ RUN uv sync --locked --no-cache --only-group docs --no-install-project
 COPY docs-site ./docs-site
 COPY src ./src
 
-# The version the image is built as goes at the foot of each help page, after the copyright,
-# so the help shows it belongs to this version of the app (tests/test_docs.py checks the line).
+# build_help.py builds the user guide out of the site, and puts the version the image is built
+# as at the foot of each page, so the help shows it belongs to this version of the app.
 ARG APP_VERSION=dev
-RUN cd docs-site \
-    && sed -i 's|^copyright = "\(.*\)"$|copyright = "\1 · version '"${APP_VERSION}"'"|' zensical.toml \
-    && grep -q "version ${APP_VERSION}\"$" zensical.toml \
-    && uv run --no-sync python -m zensical build --strict
+RUN cd docs-site && uv run --no-sync python build_help.py --strict --version "${APP_VERSION}" /app/help
 
 
 # Runtime stage: Python, the virtual environment, the source, the built help, and what the
@@ -84,7 +81,7 @@ RUN mkdir /music \
 
 COPY --from=build /app/.venv /app/.venv
 COPY src ./src
-COPY --from=docs /app/docs-site/site /app/help
+COPY --from=docs /app/help /app/help
 
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONPATH=/app/src \

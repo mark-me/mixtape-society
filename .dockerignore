@@ -1,5 +1,5 @@
 # Keep the build context to what the image needs: pyproject.toml, uv.lock, README.md, src/, and
-# docs-site/, which the image builds and carries as its help.
+# docs-site/, from which the image builds the user guide it carries as its help.
 .git
 .github
 .venv
@@ -13,4 +13,5 @@ __pycache__
 collection-data
 docker
 docs-site/site
+help
 tests

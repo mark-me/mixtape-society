@@ -5,6 +5,10 @@ from werkzeug.security import safe_join
 
 ONLINE = "https://mark-me.github.io/mixtape-society/"
 
+# The help is the user guide alone (docs-site/build_help.py), so it has no front page of its
+# own: /help/ goes to the guide's first page.
+HOME = "user/getting-started.html"
+
 # What the help buttons in the app link to: a page of the user guide, below docs-site/docs and
 # without ".md", and the id of a section on it. The ids are set in the guides ({#id} after a
 # heading), so rewording a heading does not break a link; tests/test_help.py checks each one.
@@ -50,14 +54,14 @@ def help_url(topic: str) -> str:
 
 def create_help_blueprint(help_dir: Path) -> Blueprint:
     """
-    Creates the Flask blueprint that serves the documentation site as the app's help.
+    Creates the Flask blueprint that serves the user guide as the app's help.
 
-    The Docker image carries the built site, so the help always belongs to the version
-    that runs and works without internet. Where no built site is found, such as a local
-    run before `zensical build`, the help is taken from GitHub Pages instead.
+    The Docker image carries the built guide, so the help always belongs to the version
+    that runs and works without internet. Where no built guide is found, such as a local
+    run before `docs-site/build_help.py`, the help is taken from GitHub Pages instead.
 
     Args:
-        help_dir: Directory holding the built documentation site.
+        help_dir: Directory holding the built user guide.
 
     Returns:
         Blueprint: The configured Flask blueprint for the help pages.
@@ -76,14 +80,16 @@ def create_help_blueprint(help_dir: Path) -> Blueprint:
         Serves a page of the help, from the built site or else from GitHub Pages.
 
         Args:
-            path: The page, relative to the root of the documentation site.
+            path: The page, relative to the root of the help.
 
         Returns:
             Response: The requested file, or a redirect.
         """
-        if not (help_dir / "index.html").is_file():
+        if not (help_dir / HOME).is_file():
             return redirect(ONLINE + path)
-        if path == "" or path.endswith("/"):
+        if path in ("", "index.html"):
+            return redirect(url_for("help.page", path=HOME))
+        if path.endswith("/"):
             path += "index.html"
         elif (inside := safe_join(str(help_dir), path)) is None:
             # Outside the site: not even whether it exists is told

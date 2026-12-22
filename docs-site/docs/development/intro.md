@@ -62,6 +62,7 @@ Never commit it: it holds your password. Every setting is described in [Configur
 | Browser tests | `uv run --group browser python -m pytest tests/browser` (once: `uv run --group browser python -m playwright install chromium`) |
 | Browser tests as in CI | `scripts/browser-tests-like-ci.sh`: CI is slower and has no sound card, which a local run doesn't show |
 | Docs | `uv run python -m zensical build --strict` from `docs-site` |
+| The help, as in the image | `uv run python build_help.py --strict` from `docs-site`: the user guide alone, into `help/`, which the app then serves at `/help/` |
 
 CI (`.github/workflows/tests.yml`) runs the lint and the unit tests on every pull request, and the browser tests in Chromium and Firefox unless the pull request changes only the docs. `MIXTAPE_BROWSER=firefox` runs them locally in Firefox. How the docs are written is in the [Docs Style Guide](../project/style-guide.md).
 

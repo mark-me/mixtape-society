@@ -24,7 +24,7 @@ The classes are read when `config.py` is imported, so a variable changed afterwa
 | `MUSIC_ROOT` | `/music` | The music folder |
 | `DATA_ROOT` | `collection-data/` in the repository | Everything the app writes |
 | `PASSWORD` | `dev-password` in development; none in production | The owner's password; in `TestConfig` always `test-password` |
-| `HELP_DIR` | `docs-site/site/` in the repository | The built docs, served as the help at `/help/`; the Docker image sets `/app/help` |
+| `HELP_DIR` | `help/` in the repository | The built user guide, served as the help at `/help/`; the Docker image sets `/app/help`. Without it, the help comes from GitHub Pages |
 | `SESSION_COOKIE_SECURE` | off | `1` sends the session cookie over HTTPS only |
 | `TRUSTED_PROXIES` | `0` | The number of reverse proxies whose `X-Forwarded-*` headers are trusted (see [Flask App Structure](web-application/flask-app.md)) |
 | `LOG_LEVEL` | `INFO` | Read by `app.py`; the log is `DATA_ROOT/logs/app.log` |

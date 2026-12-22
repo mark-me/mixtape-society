@@ -1,12 +1,9 @@
 """Tests for what the documentation build does not check itself."""
 
+import importlib.util
 import re
-import shutil
-import subprocess
 import tomllib
 from pathlib import Path
-
-import pytest
 
 ROOT = Path(__file__).parent.parent
 SITE = ROOT / "docs-site"
@@ -56,19 +53,43 @@ def test_the_help_needs_nothing_from_the_internet():
     assert all((stylesheet.parent / font).is_file() for font in fonts)
 
 
-def test_the_image_puts_its_version_at_the_foot_of_the_help(tmp_path):
-    # The Dockerfile edits the copyright line of zensical.toml before it builds the help; this runs
-    # that same command on a copy, so a reworded line that it no longer matches fails here
-    bash = shutil.which("bash")
-    if not bash:
-        pytest.skip("bash is not installed")
-    dockerfile = (ROOT / "docker" / "Dockerfile").read_text()
-    edit = re.search(r"&& (sed -i .*? zensical\.toml) \\\n", dockerfile)
-    assert edit, "the sed command on zensical.toml was not found in the Dockerfile"
-    shutil.copy(SITE / "zensical.toml", tmp_path / "zensical.toml")
+def _build_help():
+    spec = importlib.util.spec_from_file_location("build_help", SITE / "build_help.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
-    subprocess.run([bash, "-c", edit.group(1)], cwd=tmp_path, env={"APP_VERSION": "0.9.5+test.1"}, check=True)
 
-    copyright = tomllib.loads((tmp_path / "zensical.toml").read_text())["project"]["copyright"]
-    original = tomllib.loads((SITE / "zensical.toml").read_text())["project"]["copyright"]
-    assert copyright == f"{original} · version 0.9.5+test.1"
+def test_the_help_is_the_user_guide_with_its_version_at_the_foot(tmp_path):
+    build_help = _build_help()
+    config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))
+
+    project = build_help.help_config(config, tmp_path / "docs", tmp_path / "site", "1.2.0+test.1")["project"]
+
+    assert project["copyright"] == f"{config['project']['copyright']} · version 1.2.0+test.1"
+    assert all(page.startswith("user/") for page in _pages(project["nav"]))
+    assert not any(feature.startswith("navigation.tabs") for feature in project["theme"]["features"])
+    assert "site_url" not in project
+
+
+def test_a_link_from_the_help_to_a_page_outside_it_goes_to_github_pages():
+    build_help = _build_help()
+    config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))
+    online = config["project"]["site_url"]
+    text = "[a](../../project/decisions.md#d15) [b](editor.md#tracks) [c](https://example.org/x.md)"
+
+    result = build_help.online_links(text, "user/creators/faq.md", config)
+
+    assert f"[a]({online}project/decisions" in result
+    assert "#d15)" in result
+    assert "[b](editor.md#tracks)" in result
+    assert "[c](https://example.org/x.md)" in result
+
+
+def test_the_help_starts_at_the_first_page_of_the_guide():
+    from routes.help import HOME
+
+    config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))
+    first = _pages(_build_help().help_config(config, DOCS, SITE, "dev")["project"]["nav"])[0]
+
+    assert HOME == first.removesuffix(".md") + ".html"
