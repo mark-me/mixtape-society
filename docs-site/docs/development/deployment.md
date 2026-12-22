@@ -68,6 +68,8 @@ A named volume starts out owned by `mixtape`, so it needs no `chown`. To start a
 
 The weekly rebuild builds the newest release again, with the Debian security fixes of that day, and moves `1.2`, `1` and `latest` to it. `1.2.3` stays the image it was released as. It runs on `master`, so it also writes the build cache that a release and the pull requests read: GitHub lets them read the cache of `master` only.
 
-The tags are built for `amd64` and `arm64`, `test` for `amd64` only.
+The tags are built for `amd64` and `arm64`, `test` for `amd64` only. Each platform's image is scanned before anything is published.
 
-`.github/workflows/docker-build.yml` builds the image for `amd64` on a pull request that changes `docker/`, `.dockerignore`, `pyproject.toml` or `uv.lock`, and publishes nothing. It finds a broken build before `test` or a release does.
+A release tag is built only when its commit is on `master`, so it went through a pull request.
+
+`.github/workflows/image-scan.yml` builds the image for `amd64` on every pull request that changes more than the docs, scans it the same way, and publishes nothing. A broken build or a fixable vulnerability then shows before `test` or a release does.

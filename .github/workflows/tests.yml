@@ -16,48 +16,42 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Whether the pull request changes more than the documentation: the browser tests are left
-  # out when it changes only files in docs-site/ and Markdown files at the top. The unit tests
-  # still run, as some of them check the documentation. Anything but a pull request, such as
-  # the Docker workflow's call, runs everything.
+  # Whether this pull request changes more than documentation (.github/actions/changed-paths):
+  # the browser tests are left out when it changes only files in docs-site/ and Markdown files
+  # at the top. The unit tests still run, as some of them check the documentation. Anything but
+  # a pull request, such as the Docker workflow's call, runs everything.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      code: ${{ steps.files.outputs.code }}
+      code: ${{ steps.paths.outputs.code }}
     steps:
       - name: Checkout repository
-        if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The merge of the pull request and its two parents: the base, and the branch
-          fetch-depth: 2
+          fetch-depth: 0
 
-      - name: List the changed files
-        id: files
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT" != "pull_request" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # Without renames, a file moved into docs-site/ also counts where it came from
-          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
-          code=false
-          while IFS= read -r file; do
-            case "$file" in
-              "") ;;
-              docs-site/*) ;;
-              */*) code=true ;;
-              *.md) ;;
-              *) code=true ;;
-            esac
-          done <<< "$files"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Changed files (more than documentation: $code):"
-          echo "$files"
+      - name: Changed paths
+        id: paths
+        uses: ./.github/actions/changed-paths
+
+  # Unused and undefined names, and the other rules in pyproject.toml.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Run ruff
+        run: uv run --locked python -m ruff check --output-format github src tests
 
   tests:
     runs-on: ubuntu-latest
@@ -81,9 +75,6 @@ jobs:
         with:
           packages: libcairo2 ffmpeg
           cache-key: tests
-
-      - name: Check the code
-        run: uv run --locked python -m ruff check src tests
 
       - name: Run tests
         run: uv run --locked python -m pytest
