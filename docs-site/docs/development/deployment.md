@@ -31,7 +31,7 @@ The `Dockerfile` has four stages:
 | ----- | ------------- |
 | `uv` | uv, at a fixed version, to copy into the next stages |
 | `build` | The virtual environment with the locked dependencies, without the development tools |
-| `docs` | The help: the documentation site, built with `--strict` |
+| `docs` | The help: the user guide alone, built by `docs-site/build_help.py` with `--strict`, with the version at the foot of each page |
 | final | Python with `ffmpeg` and the Cairo library, the virtual environment, `src/` and the help |
 
 ## 📦 What the image does {#image}

@@ -18,6 +18,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - `latest`, `1` and `1.0` are built again every Monday from the newest release, so they get the security fixes of Debian, the image's base, between releases. A tag such as `1.0.0` stays the image it was released as
 
+- The help in the app is now the user guide alone, with the version at the foot of each page. The pages for developers and about the project are on [GitHub Pages](https://mark-me.github.io/mixtape-society/), where a link in the guide to one of them now goes
+
 ## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>

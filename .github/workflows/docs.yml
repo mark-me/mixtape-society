@@ -44,6 +44,11 @@ jobs:
         working-directory: docs-site
         run: uv run --locked --only-group docs python -m zensical build --strict
 
+      # The help the image carries: the user guide alone, as the Dockerfile builds it
+      - name: Build the help
+        working-directory: docs-site
+        run: uv run --locked --only-group docs python build_help.py --strict
+
       - name: Upload the site
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

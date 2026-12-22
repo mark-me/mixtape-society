@@ -60,7 +60,7 @@ Every template gets `app_version`, `now` (UTC), `is_authenticated` and `is_index
 | QR | none | [QR Codes](routes/qr-codes.md) |
 | System | none | [System](routes/system.md) |
 | Covers | none | [Cover Art Routes](../media-assets/cover-art/routes.md) |
-| Help | `/help` | The built documentation site, from `HELP_DIR` |
+| Help | `/help` | The built user guide, from `HELP_DIR` |
 
 ## 🔌 API {#api}
 
