@@ -1,0 +1,18 @@
+/* The home page opens with the banner. Its title is in the picture, so the page's own heading is
+   kept for screen readers, search engines and the browser's tab, but not shown twice. */
+.md-typeset h1.home-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.md-typeset img.home-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
