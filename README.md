@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Mixtape Society: mixtapes from your own music library" width="100%">
+</p>
+
 # Mixtape Society 📼🎧🧑‍🤝‍🧑
 
 **A private, self-hosted web app to create, edit, share and play music mixtapes from your personal library.**
