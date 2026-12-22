@@ -60,11 +60,12 @@ A named volume starts out owned by `mixtape`, so it needs no `chown`. To start a
 
 ## 🔄 The published images {#published}
 
-`.github/workflows/docker-image.yml` builds the image on a push to `master` or `test`, and on a tag `v*.*.*`, after the tests and the security scan pass. It scans the image before it publishes it to `ghcr.io/mark-me/mixtape-society`, with these tags:
+`.github/workflows/docker-image.yml` builds the image on a push to `test` and on a tag `v*.*.*`, after the tests and the security scan pass. A merge to `master` makes no image ([D15](../project/decisions.md#d15)). It scans the image before it publishes it to `ghcr.io/mark-me/mixtape-society`, with these tags:
 
-- the branch name (`master`, `test`);
-- for a tag, the version without the `v`, such as `0.11.0`;
-- the short commit hash;
-- `latest`, for `master` only.
+- `test`, for the `test` branch;
+- for a tag `v1.2.3`: `1.2.3`, `1.2`, `1` and `latest`. A pre-release such as `v1.3.0-rc.1` gets only `1.3.0-rc.1`;
+- the short commit hash.
 
-`master` and the tags are built for `amd64` and `arm64`, `test` for `amd64` only.
+The tags are built for `amd64` and `arm64`, `test` for `amd64` only.
+
+`.github/workflows/docker-build.yml` builds the image for `amd64` on a pull request that changes `docker/`, `.dockerignore`, `pyproject.toml` or `uv.lock`, and publishes nothing. It finds a broken build before `test` or a release does.

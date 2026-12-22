@@ -1,8 +1,10 @@
 name: Build & Push Docker Image
 
+# Images are made for a release and for the test branch, not for every merge to master: :latest
+# is the newest release (decision D15).
 on:
   push:
-    branches: [ master, test ]
+    branches: [ test ]
     tags: [ 'v*.*.*' ]
 
 # Each job asks for what it needs beyond reading the code.
@@ -48,8 +50,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Tags: the branch name (:master or :test), the release version for a
-      # v*.*.* tag, the short commit SHA, and :latest for master.
+      # Tags: :test for the test branch; for a tag v1.2.3, :1.2.3, :1.2, :1 and :latest;
+      # and the short commit SHA. A pre-release such as v1.2.0-rc.1 gets only its own version.
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -57,10 +59,12 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=ref,event=branch
-            type=ref,event=pr
             type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
             type=sha,format=short
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
+          flavor: |
+            latest=auto
           labels: |
             org.opencontainers.image.title=Mixtape Society
             org.opencontainers.image.description=Music collection manager with multi-architecture support (amd64, arm64)
@@ -80,20 +84,6 @@ jobs:
             echo "version=${VERSION}" >> $GITHUB_OUTPUT
             echo "display_version=${VERSION}" >> $GITHUB_OUTPUT
 
-          # If on master branch
-          elif [[ "$GITHUB_REF" == refs/heads/master ]]; then
-            LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-            BASE_VERSION=${LATEST_TAG#v}
-            COMMIT_DISTANCE=$(git rev-list --count ${LATEST_TAG}..HEAD 2>/dev/null || echo "0")
-            if [ "$COMMIT_DISTANCE" -eq 0 ]; then
-              echo "version=${BASE_VERSION}" >> $GITHUB_OUTPUT
-              echo "display_version=${BASE_VERSION}" >> $GITHUB_OUTPUT
-            else
-              SHORT_SHA=$(git rev-parse --short=8 HEAD)
-              echo "version=${BASE_VERSION}+dev.${COMMIT_DISTANCE}.${SHORT_SHA}" >> $GITHUB_OUTPUT
-              echo "display_version=${BASE_VERSION}+master.${COMMIT_DISTANCE}.${SHORT_SHA}" >> $GITHUB_OUTPUT
-            fi
-
           # If on test branch
           elif [[ "$GITHUB_REF" == refs/heads/test ]]; then
             LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
@@ -102,7 +92,7 @@ jobs:
             echo "version=${BASE_VERSION}+test.${SHORT_SHA}" >> $GITHUB_OUTPUT
             echo "display_version=${BASE_VERSION}+test.${SHORT_SHA}" >> $GITHUB_OUTPUT
 
-          # Fallback: PRs, feature branches, etc.
+          # Fallback: a run started some other way.
           else
             SHORT_SHA=$(git rev-parse --short=8 HEAD)
             BRANCH=$(echo "$GITHUB_REF_NAME" | tr '/' '-')
@@ -121,7 +111,7 @@ jobs:
         id: platforms
         run: |
           # Test branch: amd64 only for faster builds
-          # Master and tags: multi-architecture build (amd64, arm64)
+          # Tags: multi-architecture build (amd64, arm64)
           if [[ "$GITHUB_REF" == refs/heads/test ]]; then
             echo "platforms=linux/amd64" >> $GITHUB_OUTPUT
           else
