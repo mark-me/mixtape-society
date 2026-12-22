@@ -100,8 +100,11 @@ jobs:
         run: uvx zizmor==${{ env.ZIZMOR_VERSION }} --offline --min-severity low .github/workflows
 
   image:
-    # Weekly and by hand only; when the Docker workflow calls this one, it scans the new image itself.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    # Weekly and by hand only; when the Docker workflow calls this one, it scans the new image
+    # itself. github.workflow is the caller's name then, also when the call is from its weekly run.
+    if: >-
+      github.workflow == 'Security scan' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: read

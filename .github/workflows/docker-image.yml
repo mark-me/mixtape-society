@@ -5,13 +5,87 @@ name: Build & Push Docker Image
 on:
   push:
     branches: [ test ]
+    # A release: the image gets the version as its tag, e.g. :1.2.0, and when it is the newest
+    # of its minor version :1.2, of its major version :1, and of all :latest.
     tags: [ 'v*.*.*' ]
+  # Rebuilds the newest release every Monday, so :latest, :1 and :1.2 get Debian's security
+  # fixes even in a week without a release. Before the weekly scan of :latest in security.yml,
+  # at 06:00. It runs on master, so the build cache it writes is the one pull requests and
+  # release tags can read.
+  schedule:
+    - cron: "0 4 * * 1"
+
+# One build per branch or tag at a time. On a tag a newer one cancels the build still running,
+# so a tag that is moved never ends up pointing to the image of its previous commit. On a branch
+# a newer one waits until the running build is done, so the builds run in order and the last one
+# publishes its tags. Only a build that is still waiting gives way to a newer one.
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/tags/') }}
 
 # Each job asks for what it needs beyond reading the code.
 permissions:
   contents: read
 
 jobs:
+  # What to build, and under which tags. The ref: the branch or tag that was pushed, or for the
+  # weekly rebuild the newest release; without one, nothing is built. The tags (see "Extract
+  # metadata"): :test for the test branch; the version of a release, only when it is pushed, so
+  # a version always names the image it was released as; the minor version (:1.2) and, from
+  # 1.0.0 on, the major version (:1) for the newest release of each, and :latest for the newest
+  # release of all. A release is vX.Y.Z; a tag such as v2.0.0-rc.1 gets its version only.
+  target:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.target.outputs.ref }}
+      branch: ${{ steps.target.outputs.branch }}
+      version: ${{ steps.target.outputs.version }}
+      minor: ${{ steps.target.outputs.minor }}
+      newest_of_minor: ${{ steps.target.outputs.newest_of_minor }}
+      major: ${{ steps.target.outputs.major }}
+      newest_of_major: ${{ steps.target.outputs.newest_of_major }}
+      latest: ${{ steps.target.outputs.latest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: What to build, and its tags
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          releases() { git tag -l 'v*.*.*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; }
+          ref="$GITHUB_REF"
+          if [[ "$EVENT" == schedule ]]; then
+            newest=$(releases | sed -n 1p)
+            if [[ -z "$newest" ]]; then
+              echo "No release to rebuild"
+              exit 0
+            fi
+            ref="refs/tags/$newest"
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          if [[ "$ref" == refs/tags/v* ]]; then
+            tag=${ref#refs/tags/}
+            version=${tag#v}
+            major=${version%%.*}
+            minor=$(echo "$version" | cut -d. -f1,2)
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            echo "minor=$minor" >> "$GITHUB_OUTPUT"
+            echo "major=$major" >> "$GITHUB_OUTPUT"
+            [[ "$(releases | grep -F "v$minor." | sed -n 1p)" == "$tag" ]] \
+              && echo "newest_of_minor=true" >> "$GITHUB_OUTPUT"
+            [[ "$major" != 0 && "$(releases | grep "^v$major\." | sed -n 1p)" == "$tag" ]] \
+              && echo "newest_of_major=true" >> "$GITHUB_OUTPUT"
+            [[ "$(releases | sed -n 1p)" == "$tag" ]] && echo "latest=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$ref" == refs/heads/* ]]; then
+            echo "branch=${ref#refs/heads/}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Building $ref"
+
   tests:
     uses: ./.github/workflows/tests.yml
 
@@ -24,7 +98,8 @@ jobs:
       packages: read
 
   build-and-push:
-    needs: [tests, security]
+    needs: [target, tests, security]
+    if: needs.target.outputs.ref != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,6 +109,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.target.outputs.ref }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -50,22 +126,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Tags: :test for the test branch; for a tag v1.2.3, :1.2.3, :1.2, :1 and :latest;
-      # and the short commit SHA. A pre-release such as v1.2.0-rc.1 gets only its own version.
+      # The commit that is built, for the image's revision label: on the weekly rebuild of a
+      # release it is not the commit the workflow runs for.
+      - name: Commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Tags: as the target job says, and the short commit SHA when a push made the build.
+      # latest=false: :latest is set below, for the newest release only.
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
-            type=sha,format=short
           flavor: |
-            latest=auto
+            latest=false
+          tags: |
+            type=raw,value=${{ needs.target.outputs.branch }},enable=${{ needs.target.outputs.branch != '' }}
+            type=raw,value=${{ needs.target.outputs.version }},enable=${{ github.event_name == 'push' && needs.target.outputs.version != '' }}
+            type=raw,value=${{ needs.target.outputs.minor }},enable=${{ needs.target.outputs.newest_of_minor == 'true' }}
+            type=raw,value=${{ needs.target.outputs.major }},enable=${{ needs.target.outputs.newest_of_major == 'true' }}
+            type=raw,value=latest,enable=${{ needs.target.outputs.latest == 'true' }}
+            type=sha,format=short,enable=${{ github.event_name == 'push' }}
           labels: |
+            org.opencontainers.image.revision=${{ steps.commit.outputs.sha }}
             org.opencontainers.image.title=Mixtape Society
             org.opencontainers.image.description=Music collection manager with multi-architecture support (amd64, arm64)
             org.opencontainers.image.vendor=mark-me
@@ -74,30 +158,20 @@ jobs:
             org.opencontainers.image.description=Music collection manager with multi-architecture support (amd64, arm64)
             org.opencontainers.image.vendor=mark-me
 
+      # Reads the ref from the environment, never through ${{ }} in the script, so a branch
+      # name cannot inject shell code.
       - name: Compute version for APP_VERSION
         id: version
+        env:
+          TARGET_REF: ${{ needs.target.outputs.ref }}
         run: |
-          # If it's a proper tag like v1.2.3
-          if [[ "$GITHUB_REF" == refs/tags/v*.*.* ]]; then
-            TAG=${GITHUB_REF#refs/tags/}
-            VERSION=${TAG#v}
-            echo "version=${VERSION}" >> $GITHUB_OUTPUT
-            echo "display_version=${VERSION}" >> $GITHUB_OUTPUT
-
-          # If on test branch
-          elif [[ "$GITHUB_REF" == refs/heads/test ]]; then
-            LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-            BASE_VERSION=${LATEST_TAG#v}
-            SHORT_SHA=$(git rev-parse --short=8 HEAD)
-            echo "version=${BASE_VERSION}+test.${SHORT_SHA}" >> $GITHUB_OUTPUT
-            echo "display_version=${BASE_VERSION}+test.${SHORT_SHA}" >> $GITHUB_OUTPUT
-
-          # Fallback: a run started some other way.
+          if [[ "$TARGET_REF" == refs/tags/v*.*.* ]]; then
+            TAG=${TARGET_REF#refs/tags/}
+            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           else
+            LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
             SHORT_SHA=$(git rev-parse --short=8 HEAD)
-            BRANCH=$(echo "$GITHUB_REF_NAME" | tr '/' '-')
-            echo "version=dev.${BRANCH}.${SHORT_SHA}" >> $GITHUB_OUTPUT
-            echo "display_version=dev.${BRANCH}.${SHORT_SHA}" >> $GITHUB_OUTPUT
+            echo "version=${LATEST_TAG#v}+test.${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           fi
 
       # Debian's security fixes are fetched again each day rather than taken from the build
@@ -109,13 +183,15 @@ jobs:
 
       - name: Determine build platforms
         id: platforms
+        env:
+          TARGET_REF: ${{ needs.target.outputs.ref }}
         run: |
           # Test branch: amd64 only for faster builds
           # Tags: multi-architecture build (amd64, arm64)
-          if [[ "$GITHUB_REF" == refs/heads/test ]]; then
-            echo "platforms=linux/amd64" >> $GITHUB_OUTPUT
+          if [[ "$TARGET_REF" == refs/heads/test ]]; then
+            echo "platforms=linux/amd64" >> "$GITHUB_OUTPUT"
           else
-            echo "platforms=linux/amd64,linux/arm64" >> $GITHUB_OUTPUT
+            echo "platforms=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
           fi
 
       # The image is built once for amd64 and scanned before anything is published: the

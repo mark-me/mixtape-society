@@ -16,6 +16,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The image `latest` is now the newest release, not the newest code on `master`, so `docker compose pull` gives you only releases. Each release also gets the tags `1` and `1.0`: with `:1` you get every 1.x release but never a 2.0, which may need update notes. The image `master` is no longer made
 
+- `latest`, `1` and `1.0` are built again every Monday from the newest release, so they get the security fixes of Debian, the image's base, between releases. A tag such as `1.0.0` stays the image it was released as
+
 ## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>
