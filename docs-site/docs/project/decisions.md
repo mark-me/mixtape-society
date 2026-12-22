@@ -144,7 +144,7 @@ A decision that a test checks names the test. The others are checked when a chan
 
 ### D15 · Images for releases and the test branch; `latest` is the newest release {#d15}
 
-**Decided:** The Docker image is published for a release tag and for the `test` branch, not for a merge to `master`. A release `v1.2.3` gets the tags `1.2.3`, `1.2`, `1` and `latest`; the `test` branch gets `test`. A pull request that changes what the image is made from builds it without publishing it.
+**Decided:** The Docker image is published for a release tag and for the `test` branch, not for a merge to `master`. A release `v1.2.3` gets the tags `1.2.3`, `1.2`, `1` and `latest`; the `test` branch gets `test`. Every Monday the newest release is built again, with the security fixes of the base image, under `1.2`, `1` and `latest`; `1.2.3` stays as it was released. A pull request that changes what the image is made from builds it without publishing it.
 
 **Why:** Most people run `latest`, and since 1.0 an update should keep what they have working ([What Stays Stable](../development/stability.md)). Code on `master` has not been through a release, and a 2.0 may need update notes, which `:1` keeps away. Testing happens on `test`, so an image of `master` added nothing.
 

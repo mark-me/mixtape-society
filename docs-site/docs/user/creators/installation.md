@@ -20,6 +20,8 @@ The image is built for `amd64` and `arm64`, so it also runs on a Raspberry Pi wi
 - `1.0`: the newest 1.0.x release, with fixes only.
 - `1.0.0`: this release and no other; the release number without the `v`.
 
+`latest`, `1` and `1.0` are built again every Monday, so they get the security fixes of Debian, which the image is based on, between releases. `1.0.0` stays the image it was released as.
+
 ## 🚀 Run it with Docker Compose {#run}
 
 1. Make a folder for the app, with a `collection-data` folder in it for the app's data:

@@ -60,11 +60,13 @@ A named volume starts out owned by `mixtape`, so it needs no `chown`. To start a
 
 ## 🔄 The published images {#published}
 
-`.github/workflows/docker-image.yml` builds the image on a push to `test` and on a tag `v*.*.*`, after the tests and the security scan pass. A merge to `master` makes no image ([D15](../project/decisions.md#d15)). It scans the image before it publishes it to `ghcr.io/mark-me/mixtape-society`, with these tags:
+`.github/workflows/docker-image.yml` builds the image on a push to `test`, on a tag `v*.*.*`, and every Monday for the newest release, after the tests and the security scan pass. A merge to `master` makes no image ([D15](../project/decisions.md#d15)). It scans the image before it publishes it to `ghcr.io/mark-me/mixtape-society`, with these tags:
 
 - `test`, for the `test` branch;
-- for a tag `v1.2.3`: `1.2.3`, `1.2`, `1` and `latest`. A pre-release such as `v1.3.0-rc.1` gets only `1.3.0-rc.1`;
-- the short commit hash.
+- for a tag `v1.2.3`: `1.2.3`; `1.2`, `1` and `latest` while it is the newest release of each. A patch for an older version, such as `v1.0.2` after `v1.1.0`, moves `1.0` but not `1` or `latest`. A pre-release such as `v1.3.0-rc.1` gets only `1.3.0-rc.1`;
+- the short commit hash, when a push made the build.
+
+The weekly rebuild builds the newest release again, with the Debian security fixes of that day, and moves `1.2`, `1` and `latest` to it. `1.2.3` stays the image it was released as. It runs on `master`, so it also writes the build cache that a release and the pull requests read: GitHub lets them read the cache of `master` only.
 
 The tags are built for `amd64` and `arm64`, `test` for `amd64` only.
 
