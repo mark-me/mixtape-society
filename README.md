@@ -2,13 +2,9 @@
   <img src="assets/banner.png" alt="Mixtape Society: mixtapes from your own music library" width="100%">
 </p>
 
-# Mixtape Society 📼🎧🧑‍🤝‍🧑
-
 **A private, self-hosted web app to create, edit, share and play music mixtapes from your personal library.**
 
 No accounts, no telemetry, no Spotify – just your music, your server, your rules.
-
-![Mixtape Society screenshot](docs-site/docs/images/collage.png)
 
 ## ✨ Features
 
@@ -37,6 +33,8 @@ Perfect for:
 - 🚗 **Road trips** – Perfect mixtapes for long drives
 - 🎁 **Gifts** – Create physical cards with QR codes that stream anywhere
 - 🌙 **Ambient listening** – Set the mood without managing your phone
+
+![Mixtape Society screenshot](docs-site/docs/images/collage.png)
 
 ## 🚀 Quick Start
 
