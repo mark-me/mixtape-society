@@ -156,7 +156,7 @@ Pull requests are also checked for security:
 - **Trivy** checks the Python packages the app runs on, and the Docker image: on a pull request, and before it is published.
 - **npm audit** checks the libraries the templates load from CDNs (`.github/scripts/audit_cdn_libraries.py`), which Dependabot and Trivy don't see.
 - **zizmor** checks the workflows themselves.
-- **gitleaks** checks the whole git history for committed secrets, such as keys and tokens. It uses its own rules, so a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment can't hide a finding. The log says where a secret is, never the secret itself. A secret found there has to be revoked: removing it from the history doesn't make it secret again.
+- **gitleaks** checks the whole git history for committed secrets, such as keys and tokens. It uses its own rules, so a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment can't hide a finding. The log says where a secret is, never the secret itself. A finding known not to be a secret, such as minified code that looks like a key, is listed by its fingerprint in the step of `security.yml`, with the reason; a fingerprint names one line of one commit, so it lets nothing new through. A secret found there has to be revoked: removing it from the history doesn't make it secret again.
 
 A library loaded from a CDN must have a fixed version and an `integrity` hash; a test fails otherwise.
 

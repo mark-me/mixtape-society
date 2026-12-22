@@ -123,10 +123,18 @@ jobs:
       # With gitleaks' own rules, from a folder of its own: a .gitleaks.toml or .gitleaksignore
       # in the checkout, or a gitleaks:allow comment, could hide a finding, as a pull request
       # can add them. The log shows where a secret is, never the secret itself.
+      #
+      # Findings known not to be secrets are listed here by fingerprint (commit, file, rule,
+      # line), so each covers that one line of that one commit and nothing that comes later:
+      # - 85b5a383, docs/javascripts/vendor/mermaid.min.js: minified Mermaid code
+      #   (b=m.keyCount,...), which looks like a key to the generic rule.
       - name: Check the history for secrets with gitleaks
         run: |
           mkdir "$RUNNER_TEMP/gitleaks"
           printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks/gitleaks.toml"
+          cat > "$RUNNER_TEMP/gitleaks/.gitleaksignore" <<'IGNORE'
+          85b5a383befc8aef6da6626d752b61982e2634e7:docs/javascripts/vendor/mermaid.min.js:generic-api-key:636
+          IGNORE
           gitleaks git --no-banner --redact --verbose \
             --config "$RUNNER_TEMP/gitleaks/gitleaks.toml" \
             --gitleaks-ignore-path "$RUNNER_TEMP/gitleaks" \
