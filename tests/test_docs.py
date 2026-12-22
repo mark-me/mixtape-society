@@ -93,3 +93,21 @@ def test_the_help_starts_at_the_first_page_of_the_guide():
     first = _pages(_build_help().help_config(config, DOCS, SITE, "dev")["project"]["nav"])[0]
 
     assert HOME == first.removesuffix(".md") + ".html"
+
+
+# Set by the image or for development, not by who runs the app (development/stability.md).
+_NOT_A_SETTING = {"APP_VERSION", "HELP_DIR", "FLASK_DEBUG"}
+
+
+def test_every_environment_variable_the_app_reads_is_described():
+    read = set()
+    for source in (ROOT / "src").rglob("*.py"):
+        code = source.read_text(encoding="utf-8")
+        read |= set(re.findall(r"""environ(?:\.get)?[(\[]\s*["']([A-Z][A-Z0-9_]+)["']""", code))
+        read |= set(re.findall(r"""getenv\(\s*["']([A-Z][A-Z0-9_]+)["']""", code))
+    configuration = (DOCS / "development" / "configuration.md").read_text(encoding="utf-8")
+    installation = (DOCS / "user" / "creators" / "installation.md").read_text(encoding="utf-8")
+
+    assert {"MUSIC_ROOT", "DATA_ROOT", "PASSWORD"} <= read, "the pattern no longer matches the code"
+    assert sorted(name for name in read if f"`{name}`" not in configuration) == []
+    assert sorted(name for name in read - _NOT_A_SETTING if f"`{name}`" not in installation) == []
