@@ -6,7 +6,7 @@ icon: lucide/link-2-off
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Done: [#286](https://github.com/mark-me/mixtape-society/pull/286) | [#378](https://github.com/mark-me/mixtape-society/issues/378) | [Sharing Mixtapes](../../user/creators/sharing.md#withdraw), [D6](../decisions.md#d6) |
+| [v1.0.0](../changelog.md#v100) | Released: [#286](https://github.com/mark-me/mixtape-society/pull/286) | [#378](https://github.com/mark-me/mixtape-society/issues/378) | [Sharing Mixtapes](../../user/creators/sharing.md#withdraw), [D6](../decisions.md#d6) |
 
 ## Why
 

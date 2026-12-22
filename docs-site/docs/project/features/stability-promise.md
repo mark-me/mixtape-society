@@ -6,11 +6,11 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Done: [#408](https://github.com/mark-me/mixtape-society/pull/408) | [#381](https://github.com/mark-me/mixtape-society/issues/381) | [What Stays Stable](../../development/stability.md), [Changelog](../changelog.md), [Installation](../../user/creators/installation.md#update) |
+| [v1.0.0](../changelog.md#v100) | Released: [#408](https://github.com/mark-me/mixtape-society/pull/408) | [#381](https://github.com/mark-me/mixtape-society/issues/381) | [What Stays Stable](../../development/stability.md), [Changelog](../changelog.md), [Installation](../../user/creators/installation.md#update) |
 
 ## Why
 
-Until 1.0, anything may still change between versions. A mixtape is a gift: its link is in someone's messages and its QR code is printed on a card, for years. An update must not break those, a backup must still open, and an install must keep running with the same settings.
+Before 1.0, anything could change between versions. A mixtape is a gift: its link is in someone's messages and its QR code is printed on a card, for years. An update must not break those, a backup must still open, and an install must keep running with the same settings.
 
 ## What you see
 

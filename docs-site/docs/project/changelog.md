@@ -10,7 +10,13 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 📦 v1.0.0 {#v100}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-22
+
+From this version on, an update keeps what you have working: the links you gave away, your mixtapes and backups, and your settings. [What Stays Stable](../development/stability.md) lists them.
 
 ### ✨ Added
 
@@ -111,7 +117,7 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The commented-out build section in `docker/docker-compose.yml` built from the `docker` folder, so turning it on gave a failing build. It builds from the project folder now
 
-[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.11.0...master)
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.11.0...v1.0.0)
 
 ---
 
