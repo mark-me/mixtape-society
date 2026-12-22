@@ -37,6 +37,11 @@ jobs:
         working-directory: docs-site
         run: uv run --locked --only-group docs python -m zensical build --strict
 
+      # Links to the addresses from before each page was a folder keep working
+      - name: Keep the old addresses
+        working-directory: docs-site
+        run: uv run --locked --only-group docs python old_addresses.py
+
       # The help the image carries: the user guide alone, as the Dockerfile builds it
       - name: Build the help
         working-directory: docs-site

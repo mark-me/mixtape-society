@@ -6,7 +6,7 @@ icon: lucide/badge-check
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../changelog.md#v100) | Released: [#408](https://github.com/mark-me/mixtape-society/pull/408) | [#381](https://github.com/mark-me/mixtape-society/issues/381) | [What Stays Stable](../../development/stability.md), [Changelog](../changelog.md), [Installation](../../user/creators/installation.md#update) |
+| [v1.0.0](../changelog.md#v100) | Released: [#408](https://github.com/mark-me/mixtape-society/pull/408) | [#381](https://github.com/mark-me/mixtape-society/issues/381) | [What Stays Stable](../../developer/stability.md), [Changelog](../changelog.md), [Installation](../../user/creators/installation.md#update) |
 
 ## Why
 
@@ -19,7 +19,7 @@ Before 1.0, anything could change between versions. A mixtape is a gift: its lin
 
 ## Rules
 
-From 1.0 on, these change only in a new major version, and then with a way over. [What Stays Stable](../../development/stability.md) lists them in full.
+From 1.0 on, these change only in a new major version, and then with a way over. [What Stays Stable](../../developer/stability.md) lists them in full.
 
 - **The addresses listeners get**: the share link `/play/share/<slug>`, the gift links `/play/gift-playful/<slug>` and `/play/gift-elegant/<slug>` with their `to`, `from` and `note`, the embedded player `/play/embed/<slug>`, the playlist `/play/share/<slug>/playlist.m3u8`, and the track addresses `/play/<path>` it names, while the file stays where it is. A mixtape's slug, once made, stays ([D6](../decisions.md#d6)).
 - **The mixtape files**: `<slug>.json` in `mixtapes/`, and their covers. A change to how a mixtape is stored comes with a migration, and the [upgrade test](../contributing.md#-testing) opens the data of every release from v0.11.0 on.

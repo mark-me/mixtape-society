@@ -7,7 +7,7 @@ ONLINE = "https://mark-me.github.io/mixtape-society/"
 
 # The help is the user guide alone (docs-site/build_help.py), so it has no front page of its
 # own: /help/ goes to the guide's first page.
-HOME = "user/getting-started.html"
+HOME = "user/getting-started/"
 
 # What the help buttons in the app link to: a page of the user guide, below docs-site/docs and
 # without ".md", and the id of a section on it. The ids are set in the guides ({#id} after a
@@ -48,7 +48,8 @@ def help_url(topic: str) -> str:
         KeyError: For a topic that is not in HELP_TOPICS, so a mistyped one fails at once.
     """
     page, anchor = HELP_TOPICS[topic]
-    url = url_for("help.page", path=f"{page}.html")
+    folder = page.removesuffix("index") if page.endswith("/index") else f"{page}/"
+    url = url_for("help.page", path=folder)
     return f"{url}#{anchor}" if anchor else url
 
 
@@ -85,7 +86,7 @@ def create_help_blueprint(help_dir: Path) -> Blueprint:
         Returns:
             Response: The requested file, or a redirect.
         """
-        if not (help_dir / HOME).is_file():
+        if not (help_dir / HOME / "index.html").is_file():
             return redirect(ONLINE + path)
         if path in ("", "index.html"):
             return redirect(url_for("help.page", path=HOME))
@@ -96,6 +97,12 @@ def create_help_blueprint(help_dir: Path) -> Blueprint:
             abort(404)
         elif Path(inside).is_dir():
             return redirect(url_for("help.page", path=f"{path}/"))
+        elif path.endswith(".html") and not Path(inside).is_file():
+            # An address from before each page was a folder, such as user/creators/editor.html
+            folder = path.removesuffix(".html").removesuffix("index")
+            folder = folder if folder.endswith("/") else f"{folder}/"
+            if (help_dir / folder / "index.html").is_file():
+                return redirect(url_for("help.page", path=folder))
         return send_from_directory(help_dir, path)
 
     return help_pages

@@ -92,10 +92,10 @@ def test_the_help_starts_at_the_first_page_of_the_guide():
     config = tomllib.loads((SITE / "zensical.toml").read_text(encoding="utf-8"))
     first = _pages(_build_help().help_config(config, DOCS, SITE, "dev")["project"]["nav"])[0]
 
-    assert HOME == first.removesuffix(".md") + ".html"
+    assert HOME == first.removesuffix(".md") + "/"
 
 
-# Set by the image or for development, not by who runs the app (development/stability.md).
+# Set by the image or for development, not by who runs the app (developer/stability.md).
 _NOT_A_SETTING = {"APP_VERSION", "HELP_DIR", "FLASK_DEBUG"}
 
 
@@ -105,9 +105,26 @@ def test_every_environment_variable_the_app_reads_is_described():
         code = source.read_text(encoding="utf-8")
         read |= set(re.findall(r"""environ(?:\.get)?[(\[]\s*["']([A-Z][A-Z0-9_]+)["']""", code))
         read |= set(re.findall(r"""getenv\(\s*["']([A-Z][A-Z0-9_]+)["']""", code))
-    configuration = (DOCS / "development" / "configuration.md").read_text(encoding="utf-8")
+    configuration = (DOCS / "developer" / "configuration.md").read_text(encoding="utf-8")
     installation = (DOCS / "user" / "creators" / "installation.md").read_text(encoding="utf-8")
 
     assert {"MUSIC_ROOT", "DATA_ROOT", "PASSWORD"} <= read, "the pattern no longer matches the code"
     assert sorted(name for name in read if f"`{name}`" not in configuration) == []
     assert sorted(name for name in read - _NOT_A_SETTING if f"`{name}`" not in installation) == []
+
+
+def test_an_old_address_of_the_site_goes_to_its_page(tmp_path):
+    spec = importlib.util.spec_from_file_location("old_addresses", SITE / "old_addresses.py")
+    old_addresses = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(old_addresses)
+    for page in ("user/creators/editor", "user/creators", "developer/intro"):
+        (tmp_path / page).mkdir(parents=True, exist_ok=True)
+        (tmp_path / page / "index.html").write_text("page")
+    (tmp_path / "index.html").write_text("home")
+
+    old_addresses.write(tmp_path)
+
+    assert 'url=editor/"' in (tmp_path / "user" / "creators" / "editor.html").read_text()
+    assert 'url=../developer/intro/"' in (tmp_path / "development" / "intro.html").read_text()
+    assert (tmp_path / "user" / "creators" / "index.html").read_text() == "page"
+    assert (tmp_path / "index.html").read_text() == "home"

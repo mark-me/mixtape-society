@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [known issues](https://mark-me.github.io/mixtape-society/project/known-issues.html) first: the problem may be there already.
+        Check the [known issues](https://mark-me.github.io/mixtape-society/project/known-issues/) first: the problem may be there already.
   - type: textarea
     id: problem
     attributes:

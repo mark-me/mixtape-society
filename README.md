@@ -52,22 +52,22 @@ docker run -d \
   ghcr.io/mark-me/mixtape-society:latest
 ```
 
-The app runs as user `1000`: give it the data folder first, with `sudo chown -R 1000:1000 /data/mixtape-society`. Then open [http://localhost:5001](http://localhost:5001). The [installation guide](https://mark-me.github.io/mixtape-society/user/creators/installation.html) has the full setup.
+The app runs as user `1000`: give it the data folder first, with `sudo chown -R 1000:1000 /data/mixtape-society`. Then open [http://localhost:5001](http://localhost:5001). The [installation guide](https://mark-me.github.io/mixtape-society/user/creators/installation/) has the full setup.
 
 ## 📖 Project docs
 
-- 🏠 [Full Documentation](https://mark-me.github.io/mixtape-society/index.html)
-- 🚀 [Getting Started](https://mark-me.github.io/mixtape-society/user/getting-started.html)
-- 🛠️ [Development documentation](https://mark-me.github.io/mixtape-society/development/intro.html)
-- 🙌 [Acknowledgements](https://mark-me.github.io/mixtape-society/project/about.html#acknowledgements)
+- 🏠 [Full Documentation](https://mark-me.github.io/mixtape-society/)
+- 🚀 [Getting Started](https://mark-me.github.io/mixtape-society/user/getting-started/)
+- 🛠️ [Development documentation](https://mark-me.github.io/mixtape-society/developer/intro/)
+- 🙌 [Acknowledgements](https://mark-me.github.io/mixtape-society/project/about/#acknowledgements)
 
 ## 👥 Get Involved
 
 Interested in where this is headed?
 
-- 💡 [Browse ideas being explored](https://mark-me.github.io/mixtape-society/project/ideas/ideas.html)
-- 🎯 [See what's planned next](https://mark-me.github.io/mixtape-society/project/roadmap.html)
-- 📝 [Read what's been shipped](https://mark-me.github.io/mixtape-society/project/changelog.html)
+- 💡 [Browse ideas being explored](https://mark-me.github.io/mixtape-society/project/ideas/ideas/)
+- 🎯 [See what's planned next](https://mark-me.github.io/mixtape-society/project/roadmap/)
+- 📝 [Read what's been shipped](https://mark-me.github.io/mixtape-society/project/changelog/)
 - 💬 Share thoughts on [GitHub Discussions](https://github.com/mark-me/mixtape-society/discussions)
 - 🐛 Report issues or open an [issue](https://github.com/mark-me/mixtape-society/issues)
 - 🔒 Report a security problem privately, as [SECURITY.md](SECURITY.md) says

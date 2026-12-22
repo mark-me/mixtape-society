@@ -4,14 +4,14 @@ Mixtape Society is maintained by one person in their spare time. Security report
 
 ## Supported versions
 
-Security fixes go into the newest release of the newest major version, so please update to it before reporting. Within a major version an update keeps what you have working, see [what stays stable](https://mark-me.github.io/mixtape-society/development/stability.html).
+Security fixes go into the newest release of the newest major version, so please update to it before reporting. Within a major version an update keeps what you have working, see [what stays stable](https://mark-me.github.io/mixtape-society/developer/stability/).
 
 | Version | Supported          |
 | ------- | ------------------ |
 | 1.x     | :white_check_mark: |
 | < 1.0   | :x:                |
 
-The Docker image `ghcr.io/mark-me/mixtape-society` of the newest release is rebuilt every Monday, so `:1`, `:1.0` and `:latest` also pick up security fixes for Debian and its packages between releases; see [the image](https://mark-me.github.io/mixtape-society/user/creators/installation.html#image).
+The Docker image `ghcr.io/mark-me/mixtape-society` of the newest release is rebuilt every Monday, so `:1`, `:1.0` and `:latest` also pick up security fixes for Debian and its packages between releases; see [the image](https://mark-me.github.io/mixtape-society/user/creators/installation/#image).
 
 ## Reporting a vulnerability
 
@@ -30,7 +30,7 @@ It helps to include:
 
 - An acknowledgement within a week.
 - A first assessment, whether the report is accepted as a vulnerability, within two weeks.
-- If it is accepted: a fix in a new release, announced in a GitHub security advisory and in the Security section of the [changelog](https://mark-me.github.io/mixtape-society/project/changelog.html). You are credited in the advisory unless you would rather not be.
+- If it is accepted: a fix in a new release, announced in a GitHub security advisory and in the Security section of the [changelog](https://mark-me.github.io/mixtape-society/project/changelog/). You are credited in the advisory unless you would rather not be.
 - If it is declined: an explanation why, in the report.
 
 Please give a reasonable time to release a fix before you disclose the issue publicly; the advisory is published together with the fix.
@@ -49,5 +49,5 @@ Some things follow from the design and are not vulnerabilities on their own:
 
 - **What the owner can already do.** A logged-in owner can play every file of the library and change every mixtape.
 - **What a share link gives.** Whoever has the link of a shared mixtape can play it, download it for offline listening, and pass the link on; the owner withdraws it to stop that.
-- **Running without HTTPS on an untrusted network.** The app itself serves plain HTTP; put it behind a reverse proxy with HTTPS before opening it to the internet, as described in [running behind a reverse proxy](https://mark-me.github.io/mixtape-society/user/creators/installation.html#reverse-proxy).
+- **Running without HTTPS on an untrusted network.** The app itself serves plain HTTP; put it behind a reverse proxy with HTTPS before opening it to the internet, as described in [running behind a reverse proxy](https://mark-me.github.io/mixtape-society/user/creators/installation/#reverse-proxy).
 - **Vulnerabilities in dependencies** (Python packages, Debian packages, the JavaScript and CSS libraries of the pages) that Mixtape Society does not expose. Please report those upstream. Dependency updates are tracked by Dependabot and the weekly scans.
