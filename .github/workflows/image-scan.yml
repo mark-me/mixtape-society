@@ -76,8 +76,6 @@ jobs:
 
       - name: Install Trivy
         uses: ./.github/actions/install-trivy
-        with:
-          version: "0.76.0" # As in security.yml and the Docker workflow.
 
       # As in the Docker workflow: in an empty folder, so no .trivyignore or trivy.yaml from the
       # pull request is read, and the full list first, then the check that fails the run.

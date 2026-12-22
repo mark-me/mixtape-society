@@ -242,8 +242,6 @@ jobs:
 
       - name: Install Trivy
         uses: ./.github/actions/install-trivy
-        with:
-          version: "0.76.0" # As in security.yml and image-scan.yml.
 
       # In an empty folder, so no .trivyignore or trivy.yaml from the checkout is read. A
       # vulnerability without a fix is listed but cannot be resolved by building again.
