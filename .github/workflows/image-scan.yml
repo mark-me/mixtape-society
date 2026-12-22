@@ -1,0 +1,92 @@
+name: Image scan
+
+# Every pull request builds the Docker image and scans it, as the Docker workflow does before
+# it publishes one: a Dockerfile that does not build, or an image with a HIGH or CRITICAL
+# vulnerability that has a fix, shows before the merge instead of on the test branch or at the
+# next release, where it would stop the build. Nothing is pushed.
+#
+# A pull request that changes only documentation skips it (see changes below): the docs
+# workflow builds the help the image carries, strictly, and the Docker workflow builds and
+# scans the image on the test branch, for a release and in the weekly rebuild.
+#
+# For amd64 only, to keep it quick; the Docker workflow scans arm64 too.
+on:
+  pull_request:
+
+# A newer push to the pull request cancels the scan still running for the one before.
+concurrency:
+  group: image-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Whether this pull request changes more than documentation (.github/actions/changed-paths).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Changed paths
+        id: paths
+        uses: ./.github/actions/changed-paths
+
+  image-scan:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The day of the build: the image takes Debian's security fixes of that day.
+      - name: Day for the Debian updates
+        id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Reads the build cache that the weekly rebuild writes on main, and writes none: a pull
+      # request never puts layers in the cache the published images are built from.
+      - name: Build the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: mixtape-society:scan-amd64
+          build-args: |
+            APP_VERSION=pr
+            DEBIAN_UPDATES=${{ steps.day.outputs.day }}
+          cache-from: type=gha
+
+      - name: Install Trivy
+        uses: ./.github/actions/install-trivy
+        with:
+          version: "0.76.0" # As in security.yml and the Docker workflow.
+
+      # As in the Docker workflow: in an empty folder, so no .trivyignore or trivy.yaml from the
+      # pull request is read, and the full list first, then the check that fails the run.
+      - name: Scan the image
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir scan-image && cd scan-image
+          echo "::group::Every vulnerability"
+          trivy image --scanners vuln --format table --exit-code 0 mixtape-society:scan-amd64
+          echo "::endgroup::"
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format table \
+            --exit-code 1 mixtape-society:scan-amd64

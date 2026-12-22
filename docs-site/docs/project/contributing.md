@@ -153,9 +153,10 @@ The docstring of `tests/browser/conftest.py` lists what to keep in mind when you
 Pull requests are also checked for security:
 
 - **CodeQL** follows untrusted input through the Python and JavaScript code; findings appear under the repository's Security tab.
-- **Trivy** checks the Python packages the app runs on, and the Docker image before it is published.
+- **Trivy** checks the Python packages the app runs on, and the Docker image: on a pull request, and before it is published.
 - **npm audit** checks the libraries the templates load from CDNs (`.github/scripts/audit_cdn_libraries.py`), which Dependabot and Trivy don't see.
 - **zizmor** checks the workflows themselves.
+- **gitleaks** checks the whole git history for committed secrets, such as keys and tokens. It uses its own rules, so a `.gitleaks.toml`, a `.gitleaksignore` or a `gitleaks:allow` comment can't hide a finding. The log says where a secret is, never the secret itself. A secret found there has to be revoked: removing it from the history doesn't make it secret again.
 
 A library loaded from a CDN must have a fixed version and an `integrity` hash; a test fails otherwise.
 

@@ -1,7 +1,8 @@
 name: Security scan
 
 # Checks the Python packages the app runs on for known vulnerabilities, with Trivy; also the
-# libraries the templates load from CDNs, with npm audit, and the workflows, with zizmor. A HIGH or
+# libraries the templates load from CDNs, with npm audit; the workflows, with zizmor; and the
+# whole history for committed secrets, with gitleaks. A HIGH or
 # CRITICAL vulnerability that has a fix fails the run; the full list, every severity, is
 # always in the log. The Docker workflow calls this scan too, and builds no image when it
 # fails. It also runs weekly: new vulnerabilities are found in packages that did not change.
@@ -33,9 +34,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Also in docker-image.yml.
+  # The Trivy version is also in docker-image.yml and image-scan.yml.
   TRIVY_VERSION: "0.76.0"
   ZIZMOR_VERSION: "1.31.1"
+  GITLEAKS_VERSION: "8.30.1"
 
 jobs:
   packages:
@@ -98,6 +100,37 @@ jobs:
 
       - name: Check the workflows with zizmor
         run: uvx zizmor==${{ env.ZIZMOR_VERSION }} --offline --min-severity low .github/workflows
+
+  # Committed secrets, in the whole history.
+  secrets:
+    runs-on: ubuntu-latest
+    # The scan takes seconds; anything that hangs fails here rather than after six hours
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, not only the last commit
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        uses: ./.github/actions/install-gitleaks
+        with:
+          version: ${{ env.GITLEAKS_VERSION }}
+
+      # With gitleaks' own rules, from a folder of its own: a .gitleaks.toml or .gitleaksignore
+      # in the checkout, or a gitleaks:allow comment, could hide a finding, as a pull request
+      # can add them. The log shows where a secret is, never the secret itself.
+      - name: Check the history for secrets with gitleaks
+        run: |
+          mkdir "$RUNNER_TEMP/gitleaks"
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks/gitleaks.toml"
+          gitleaks git --no-banner --redact --verbose \
+            --config "$RUNNER_TEMP/gitleaks/gitleaks.toml" \
+            --gitleaks-ignore-path "$RUNNER_TEMP/gitleaks" \
+            --ignore-gitleaks-allow .
 
   image:
     # Weekly and by hand only; when the Docker workflow calls this one, it scans the new image
