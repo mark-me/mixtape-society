@@ -66,6 +66,7 @@ Interested in where this is headed?
 - 📝 [Read what's been shipped](https://mark-me.github.io/mixtape-society/project/changelog.html)
 - 💬 Share thoughts on [GitHub Discussions](https://github.com/mark-me/mixtape-society/discussions)
 - 🐛 Report issues or open an [issue](https://github.com/mark-me/mixtape-society/issues)
+- 🔒 Report a security problem privately, as [SECURITY.md](SECURITY.md) says
 
 Pull requests welcome. Still early days, but contributions appreciated.
 
