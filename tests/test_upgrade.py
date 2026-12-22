@@ -55,7 +55,7 @@ def upgraded(request, tmp_path_factory) -> tuple[dict, dict]:
 
 
 def test_the_latest_release_has_a_snapshot():
-    latest = re.search(r"^## .*\b(v\d+\.\d+\.\d+)\s*$", CHANGELOG.read_text(encoding="utf-8"), re.M)
+    latest = re.search(r"^## .*\b(v\d+\.\d+\.\d+)(?: \{#v\d+\})?\s*$", CHANGELOG.read_text(encoding="utf-8"), re.M)
     assert latest, "No release in the changelog"
     release = latest.group(1)
     assert UPGRADE / release in SNAPSHOTS, (

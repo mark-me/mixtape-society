@@ -10,9 +10,9 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 📦 Unreleased
+## 🚧 Unreleased
 
-### 🔧 Changed
+### 🔄 Changed
 
 - The image `latest` is now the newest release, not the newest code on `master`, so `docker compose pull` gives you only releases. Each release also gets the tags `1` and `1.0`: with `:1` you get every 1.x release but never a 2.0, which may need update notes. The image `master` is no longer made
 
@@ -43,21 +43,6 @@ From this version on, an update keeps what you have working: the links you gave 
 - In the editor's search, an artist or album says how many of its albums or tracks match the search too, such as "2 matching tracks", so you see where the word is before you open it
 
 - Download a whole mixtape for offline listening, before a trip: **Download for offline** in the player says how much it downloads, counts the tracks as they come in, and then says **Available offline**. When the mixtape is opened again, it checks that the browser kept every track, and offers to download what is missing
-
-### 🔒 Security
-
-- Saving a mixtape in the editor took its slug as sent, so a request from a logged-in owner with `..` in the slug could overwrite a JSON file outside the mixtapes folder and write a cover next to it. Every mixtape file is now kept in its folder.
-- The cover address `/api/covers/<folder>` could be led out of the music folder with `..` in the folder: anyone, without a login, could then read a cover image or the art in an audio file from any folder the app can read, and have it kept in the cover cache. It now only looks in the music folder.
-- The share picture of a mixtape, `/og/cover/<file>`, drew its logo at any size asked for with `scale`, without a login, so one request could keep the server busy and take a lot of memory. `scale` is now at most 1 and `margin` at most 300; anything else is refused before drawing.
-
-### 🗑️ Removed
-
-- The address `/manifest.json`: no page used it. Each mixtape keeps its own, at `/play/share/<slug>/manifest.json`
-
-- The address `/mixtapes/play/<slug>`, which sent the owner on to the player page: no page linked to it. The player page is at `/play/share/<slug>`
-- The cover address by folder, `/api/covers/<folder>?size=<size>`: nothing in the app used it. Covers stay at `/covers/<file>`, in the same sizes
-
-- The Gift tab no longer offers "Show full tracklist after unwrapping": it changed nothing, as a gift always opens the player with its tracklist
 
 ### 🐛 Fixed
 
@@ -127,11 +112,26 @@ From this version on, an update keeps what you have working: the links you gave 
 
 - The commented-out build section in `docker/docker-compose.yml` built from the `docker` folder, so turning it on gave a failing build. It builds from the project folder now
 
+### 🔒 Security
+
+- Saving a mixtape in the editor took its slug as sent, so a request from a logged-in owner with `..` in the slug could overwrite a JSON file outside the mixtapes folder and write a cover next to it. Every mixtape file is now kept in its folder.
+- The cover address `/api/covers/<folder>` could be led out of the music folder with `..` in the folder: anyone, without a login, could then read a cover image or the art in an audio file from any folder the app can read, and have it kept in the cover cache. It now only looks in the music folder.
+- The share picture of a mixtape, `/og/cover/<file>`, drew its logo at any size asked for with `scale`, without a login, so one request could keep the server busy and take a lot of memory. `scale` is now at most 1 and `margin` at most 300; anything else is refused before drawing.
+
+### 🗑️ Removed
+
+- The address `/manifest.json`: no page used it. Each mixtape keeps its own, at `/play/share/<slug>/manifest.json`
+
+- The address `/mixtapes/play/<slug>`, which sent the owner on to the player page: no page linked to it. The player page is at `/play/share/<slug>`
+- The cover address by folder, `/api/covers/<folder>?size=<size>`: nothing in the app used it. Covers stay at `/covers/<file>`, in the same sizes
+
+- The Gift tab no longer offers "Show full tracklist after unwrapping": it changed nothing, as a gift always opens the player with its tracklist
+
 [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.11.0...v1.0.0)
 
 ---
 
-## 📦 v0.11.0
+## 📦 v0.11.0 {#v0110}
 
 <span class="md-tag">Release</span>
 
@@ -143,7 +143,7 @@ From this version on, an update keeps what you have working: the links you gave 
 - Covers open large in the player: click the mixtape's cover at the top, or the cover of the track that plays, which now shows in the player bar next to its title
 - One volume for the whole mixtape: at High, Medium and Low quality and in cassette mode, every track is brought to the same loudness (-16 LUFS), so you don't reach for the volume between songs from different albums. Each track is only made louder or quieter as a whole, so its dynamics stay as they are, and a quiet track is never raised so far that it clips. Original plays the file as it is. At startup the server makes the versions of saved mixtapes again in the background
 
-### 🔧 Changed
+### 🔄 Changed
 
 - MP3, M4A, OGG and WMA tracks are now made into a version at the quality asked for too, as FLAC tracks already were, which is how they get the even volume; a track is never given a higher bitrate than it has. Original still plays the file itself
 - Pull requests run browser tests in Chromium and Firefox: a listener plays a mixtape, skips, seeks and plays on to the next track, plays it again offline, and opens a shared link and a gift
@@ -159,7 +159,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.10.0
+## 📦 v0.10.0 {#v0100}
 
 <span class="md-tag">Release</span>
 
@@ -181,7 +181,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.9.5
+## 📦 v0.9.5 {#v095}
 
 <span class="md-tag">Release</span>
 
@@ -194,7 +194,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Help buttons in the app: a small question mark beside the editor's search, track list, cover and liner notes, the share and gift options, the collection's statistics and resync, the indexing page and the player's quality menu opens the user guide in a new tab, on the section about that part
     - The help that comes with the app shows at the foot of each page the version of the app it belongs to
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Each page and section in the help's menu now has an icon. Each section of the developer documentation opens on an overview of its own, so the address of seven pages there has changed (for instance `music-collection/overview` is now `music-collection/`)
 
@@ -213,7 +213,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.9.4
+## 📦 v0.9.4 {#v094}
 
 <span class="md-tag">Release</span>
 
@@ -225,13 +225,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - What the browser's security policy would block is now reported to the app and logged as a warning, so pages that still break it show up in the log, from any visitor, before the policy is enforced
 
-    ### 🔒 Security
-
-    - The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
-    - The editor no longer runs an inline script, and its liner notes toolbar no longer loads Font Awesome from an outside site: its buttons use the app's own Bootstrap icons
-    - The player, the indexing page and the database error page no longer run inline scripts either, so no page of the app does. The policy now also lets the service worker fetch the files it keeps from the CDN for offline play, which it would otherwise block once enforced
-
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - The New, Clear Search and Show All Mixtapes buttons on the mixtapes page are links now, so you can also open them in a new tab
 
@@ -240,22 +234,23 @@ From this version on, an update keeps what you have working: the links you gave 
     - The elegant gift preview in the share dialog showed an empty polaroid, as its cover came from a site that no longer exists; it now shows the cassette cover. In the playful preview, the "Tap to unwrap" hint no longer hides behind the Reset and Next Step buttons
     - Track references such as `#1` and `#2-4` in liner notes showed "undefined" instead of the track's title, in the player and in the editor's preview
 
+    ### 🔒 Security
+
+    - The mixtapes page and the gift previews in the share dialog no longer run inline scripts, which the browser's security policy reports, and would block once it is enforced. The gift previews also load their styles in the same pinned, checked versions as the rest of the app
+    - The editor no longer runs an inline script, and its liner notes toolbar no longer loads Font Awesome from an outside site: its buttons use the app's own Bootstrap icons
+    - The player, the indexing page and the database error page no longer run inline scripts either, so no page of the app does. The policy now also lets the service worker fetch the files it keeps from the CDN for offline play, which it would otherwise block once enforced
+
     [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.3...v0.9.4)
 
 ---
 
-## 📦 v0.9.3
+## 📦 v0.9.3 {#v093}
 
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-08
 
 ??? note "What changed in v0.9.3"
-
-    ### 🔒 Security
-
-    - Error messages no longer show the server's internal error details; those only go to the log
-    - `python app.py` no longer starts in debug mode, whose debugger runs any code it is sent. Set `FLASK_DEBUG=1` to turn it on; the server then only listens on your own computer
 
     ### 🐛 Fixed
 
@@ -269,17 +264,28 @@ From this version on, an update keeps what you have working: the links you gave 
     - Each line in the Docker log appeared twice
     - A resync no longer removes tracks from the app when the music folder is not there yet (such as a disk or share that is mounted after the app starts), seems empty, or has a folder it cannot read; they stay until a resync that can read everything
 
+    ### 🔒 Security
+
+    - Error messages no longer show the server's internal error details; those only go to the log
+    - `python app.py` no longer starts in debug mode, whose debugger runs any code it is sent. Set `FLASK_DEBUG=1` to turn it on; the server then only listens on your own computer
+
     [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.2...v0.9.3)
 
 ---
 
-## 📦 v0.9.2
+## 📦 v0.9.2 {#v092}
 
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-12-04
 
 ??? note "What changed in v0.9.2"
+
+    ### 🐛 Fixed
+
+    - Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
+    - Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
+    - Saved mixtapes didn't play offline: the player's own scripts, styles and images weren't served from the offline cache, and most of the player's scripts weren't cached at all
 
     ### 🔒 Security
 
@@ -290,23 +296,21 @@ From this version on, an update keeps what you have working: the links you gave 
         - Kerberos (krb5) 1.21.3-5+deb13u2, against fourteen weaknesses, mostly ways to crash or slow down a Kerberos server
         - Zstandard 1.5.7+dfsg-1+deb13u1, against leaking leftover memory contents while decompressing
 
-    ### 🐛 Fixed
-
-    - Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
-    - Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
-    - Saved mixtapes didn't play offline: the player's own scripts, styles and images weren't served from the offline cache, and most of the player's scripts weren't cached at all
-
     [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.1...v0.9.2)
 
 ---
 
-## 📦 v0.9.1
+## 📦 v0.9.1 {#v091}
 
 <span class="md-tag">Release</span>
 
 **🗓️** 2026-11-19
 
 ??? note "What changed in v0.9.1"
+
+    ### 🔄 Changed
+
+    - Updated dependencies, including gunicorn 27
 
     ### 🐛 Fixed
 
@@ -315,15 +319,11 @@ From this version on, an update keeps what you have working: the links you gave 
     - A resync now also reads files again whose tags changed, not only new and removed files
     - No more rate limit warning at every start
 
-    ### 🔧 Changed
-
-    - Updated dependencies, including gunicorn 27
-
     [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.9.0...v0.9.1)
 
 ---
 
-## 📦 v0.9.0
+## 📦 v0.9.0 {#v090}
 
 <span class="md-tag">Release</span>
 
@@ -342,12 +342,18 @@ From this version on, an update keeps what you have working: the links you gave 
     - `TRUSTED_PROXIES` setting, so the login limit counts each visitor separately behind a reverse proxy
     - Security checks on every pull request: CodeQL, the libraries loaded from CDNs, and the workflows themselves
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Without a login, only tracks in a saved mixtape can be streamed; the owner can still stream everything
     - Libraries loaded from CDNs have fixed versions and integrity hashes
     - The Docker image picks up Debian's security updates every week
     - Updated dependencies
+
+    ### 🐛 Fixed
+
+    - The "No mixtapes found" message in the mixtape search never showed
+    - An audio file that was still being written could be served from the cache
+    - The second, never-working copy of Bootstrap at the bottom of every page is gone
 
     ### 🔒 Security
 
@@ -357,17 +363,11 @@ From this version on, an update keeps what you have working: the links you gave 
     - The mixtape search could put the search text into the page as HTML
     - The help pages could reveal whether a folder outside the documentation exists
 
-    ### 🐛 Fixed
-
-    - The "No mixtapes found" message in the mixtape search never showed
-    - An audio file that was still being written could be served from the cache
-    - The second, never-working copy of Bootstrap at the bottom of every page is gone
-
     [Changes since last version](https://github.com/mark-me/mixtape-society/compare/v0.8.2...v0.9.0)
 
 ---
 
-## 📦 v0.8.2
+## 📦 v0.8.2 {#v082}
 
 <span class="md-tag">Release</span>
 
@@ -385,7 +385,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.8.1
+## 📦 v0.8.1 {#v081}
 
 <span class="md-tag">Release</span>
 
@@ -393,7 +393,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.8.1"
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Documentation moved from MkDocs to Zensical, with a new look; the image lightbox, zooming in diagrams and last-changed dates are gone
     - Simplified diagrams that were hard to read
@@ -409,7 +409,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.8.0
+## 📦 v0.8.0 {#v080}
 
 <span class="md-tag">Release</span>
 
@@ -428,7 +428,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Docker health check
     - `SESSION_COOKIE_SECURE` setting for installs that are only reached over HTTPS
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Docker image is much smaller and runs as a non-root user, read-only in the example Compose file
     - Security headers on every response; requests from other sites that change something are refused
@@ -449,7 +449,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.7.5
+## 📦 v0.7.5 {#v075}
 
 <span class="md-tag">Release</span>
 
@@ -457,7 +457,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.7.5"
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Refactored playerControl.js, split across more files
     - Restructuring documentation
@@ -471,7 +471,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.7.4
+## 📦 v0.7.4 {#v074}
 
 <span class="md-tag">Release</span>
 
@@ -479,7 +479,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.7.4"
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Removed cover upload limit
     - Added artist to track label for compilation albums
@@ -495,7 +495,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.7.3
+## 📦 v0.7.3 {#v073}
 
 <span class="md-tag">Release</span>
 
@@ -515,7 +515,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.7.2
+## 📦 v0.7.2 {#v072}
 
 <span class="md-tag">Release</span>
 
@@ -527,7 +527,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Add confirmation modal when emptying mixtape
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Centralized toast system for better consistency
 
@@ -540,7 +540,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.7.1
+## 📦 v0.7.1 {#v071}
 
 <span class="md-tag">Release</span>
 
@@ -561,7 +561,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.7.0
+## 📦 v0.7.0 {#v070}
 
 <span class="md-tag">Release</span>
 
@@ -584,7 +584,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.6.0
+## 📦 v0.6.0 {#v060}
 
 <span class="md-tag">Release</span>
 
@@ -604,7 +604,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.9
+## 📦 v0.5.9 {#v059}
 
 <span class="md-tag">Release</span>
 
@@ -621,7 +621,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.8
+## 📦 v0.5.8 {#v058}
 
 <span class="md-tag">Release</span>
 
@@ -644,7 +644,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.7
+## 📦 v0.5.7 {#v057}
 
 <span class="md-tag">Release</span>
 
@@ -666,7 +666,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.6
+## 📦 v0.5.6 {#v056}
 
 <span class="md-tag">Release</span>
 
@@ -687,7 +687,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.5
+## 📦 v0.5.5 {#v055}
 
 <span class="md-tag">Release</span>
 
@@ -700,7 +700,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Sharing through QR codes on browse, editor and playback pages
     - Filtering and sorting on the mixtape browsing page
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Changed search bar for the mixtape editor
 
@@ -708,7 +708,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.4
+## 📦 v0.5.4 {#v054}
 
 <span class="md-tag">Release</span>
 
@@ -724,7 +724,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.3
+## 📦 v0.5.3 {#v053}
 
 <span class="md-tag">Release</span>
 
@@ -744,7 +744,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.2
+## 📦 v0.5.2 {#v052}
 
 <span class="md-tag">Release</span>
 
@@ -757,7 +757,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Mixtape cover resizing to reduce bandwidth needs
     - Added cassette tape look option to playback
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Normalize cover images to RGB and handle transparency correctly before saving as JPEG, while slightly adjusting JPEG output settings.
 
@@ -769,7 +769,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.1
+## 📦 v0.5.1 {#v051}
 
 <span class="md-tag">Release</span>
 
@@ -785,7 +785,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.5.0
+## 📦 v0.5.0 {#v050}
 
 <span class="md-tag">Release</span>
 
@@ -801,7 +801,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Hierarchical hints in search results
     - User are alerted on broken DB and can rebuild from UI -> Shared mixtapes still usable while DB is being rebuilt
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Moved the resync button to the statistics modal
     - Handling of compilation albums is now uniform
@@ -819,7 +819,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.4.1
+## 📦 v0.4.1 {#v041}
 
 <span class="md-tag">Release</span>
 
@@ -833,7 +833,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Cover art for track search results
     - Cover art in mobile notification
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - CSS changed to sematic color system
     - Cleaning up editor and player javascript
@@ -842,7 +842,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.4.0
+## 📦 v0.4.0 {#v040}
 
 <span class="md-tag">Release</span>
 
@@ -867,7 +867,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.3.0
+## 📦 v0.3.0 {#v030}
 
 <span class="md-tag">Release</span>
 
@@ -881,7 +881,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Composite cover generation
     - Track removal toast
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Play buttons changed to cover-play buttons
 
@@ -895,7 +895,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.2.5
+## 📦 v0.2.5 {#v025}
 
 <span class="md-tag">Release</span>
 
@@ -908,7 +908,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Creating cached versions of FLAC's converted to lower (but listenable) quality when creating a mixtape
     - Option to let the user choose higher quality playback
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Updated documentation
 
@@ -922,7 +922,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.2.2
+## 📦 v0.2.2 {#v022}
 
 <span class="md-tag">Release</span>
 
@@ -935,7 +935,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Possibility to expand the tracks/liner notes for easier reordering and writing notes.
     - Duration of playlist items added
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Mixtape player page:
         - Playback track layout so it looks better on mobile devices
@@ -954,7 +954,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.2.1
+## 📦 v0.2.1 {#v021}
 
 <span class="md-tag">Release</span>
 
@@ -972,7 +972,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.2.0
+## 📦 v0.2.0 {#v020}
 
 <span class="md-tag">Release</span>
 
@@ -980,7 +980,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.2.0"
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - OpenGraph image and added information to better comply with standards [https://opengraph.dev/](https://opengraph.dev/)
     - Changing the title of the mixtape is independent of the filename of the stored mixtape. This ensures keeping the old shared URL alive when changing the title.
@@ -996,7 +996,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.8-alpha
+## 📦 v0.1.8-alpha {#v018}
 
 <span class="md-tag">Unreleased</span>
 
@@ -1016,7 +1016,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Cache pass-1 results between keystrokes, keep the results of Pass 1 (scored rows) around temporarily, so increasing the precision of your search  doesn't need to hit the database again.
     - Added robot.txt to disallow page indexing by search engines
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Extracted JavaScript from Jinja templates to `static/js`
     - Liner notes before tracks list
@@ -1039,7 +1039,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.7-alpha
+## 📦 v0.1.7-alpha {#v017}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1052,7 +1052,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Editing previews - each track in the search-result can be played without adding them to the playlist
     - Project link in navbar
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Logo and favicon
     - Documentation line-up with app style
@@ -1061,7 +1061,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.6-alpha
+## 📦 v0.1.6-alpha {#v016}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1069,7 +1069,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.1.6-alpha"
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Extracted CSS to dedicated files in static, and added comments with clear flow
 
@@ -1082,7 +1082,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.5-alpha
+## 📦 v0.1.5-alpha {#v015}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1097,7 +1097,7 @@ From this version on, an update keeps what you have working: the links you gave 
       - Albums are nested in an accordion below, each with their own header and collapsible tracks.
       - Folding Tracks: Tracks are hidden by default under a collapsible section (accordion for nested albums, simple collapse for standalone albums). Click the header/button to expand.
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Moved from JavaScript dialogs to Bootstrap dialogs
 
@@ -1109,7 +1109,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.4-alpha
+## 📦 v0.1.4-alpha {#v014}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1121,7 +1121,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Page that informs user at first startup on the progress of music library scraping
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Music library extraction backend (Musiclib)
     - Huge overhaul of back-end, making modules less interdependent
@@ -1137,7 +1137,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.3-alpha
+## 📦 v0.1.3-alpha {#v013}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1160,7 +1160,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.2-alpha
+## 📦 v0.1.2-alpha {#v012}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1176,7 +1176,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ---
 
-## 📦 v0.1.1-alpha
+## 📦 v0.1.1-alpha {#v011}
 
 <span class="md-tag">Pre-release</span>
 
@@ -1190,7 +1190,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Docker logging
     - Rate limiting for login
 
-    ### 🔧 Changed
+    ### 🔄 Changed
 
     - Improved music path handling
     - Simplified logging
