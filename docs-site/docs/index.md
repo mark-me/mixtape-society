@@ -7,9 +7,9 @@ extra:
   css_class: home-page
 ---
 
-# Welcome to Mixtape Society
+# Mixtape Society { .home-title }
 
-![Mixtape Society](images/logo.png){ align=right width="90" }
+![Mixtape Society: mixtapes from your own music library](images/banner.png){ .home-banner width="2400" height="600" }
 
 Mixtape Society is a private, self‑hosted web app to create and share beautiful, ad-free music — the way mixtapes were exchanged on paper, but with today's digital convenience.
 

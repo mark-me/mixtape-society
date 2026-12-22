@@ -128,3 +128,13 @@ def test_an_old_address_of_the_site_goes_to_its_page(tmp_path):
     assert 'url=../developer/intro/"' in (tmp_path / "development" / "intro.html").read_text()
     assert (tmp_path / "user" / "creators" / "index.html").read_text() == "page"
     assert (tmp_path / "index.html").read_text() == "home"
+
+
+def test_the_home_page_opens_with_the_banner_of_the_readme():
+    # The site cannot reach outside its own folder, so it has a copy: a new banner goes to both.
+    assert (DOCS / "images" / "banner.png").read_bytes() == (ROOT / "assets" / "banner@2x.png").read_bytes()
+    page = re.sub(r"\A---\n.*?\n---\n", "", (DOCS / "index.md").read_text(encoding="utf-8"), flags=re.S)
+    heading, first, *_ = [line for line in page.splitlines() if line.strip()]
+    # The heading is hidden, as the picture holds the title; the picture is what follows it at once.
+    assert re.fullmatch(r"# Mixtape Society \{ [^}]*\.home-title\b[^}]*\}", heading), heading
+    assert re.fullmatch(r"!\[[^\]]+\]\(images/banner\.png\)\{ [^}]*\.home-banner\b[^}]*\}", first), first
