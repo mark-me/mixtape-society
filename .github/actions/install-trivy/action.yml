@@ -2,9 +2,11 @@ name: Install Trivy
 description: A fixed release of Trivy, checked against its published checksum.
 
 inputs:
+  # The one place the Trivy version is set: every workflow that installs Trivy gets it here.
   version:
     description: The Trivy release, without the v.
-    required: true
+    required: false
+    default: "0.76.0"
 
 runs:
   using: composite

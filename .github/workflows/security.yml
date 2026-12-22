@@ -34,8 +34,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The Trivy version is also in docker-image.yml and image-scan.yml.
-  TRIVY_VERSION: "0.76.0"
   ZIZMOR_VERSION: "1.31.1"
   GITLEAKS_VERSION: "8.30.1"
 
@@ -54,8 +52,6 @@ jobs:
 
       - name: Install Trivy
         uses: ./.github/actions/install-trivy
-        with:
-          version: ${{ env.TRIVY_VERSION }}
 
       - name: List the packages that go into the image
         run: |
@@ -159,8 +155,6 @@ jobs:
 
       - name: Install Trivy
         uses: ./.github/actions/install-trivy
-        with:
-          version: ${{ env.TRIVY_VERSION }}
 
       - name: Fail on a HIGH or CRITICAL vulnerability that has a fix
         working-directory: ${{ runner.temp }}
