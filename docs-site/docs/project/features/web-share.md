@@ -6,7 +6,7 @@ icon: lucide/smartphone
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.0.0](../roadmap.md#v100) | Done: [#370](https://github.com/mark-me/mixtape-society/pull/370) | [#379](https://github.com/mark-me/mixtape-society/issues/379) | [Sharing Mixtapes](../../user/creators/sharing.md#quick-share) |
+| [v1.0.0](../changelog.md#v100) | Released: [#370](https://github.com/mark-me/mixtape-society/pull/370) | [#379](https://github.com/mark-me/mixtape-society/issues/379) | [Sharing Mixtapes](../../user/creators/sharing.md#quick-share) |
 
 ## Why
 
