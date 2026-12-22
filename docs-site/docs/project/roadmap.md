@@ -23,6 +23,10 @@ Each release has a theme. The order can change, and a feature may move to anothe
 - A mixtape of the most recently added tracks, kept up to date · [Design](features/recently-added.md) · [#384](https://github.com/mark-me/mixtape-society/issues/384)
 - Clean up the audio cache by size or by last use (LRU), next to emptying it by hand · [Design](features/audio-cache-limit.md) · [#385](https://github.com/mark-me/mixtape-society/issues/385)
 
+The fix for this [known issue](known-issues.md), which starts with a test on a real Chromecast:
+
+- Every track plays on a Chromecast, whatever its format, also before its Medium version is made · [#386](https://github.com/mark-me/mixtape-society/issues/386)
+
 ## 💡 Ideas
 
 Ideas not planned in a release yet, such as a J-card to print with a gift, are on the [ideas](ideas/ideas.md) page.
