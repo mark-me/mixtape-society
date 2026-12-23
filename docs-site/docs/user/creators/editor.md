@@ -22,6 +22,12 @@ Type at least two letters in **Search library...**. The results show artists, al
 - Open an album and click **Add whole album** to add all its tracks.
 - The play button next to a track plays it, so you can listen before you add it.
 
+### Recently added {#recent}
+
+Until you search, the library shows the 50 tracks added most recently, newest first. Added goes by the date of the file, so a track whose tags you edit counts as new too. Clear the search field to see the list again.
+
+### Search in one kind {#search-kind}
+
 To search in one kind only, put a tag before the word. The ⓘ button next to the search field lists them:
 
 | Search | Finds |

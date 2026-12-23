@@ -1228,6 +1228,30 @@ class MusicCollection:
                 return None
 
 
+    def recently_added(self, limit: int = 50) -> list[dict]:
+        """Returns the tracks added to the library most recently, newest first.
+
+        Added means the date of the file, as "last added" in the statistics counts it: a file whose
+        tags were changed counts as new too.
+
+        Args:
+            limit: The largest number of tracks.
+
+        Returns:
+            list[dict]: The tracks, as the search gives them.
+        """
+        with self._get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT artist, album, title, path, filename, duration
+                FROM tracks
+                ORDER BY mtime DESC, path
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+        return [self._build_track_dict(row) for row in rows]
+
     def get_collection_stats(self) -> dict:
         """Returns high-level statistics about the music collection.
 

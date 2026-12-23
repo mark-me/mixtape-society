@@ -174,6 +174,22 @@ def create_editor_blueprint(
             # Return a proper JSON error response
             return jsonify({"error": "Search failed", "query": query}), 500
 
+    @editor.route("/recently_added")
+    @require_auth
+    def recently_added() -> Response:
+        """
+        Returns the tracks added to the library most recently, for the editor to show before a search.
+
+        Returns:
+            Response: JSON with at most 50 track results, as the search gives them; 500 if the
+            library can't be read.
+        """
+        try:
+            return jsonify(collection.recently_added_results(limit=50))
+        except Exception as e:
+            logger.error(f"Could not list the recently added tracks: {e}", exc_info=True)
+            return jsonify({"error": "Could not list the recently added tracks"}), 500
+
     @editor.route("/artist_details")
     @require_auth
     def artist_details() -> Response:

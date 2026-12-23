@@ -1,6 +1,7 @@
 """The editor's search: it finds words by how they start, and tells, under an artist or album,
 how many of its albums and tracks match too."""
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -147,3 +148,54 @@ def test_typing_on_finds_what_the_whole_word_finds(crowded):
     typed_on = _tracks(crowded.search_highlighting("sec", limit=1))
 
     assert at_once == typed_on == ["Second Song With A Much Longer Title"]
+
+
+# -- The tracks added most recently, which the editor shows before a search ----------------
+
+
+@pytest.fixture
+def dated(tmp_path):
+    """A library whose files have dates: the oldest first in the alphabet, the newest last."""
+    music, db = tmp_path / "music", tmp_path / "collection.db"
+    for day, name in enumerate(["Oldest", "Middle", "New & <i>shiny</i>"], start=1):
+        song = music / "Artist" / "Album" / f"{day}.mp3"
+        _song(song, name, "Artist", "Album")
+        os.utime(song, (day * 86_400, day * 86_400))
+    extractor = CollectionExtractor(music, db)
+    extractor.rebuild()
+    extractor.stop()
+    collection = MusicCollectionUI(music_root=music, db_path=db)
+    yield collection
+    collection.close()
+
+
+def test_the_recently_added_tracks_come_newest_first(dated):
+    assert [t["track"] for t in dated.recently_added()] == ["New & <i>shiny</i>", "Middle", "Oldest"]
+    assert [t["track"] for t in dated.recently_added(limit=1)] == ["New & <i>shiny</i>"]
+
+
+def test_a_recently_added_track_is_a_track_as_the_search_finds_it(dated):
+    recent = next(r for r in dated.recently_added_results() if r["tracks"][0]["track"] == "Middle")
+    found = next(r for r in dated.search_highlighting("track:middle") if r["type"] == "track")
+
+    assert recent["tracks"] == found["tracks"]
+    assert recent.keys() == found.keys()
+
+
+def test_names_of_recently_added_tracks_are_escaped(dated):
+    marked = dated.recently_added_results(limit=1)[0]["highlighted_tracks"][0]["highlighted"]
+
+    assert marked == "New &amp; &lt;i&gt;shiny&lt;/i&gt;"
+
+
+def test_the_editor_gets_the_recently_added_tracks(owner, monkeypatch):
+    # The library of the shared app is empty
+    assert owner.get("/editor/recently_added").get_json() == []
+
+    monkeypatch.setattr(MusicCollectionUI, "recently_added", lambda *a, **k: 1 / 0)
+    failed = owner.get("/editor/recently_added")
+    assert failed.status_code == 500 and "error" in failed.get_json()
+
+
+def test_the_recently_added_tracks_are_for_the_owner(client):
+    assert client.get("/editor/recently_added").status_code in (302, 401)

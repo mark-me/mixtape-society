@@ -141,7 +141,43 @@ function attachAccordionLoader({
 
 
 /**
- * Performs a search query against the server and renders results
+ * Asks to type a search, in place of the results
+ */
+function showSearchHint() {
+    resultsDiv.innerHTML = '<p class="text-muted text-center my-5">Type at least 2 characters to start searching…</p>';
+}
+
+/**
+ * Shows the tracks added to the library most recently, while there is no search. Without any,
+ * or when they can't be fetched, the hint to type a search stays.
+ */
+function showRecentlyAdded() {
+    showSearchHint();
+    const controller = new AbortController();
+    searchController = controller;
+    fetch('/editor/recently_added', { signal: controller.signal })
+        .then(response => {
+            if (!response.ok) throw new Error(`Server returned ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            // A search typed meanwhile shows its own results
+            if (controller !== searchController || data.length === 0) return;
+            resultsDiv.textContent = '';
+            appendTracks('Recently added', data);
+            attachAddButtons();
+            attachPreviewButtons();
+        })
+        .catch(error => {
+            if (controller === searchController) console.error('Recently added failed:', error);
+        })
+        .finally(() => {
+            if (controller === searchController) searchController = null;
+        });
+}
+
+/**
+ * Breaks off the search, or the list of recently added tracks, still waiting for its answer
  */
 function cancelSearch() {
     clearTimeout(timeoutId);
@@ -150,13 +186,20 @@ function cancelSearch() {
     document.getElementById("loading").classList.add("visually-hidden");
 }
 
+/**
+ * Performs a search query against the server and renders results
+ */
 function performSearch() {
     const query = getCurrentQuery();
     localStorage.setItem(STORAGE_KEY, query);
     cancelSearch();
 
+    if (query.length === 0) {
+        showRecentlyAdded();
+        return;
+    }
     if (query.length < 2) {
-        resultsDiv.innerHTML = '<p class="text-muted text-center my-5">Type at least 2 characters to start searching…</p>';
+        showSearchHint();
         return;
     }
 
@@ -521,6 +564,19 @@ function createTrackListItem(entry) {
 }
 
 /**
+ * Adds a list of tracks to the results, under a heading
+ */
+function appendTracks(title, entries) {
+    resultsDiv.appendChild(createElement('h5', {
+        className: 'mt-4 mb-2 text-muted',
+        textContent: title
+    }));
+    const trackList = createElement('ul', { className: 'list-group' });
+    entries.forEach(entry => trackList.appendChild(createTrackListItem(entry)));
+    resultsDiv.appendChild(trackList);
+}
+
+/**
  * Renders search results grouped by type (artists, albums, tracks)
  */
 function renderResults(data) {
@@ -571,17 +627,7 @@ function renderResults(data) {
 
     // Render tracks section
     if (grouped.tracks.length > 0) {
-        const heading = createElement('h5', {
-            className: 'mt-4 mb-2 text-muted',
-            textContent: 'Tracks'
-        });
-        resultsDiv.appendChild(heading);
-        
-        const trackList = createElement('ul', { className: 'list-group' });
-        grouped.tracks.forEach(entry => {
-            trackList.appendChild(createTrackListItem(entry));
-        });
-        resultsDiv.appendChild(trackList);
+        appendTracks('Tracks', grouped.tracks);
     }
 
     attachAddButtons();
@@ -1044,8 +1090,8 @@ export function initSearch() {
         if (clearBtn && saved.trim()) {
             clearBtn.style.display = 'block';
         }
-        performSearch();
     }
+    performSearch();
 
     // Handle input changes
     searchInput.addEventListener("input", () => {
@@ -1063,9 +1109,7 @@ export function initSearch() {
         clearBtn.addEventListener('click', () => {
             searchInput.value = '';
             clearBtn.style.display = 'none';
-            cancelSearch();
-            localStorage.removeItem(STORAGE_KEY);
-            resultsDiv.innerHTML = '<p class="text-muted text-center my-5">Type at least 2 characters to start searching…</p>';
+            performSearch();
         });
     }
 

@@ -17,6 +17,7 @@ Every route needs a login (`require_auth` in `src/auth.py`). Without one, the re
 | `GET /editor/` | The editor for a new mixtape |
 | `GET /editor/<slug>` | The editor with that mixtape loaded |
 | `GET /editor/search?q=` | Searches the library |
+| `GET /editor/recently_added` | The 50 tracks added most recently, shown before a search |
 | `GET /editor/artist_details?artist=` | An artist's albums with their tracks, when a search result is opened |
 | `GET /editor/album_details?release_dir=` | An album's tracks |
 | `POST /editor/save` | Saves a new mixtape or changes one |
@@ -35,6 +36,8 @@ For a slug with no mixtape, `GET /editor/<slug>` answers 404.
 ## 🔍 Search {#search}
 
 `GET /editor/search?q=` answers `[]` for fewer than two characters. Otherwise it returns `MusicCollectionUI.search_highlighting(q, limit=50)` as JSON: what the search finds, how it scores and marks matches, and the shape of the results are on [Searching the music collection](../music-collection/reading.md). A failure answers 500 with `{"error": "Search failed", "query": ...}`.
+
+`GET /editor/recently_added` returns `recently_added_results(limit=50)`: the tracks by the date of their file (`mtime`), newest first, each in the shape of a track result with nothing marked. A failure answers 500.
 
 `artist_details` and `album_details` return `get_artist_details` and `get_album_details` of the collection, and 400 without their parameter.
 

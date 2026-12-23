@@ -49,14 +49,18 @@ So a match on an artist doesn't also list each of its albums and tracks. An albu
 - **Reasons**: an artist says how many of its albums and tracks match the search too (`"1 matching album"`, `"5 matching tracks"`), an album how many of its tracks; a count of 0 gives no reason, and a track has none (`_count_reason()`).
 - **Details later**: an artist or album comes without its albums or tracks. The editor fetches them when the owner opens it, with `get_artist_details()` and `get_album_details()`.
 
+## 🆕 Recently added {#recent}
+
+`recently_added()` gives the tracks with the newest `mtime`, and `recently_added_results()` puts them in the shape of the track results, so the editor shows both with the same code. The date is that of the file: the database doesn't keep when a track was first indexed, and would lose it when it is made again.
+
 ## 🧪 Tests {#tests}
 
-- `tests/test_search.py`: matching by the start of words, marking, accents, escaped names, the reasons, and a longer query finding what the whole word finds.
+- `tests/test_search.py`: matching by the start of words, marking, accents, escaped names, the reasons, the recently added tracks, and a longer query finding what the whole word finds.
 - `tests/browser/test_editor_search.py`: the results in the editor.
 
 ## 🔌 API {#api}
 
-The public methods are `MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes` and `CoverCache.find`.
+The public methods are `MusicCollection.search_grouped`, `MusicCollectionUI.search_highlighting`, `MusicCollection.recently_added`, `MusicCollectionUI.recently_added_results`, `MusicCollection.rebuild`, `MusicCollection.resync`, `MusicCollection.close`, `MusicCollection.get_collection_stats`, and the covers through `MusicCollection.covers`: `CoverCache.get_cover`, `CoverCache.get_cover_sizes` and `CoverCache.find`.
 
 ### ::: src.musiclib.reader.MusicCollection
 
