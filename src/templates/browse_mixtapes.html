@@ -189,6 +189,11 @@
                         title="Share with QR code">
                     <i class="bi bi-qr-code"></i>
                 </button>
+                <button class="action-btn btn-copy" title="Copy"
+                        data-slug="{{ m.slug }}"
+                        data-title="{{ m.title }}">
+                    <i class="bi bi-copy"></i>
+                </button>
                 <button class="action-btn btn-delete" title="Delete"
                         data-slug="{{ m.slug }}"
                         data-title="{{ m.title }}">
@@ -240,6 +245,27 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Restore</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Copy Modal -->
+<div class="modal fade" id="copyMixtapeModal" tabindex="-1" aria-labelledby="copyMixtapeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="copyMixtapeForm">
+            <div class="modal-header">
+                <h5 class="modal-title" id="copyMixtapeModalLabel">Copy Mixtape {{ help_button('editor.copy', 'Help with copying a mixtape') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="copyMixtapeTitle" class="form-label">Title of the copy</label>
+                <input class="form-control" type="text" id="copyMixtapeTitle" maxlength="200" required autocomplete="off">
+                <p class="small text-muted mt-2 mb-0">The copy's link is made from this title and stays the same. The copy isn't shared until you share it.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-copy me-1"></i>Copy and edit</button>
             </div>
         </form>
     </div>

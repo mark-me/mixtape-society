@@ -14,6 +14,16 @@ How to put a mixtape together: find tracks, put them in order, and give the mixt
 
 On **My Mixtapes**, click **New**. To change a mixtape you made earlier, click its **Edit** button.
 
+### Copy a mixtape {#copy}
+
+A copy is a quick start for a variant, for example with a few other tracks for someone else. It also gives the same mixtape a second link, which you can stop sharing on its own.
+
+1. On **My Mixtapes**, click the **Copy** button of the mixtape.
+2. Type a title for the copy. Its [link](sharing.md#link) is made from this title and stays the same.
+3. Click **Copy and edit**. The copy opens in the editor.
+
+The copy has the same tracks with your notes on them, the same cover and the same liner notes. From then on the two are separate: changing, sharing or deleting one doesn't touch the other. The copy isn't shared until you [share it](sharing.md#withdraw).
+
 ## 🔍 Find and add tracks {#search}
 
 Type at least two letters in **Search library...**. The results show artists, albums and tracks that match, with the matching letters marked. The search finds words by how they start: `lo` finds *Love* and *Lovely*, not *Glove*. Accents don't count: `beyonce` finds *Beyoncé*.

@@ -2,6 +2,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 from base64 import b64decode
 from datetime import datetime
 from io import BytesIO
@@ -184,6 +185,47 @@ class MixtapeManager:
         mixtape_data["updated_at"] = now
 
         return self._save_with_slug(mixtape_data=mixtape_data, title=title, slug=slug)
+
+    def copy(self, slug: str, title: str) -> str:
+        """Makes a new mixtape with the tracks, liner notes and cover of another.
+
+        The copy is a mixtape of its own: it has its own slug, made from its title, and its own
+        cover file. It isn't shared until the owner shares it.
+
+        Args:
+            slug (str): The slug of the mixtape to copy.
+            title (str): The title of the copy.
+
+        Returns:
+            str: The slug of the copy.
+
+        Raises:
+            FileNotFoundError: If a mixtape with the given slug does not exist.
+        """
+        mixtape_data = self._load_existing_mixtape(slug)
+        # What belongs to the original only. With its client_id, a save of the one could end up
+        # in the other
+        for field in ("client_id", "slug", "saved_at"):
+            mixtape_data.pop(field, None)
+        now = datetime.now().isoformat()
+        mixtape_data |= {
+            "title": title,
+            "created_at": now,
+            "updated_at": now,
+            "sharing": sharing_for(None),
+        }
+        new_slug = self._generate_unique_slug(self._sanitize_title(title))
+        mixtape_data["cover"] = self._copy_cover(mixtape_data.get("cover"), new_slug)
+        return self._save_with_slug(mixtape_data=mixtape_data, title=title, slug=new_slug)
+
+    def _copy_cover(self, cover: str | None, slug: str) -> str | None:
+        """Copies a mixtape's cover for another mixtape; None when there is none to copy."""
+        source = self._file_in(self.path_cover, Path(cover).stem, ".jpg") if cover else None
+        target = self._file_in(self.path_cover, slug, ".jpg")
+        if source is None or target is None or not source.is_file():
+            return None
+        shutil.copyfile(source, target)
+        return f"covers/{target.name}"
 
     def _find_by_client_id(self, client_id: str | None) -> dict | None:
         """Finds the first mixtape associated with a given client identifier.

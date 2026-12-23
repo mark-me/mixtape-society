@@ -19,6 +19,7 @@ HELP_TOPICS: dict[str, tuple[str, str | None]] = {
     "editor.search": ("user/creators/editor", "search"),
     "editor.tracks": ("user/creators/editor", "tracks"),
     "editor.cover": ("user/creators/editor", "cover"),
+    "editor.copy": ("user/creators/editor", "copy"),
     "editor.liner-notes": ("user/creators/editor", "liner-notes"),
     "editor.background": ("user/creators/editor", "background"),
     "share": ("user/creators/sharing", "quick-share"),

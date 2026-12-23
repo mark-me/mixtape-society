@@ -24,6 +24,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Look up an artist, album or track on Wikipedia while you write liner notes, and add the start of the article with its source. It is off until you set `WIKIPEDIA_LANGUAGE`, for example to `en` ([#444](https://github.com/mark-me/mixtape-society/issues/444))
 
+- Copy a mixtape on **My Mixtapes**, to make a variant of it or to share it under a link of its own. The copy isn't shared until you share it ([#445](https://github.com/mark-me/mixtape-society/issues/445))
+
 - In liner notes, a backslash before a track reference, as in `\#1`, keeps it as you wrote it
 
 ### 🔄 Changed

@@ -56,11 +56,13 @@ A decision that a test checks names the test. The others are checked when a chan
 
 **Decided:** A mixtape's link is `/play/share/<slug>`, with the slug made from its title. The owner shares or withdraws a mixtape as a whole, without an end or for a day, a week or a month. A mixtape without the field `sharing` is shared without an end ([#286](https://github.com/mark-me/mixtape-society/pull/286)).
 
+A copy of a mixtape is a mixtape of its own, with a link of its own. To share the same tracks with other people under another link, the owner copies the mixtape ([#445](https://github.com/mark-me/mixtape-society/issues/445)). A copy isn't shared until the owner shares it.
+
 **Why:** A readable link that keeps working, and a way to take it back, without a second kind of link to manage.
 
-**Rules out:** changing or breaking existing links; separate links per listener; a mixtape that stops being shared without the owner choosing it. Sharing again brings the same link back: a change that gives a withdrawn mixtape a new link revisits this decision.
+**Rules out:** changing or breaking existing links; several links to one mixtape, such as one per listener; a mixtape that stops being shared without the owner choosing it. Sharing again brings the same link back: a change that gives a withdrawn mixtape a new link revisits this decision.
 
-**Checked by:** `tests/test_sharing.py`.
+**Checked by:** `tests/test_sharing.py`, `tests/test_copy_mixtape.py`.
 
 ### D7 · Without a login, only shared tracks stream {#d7}
 

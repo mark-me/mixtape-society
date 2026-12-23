@@ -68,7 +68,7 @@ Yes. The link stays the same, and listeners get the new version when they open i
 
 ### Can I copy a mixtape?
 
-Not in the app. Make a new mixtape and add the same tracks.
+Yes, with the **Copy** button on **My Mixtapes**. See [Copy a mixtape](editor.md#copy).
 
 ### How do I mention a track in the liner notes?
 

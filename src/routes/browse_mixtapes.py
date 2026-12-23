@@ -335,6 +335,34 @@ def create_browser_blueprint(
         logger.info(f"Sharing of '{slug}': {'withdrawn' if term is None else term}")
         return jsonify(state)
 
+    @browser.route("/copy/<slug>", methods=["POST"])
+    @require_auth
+    def copy_mixtape(slug: str) -> Response:
+        """
+        Copies a mixtape to a new one, which isn't shared yet.
+
+        Takes JSON with the "title" of the copy, from which its link is made.
+
+        Args:
+            slug: The slug of the mixtape to copy.
+
+        Returns:
+            Response: JSON with the "slug" of the copy and the "url" of the editor with it; 404
+            if there is no such mixtape, 400 without a title or with one over 200 characters.
+        """
+        body = request.get_json(silent=True) if request.is_json else None
+        title = body.get("title") if isinstance(body, dict) else None
+        if not isinstance(title, str) or not 0 < len(title := title.strip()) <= 200:
+            return jsonify({"error": "Send a title of 1 to 200 characters"}), 400
+        try:
+            new_slug = mixtape_manager.copy(slug, title)
+        except FileNotFoundError:
+            return jsonify({"error": "Mixtape not found"}), 404
+        except Exception:
+            logger.exception("Error copying mixtape")
+            return jsonify({"error": "Could not copy the mixtape"}), 500
+        return jsonify({"slug": new_slug, "url": url_for("editor.edit_mixtape", slug=new_slug)})
+
     @browser.route("/delete/<slug>", methods=["POST"])
     @require_auth
     def delete_mixtape(slug: str) -> Response:
