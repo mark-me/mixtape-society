@@ -33,6 +33,7 @@ Click **Collection** in the top bar to see:
 - **Artists**, **Albums** and **Tracks**: how many your library has.
 - **Total Duration**: all tracks together, in days, hours and minutes.
 - **Last Added**: when the newest file in the library was changed, going by its file date.
+- **Audio Cache**: how much room the converted tracks take, with a button to [empty it](#audio-cache).
 
 ![The Collection dialog, with the statistics and the Resync Library button](../images/screenshot/collection-manager.png)
 
@@ -48,6 +49,20 @@ Click **Collection** in the top bar to see:
 3. Click **Start Resync** to confirm.
 
 While the resync runs, you see the progress screen and the rest of the app waits. It can't be stopped. Your mixtapes are not part of the library database, so a resync leaves them as they are. A track of a mixtape that is gone from the library still shows in the mixtape, but doesn't play.
+
+## 💽 The audio cache {#audio-cache}
+
+The app converts every track of your mixtapes ahead, once for each quality a listener can choose. The converted versions are in the audio cache, which takes about 23 MB for a track of four minutes.
+
+To limit its size, set `AUDIO_CACHE_MAX_GB` to a number of gigabytes, such as `20` (see [Settings](installation.md#settings)). When a mixtape you save needs room, the versions that were played longest ago are removed. When all your mixtapes together need more than the limit, some tracks have no converted version. Those play as the original file, which can be much larger and isn't brought to an even volume.
+
+To empty the cache:
+
+1. Click **Collection** in the top bar.
+2. Click **Empty** next to **Audio Cache**.
+3. Click **Empty Cache** to confirm.
+
+Tracks played in the last hour are kept, so nobody's music stops. The app converts the tracks of a mixtape again when you save it, and those of all mixtapes when the app starts again.
 
 ## 🛠️ When the database is damaged
 

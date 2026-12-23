@@ -471,16 +471,19 @@ def create_editor_blueprint(
                 logger.warning(f"No results returned for mixtape '{slug}'")
                 return
 
+            # A track with a version the cache has no room for plays as the original there
+            full = sum(isinstance(r, dict) and None in r.values() for r in results.values())
             # Count successful operations (cached or skipped)
             cached = sum(
                 isinstance(r, dict)
+                and None not in r.values()
                 and any(k not in ["skipped", "reason"] for k in r.keys())
                 for r in results.values()
             )
             skipped = sum(
                 bool(isinstance(r, dict) and r.get("skipped")) for r in results.values()
             )
-            failed = total_files - cached - skipped
+            failed = total_files - cached - skipped - full
 
             # Build completion message
             parts = []
@@ -488,6 +491,8 @@ def create_editor_blueprint(
                 parts.append(f"{cached} cached")
             if skipped > 0:
                 parts.append(f"{skipped} skipped")
+            if full > 0:
+                parts.append(f"{full} not fully cached, as the audio cache is full")
             if failed > 0:
                 parts.append(f"{failed} failed")
 

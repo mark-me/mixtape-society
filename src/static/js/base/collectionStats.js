@@ -16,8 +16,10 @@ export function initCollectionStats() {
 
     // Load stats when modal is shown
     statsModal.addEventListener('show.bs.modal', async () => {
-        await loadStats();
+        await Promise.all([loadStats(), loadAudioCache()]);
     });
+
+    initEmptyCache(statsModal);
 
     // Handle resync button click - show confirmation modal
     if (resyncBtn) {
@@ -85,6 +87,65 @@ async function loadStats() {
         document.getElementById('statsErrorMessage').textContent = 
             'Failed to load statistics. Please try again.';
     }
+}
+
+/**
+ * Shows the size of the audio cache, and its limit when there is one. The other statistics
+ * don't wait for it, or fail with it.
+ */
+async function loadAudioCache() {
+    const sizeEl = document.getElementById('statsAudioCache');
+    const emptyBtn = document.getElementById('emptyCacheBtn');
+    emptyBtn.disabled = true;
+    try {
+        const response = await fetch('/play/admin/cache/stats');
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const cache = await response.json();
+        const limit = cache.max_size_bytes ? ` of ${formatSize(cache.max_size_bytes)}` : '';
+        sizeEl.textContent = formatSize(cache.cache_size_bytes) + limit;
+        emptyBtn.disabled = cache.cached_files === 0;
+    } catch (error) {
+        console.error('Error loading the audio cache size:', error);
+        sizeEl.textContent = 'Unknown';
+    }
+}
+
+/**
+ * The Empty button of the audio cache: asks first, and shows the new size afterwards.
+ */
+function initEmptyCache(statsModal) {
+    const confirmEl = document.getElementById('emptyCacheModal');
+    const confirmBtn = document.getElementById('confirmEmptyCacheBtn');
+    const confirmModal = new bootstrap.Modal(confirmEl);
+
+    document.getElementById('emptyCacheBtn').addEventListener('click', () => {
+        bootstrap.Modal.getInstance(statsModal).hide();
+        confirmModal.show();
+    });
+
+    confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        try {
+            const response = await fetch('/play/admin/cache/clear', { method: 'POST' });
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            confirmModal.hide();
+            bootstrap.Modal.getOrCreateInstance(statsModal).show();
+        } catch (error) {
+            console.error('Error emptying the audio cache:', error);
+            showAlert('Error', 'Could not empty the audio cache. Please try again.', 'danger');
+        } finally {
+            confirmBtn.disabled = false;
+        }
+    });
+}
+
+/**
+ * Formats a number of bytes, such as "3.2 GB"
+ */
+function formatSize(bytes) {
+    const gigabytes = bytes / 1024 ** 3;
+    if (gigabytes >= 1) return `${Number(gigabytes.toFixed(1))} GB`;
+    return `${Math.ceil(bytes / 1024 ** 2)} MB`;
 }
 
 /**

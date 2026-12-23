@@ -21,6 +21,19 @@ def _paths_under(data_root: Path) -> dict[str, Path]:
         "AUDIO_CACHE_DIR": data_root / "cache" / "audio",
     }
 
+
+def _gigabytes(name: str) -> int | None:
+    """A setting in gigabytes as a number of bytes, or None when it is not set or 0."""
+    value = os.getenv(name) or "0"
+    try:
+        size = float(value)
+    except ValueError:
+        size = -1
+    if not 0 <= size < float("inf"):
+        raise ValueError(f"{name} is a number of gigabytes, such as 20, not {value!r}")
+    return int(size * 1024**3) or None
+
+
 class BaseConfig:
     """Base configuration shared by all application environments.
 
@@ -72,6 +85,8 @@ class BaseConfig:
     HELP_DIR = Path(os.getenv("HELP_DIR", BASE_DIR.parent / "help"))
 
     # Audio caching settings
+    # The largest size of the audio cache in bytes, or None for no limit
+    AUDIO_CACHE_MAX_BYTES = _gigabytes("AUDIO_CACHE_MAX_GB")
     AUDIO_CACHE_PRECACHE_ON_UPLOAD = True
     # Every quality the player offers but the original, so each plays at the even volume.
     # "cassette" is the tape sound of the player's cassette mode. Per track they are made in

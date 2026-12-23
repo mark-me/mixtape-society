@@ -36,7 +36,6 @@ A mixtape you give is more than a link. These are printed or written once; the s
 
 ## 🛠️ For the owner and self-hosters
 
-- **Clear the audio cache from the app**: it can be cleared now only through its URL. Fits with cleaning it up by size or by last use, planned for v1.1.0
 - **Pagination** on the browse page, for owners with many mixtapes; it shows them all at once now
 - **Bulk actions** on the browse page: select mixtapes to delete or back up
 - **Podman**: check that the image runs under Podman, and describe it

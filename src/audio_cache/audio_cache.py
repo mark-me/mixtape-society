@@ -12,7 +12,10 @@ import os
 import re
 import subprocess
 import tempfile
+import threading
 import time
+from collections.abc import Collection, Iterator
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Literal
 
@@ -40,6 +43,14 @@ TDK_D90_FILTER = (
 # clear_cache once it is older than PARTIAL_MAX_AGE seconds.
 PARTIAL_SUFFIX = ".part"
 PARTIAL_MAX_AGE = 3600
+
+# When a version was last sent is kept as its access time, which the app sets itself: many systems
+# don't, or not each time. A version not sent yet has the time it was made. It is noted at most
+# once in USED_STEP seconds, as the player asks for a track in many parts.
+USED_STEP = 60
+# A version sent less than this many seconds ago is not removed: someone may be listening, and
+# the rest of the track would come from another file.
+IN_USE = 3600
 
 # Every cached version is made as loud as the others: tracks from many albums differ in loudness,
 # and a mixtape should not make you reach for the volume. The level is measured (EBU R128) and the
@@ -72,14 +83,19 @@ class AudioCache:
     and manage the cache directory.
     """
 
-    def __init__(self, cache_dir: Path, logger: Logger | None = None):
+    def __init__(self, cache_dir: Path, logger: Logger | None = None, max_bytes: int | None = None):
         """
         Initialize the AudioCache manager.
 
         Args:
             cache_dir: Directory where cached transcoded files will be stored.
             logger: Optional logger for tracking operations.
+            max_bytes: The largest size of the cache, or None for no limit.
         """
+        self.max_bytes = max_bytes
+        # Room promised to versions being made now; the lock is held while room is made
+        self._reserved = 0
+        self._room_lock = threading.Lock()
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.logger = logger or NullLogger()
@@ -349,6 +365,9 @@ class AudioCache:
                 check=True,
                 text=True,
             )
+            # Not sent yet: the access time is that of the making (see IN_USE)
+            made = partial_path.stat().st_mtime_ns
+            os.utime(partial_path, ns=(made, made))
             os.replace(partial_path, cache_path)
             self.logger.debug(f"Successfully cached: {cache_path}")
             # The version made before the level was even is not played any more
@@ -362,6 +381,122 @@ class AudioCache:
         finally:
             # Clean up the partial file, whatever stopped the job
             partial_path.unlink(missing_ok=True)
+
+    # ---- Staying within the limit -----------------------------------------------------------
+
+    def mark_used(self, cached_path: Path) -> None:
+        """
+        Notes that a version is sent now, so the ones used longest ago can go first.
+
+        Args:
+            cached_path: The version, in the cache directory.
+        """
+        with suppress(OSError):  # Removed meanwhile, or a file system without access times
+            stat = cached_path.stat()
+            now = time.time_ns()
+            if now - stat.st_atime_ns > USED_STEP * 10**9 or stat.st_atime_ns <= stat.st_mtime_ns:
+                # The time of change stays: it tells whether the version is newer than its track
+                os.utime(cached_path, ns=(now, stat.st_mtime_ns))
+
+    @staticmethod
+    def _in_use(stat: os.stat_result) -> bool:
+        """Whether a version was sent so recently that someone may be listening to it."""
+        return stat.st_atime_ns > stat.st_mtime_ns and time.time() - stat.st_atime < IN_USE
+
+    @contextmanager
+    def room_for(
+        self, original_path: Path, quality: QualityLevel, keep: Collection[Path] = ()
+    ) -> Iterator[bool]:
+        """
+        Makes room in the cache for a version, and holds it while the version is made.
+
+        The versions used longest ago are removed, only as many as needed, and none when that
+        would not be enough.
+
+        Args:
+            original_path: Path to the original audio file.
+            quality: The quality to make.
+            keep: Versions that are not removed for it.
+
+        Yields:
+            bool: Whether there is room. Always True without a limit.
+        """
+        if self.max_bytes is None:
+            yield True
+            return
+        size = self._expected_size(original_path, quality)
+        with self._room_lock:
+            room = self._shrink_to(self.max_bytes - self._reserved - size, keep)
+            if room:
+                self._reserved += size
+        try:
+            yield room
+        finally:
+            if room:
+                with self._room_lock:
+                    self._reserved -= size
+
+    def trim(self) -> None:
+        """Brings the cache back within its limit, such as after the limit was lowered."""
+        if self.max_bytes is None:
+            return
+        for partial in self.cache_dir.glob(f"*{PARTIAL_SUFFIX}"):
+            with suppress(OSError):
+                if time.time() - partial.stat().st_mtime > PARTIAL_MAX_AGE:
+                    partial.unlink()
+        with self._room_lock:
+            self._shrink_to(self.max_bytes, (), as_far_as_possible=True)
+
+    def _shrink_to(self, target: int, keep: Collection[Path], as_far_as_possible: bool = False) -> bool:
+        """
+        Removes the versions used longest ago until the others take at most target bytes.
+
+        Args:
+            target: The size to get to.
+            keep: Versions that stay.
+            as_far_as_possible: Remove what can go also when that isn't enough.
+
+        Returns:
+            bool: Whether the versions take at most target bytes now.
+        """
+        versions = []
+        for path in self.cache_dir.glob("*.mp3"):
+            with suppress(OSError):
+                versions.append((path, path.stat()))
+        excess = sum(stat.st_size for _, stat in versions) - target
+        if excess <= 0:
+            return True
+        removable = sorted(
+            ((path, stat) for path, stat in versions if path not in keep and not self._in_use(stat)),
+            key=lambda version: version[1].st_atime_ns,
+        )
+        if not as_far_as_possible and sum(stat.st_size for _, stat in removable) < excess:
+            return False
+        removed = 0
+        for path, stat in removable:
+            if excess <= 0:
+                break
+            try:
+                path.unlink(missing_ok=True)
+            except OSError as e:
+                self.logger.error(f"Failed to delete {path}: {e}")
+                continue
+            excess -= stat.st_size
+            removed += 1
+        if removed:
+            self.logger.info(f"Removed {removed} audio versions used longest ago, to stay within the cache's limit")
+        return excess <= 0
+
+    def _expected_size(self, original_path: Path, quality: QualityLevel) -> int:
+        """About how many bytes a version will take: its bitrate over its length."""
+        try:
+            seconds = TinyTag.get(original_path).duration
+        except Exception:  # TinyTag raises many kinds, for files it cannot read
+            seconds = None
+        if not seconds:
+            return original_path.stat().st_size if original_path.exists() else 0
+        bitrate = int(self._bitrate(original_path, quality).rstrip("k")) * 1000
+        return int(seconds * bitrate / 8) + 4096  # And the tags
 
     def get_cache_size(self) -> int:
         """
@@ -381,6 +516,8 @@ class AudioCache:
         """
         Clear cached files, optionally only those older than specified days.
 
+        A version sent in the last hour stays, as someone may be listening to it.
+
         Args:
             older_than_days: If specified, only delete files older than this many days.
 
@@ -392,10 +529,13 @@ class AudioCache:
 
         for file_path in [*self.cache_dir.rglob("*.mp3"), *self.cache_dir.rglob(f"*{PARTIAL_SUFFIX}")]:
             if file_path.is_file():
-                file_age = current_time - file_path.stat().st_mtime
+                stat = file_path.stat()
+                file_age = current_time - stat.st_mtime
                 if file_path.suffix == PARTIAL_SUFFIX:
                     # Left by an interrupted job; a younger one may still be written
                     should_delete = file_age > PARTIAL_MAX_AGE
+                elif self._in_use(stat):
+                    should_delete = False
                 elif older_than_days is not None:
                     should_delete = file_age / 86400 > older_than_days
                 else:

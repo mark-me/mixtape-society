@@ -99,7 +99,9 @@ def create_app() -> Flask:
     )
 
     # Initialize audio cache
-    audio_cache = AudioCache(cache_dir=app.config["AUDIO_CACHE_DIR"], logger=logger)
+    audio_cache = AudioCache(
+        cache_dir=app.config["AUDIO_CACHE_DIR"], logger=logger, max_bytes=app.config["AUDIO_CACHE_MAX_BYTES"]
+    )
     app.audio_cache = audio_cache
 
     mixtape_manager = MixtapeManager(

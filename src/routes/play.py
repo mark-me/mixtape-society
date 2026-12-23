@@ -106,6 +106,9 @@ def create_play_blueprint(
         # Determine which file to serve (cached or original)
         serve_path = _get_serving_path(original_path, quality, audio_cache, logger)
 
+        if serve_path != original_path:
+            audio_cache.mark_used(serve_path)
+
         # One answer for a whole file and a part of one (the Range the player asks for as it plays
         # and seeks): Werkzeug streams the part from the file in chunks, rather than reading it into
         # memory, and answers a range it cannot give with 416.
@@ -591,7 +594,7 @@ def create_play_blueprint(
         Get statistics about the audio cache.
 
         Returns:
-            JSON with cache size and file count.
+            JSON with cache size, its limit (null without one) and file count.
         """
         cache_size = audio_cache.get_cache_size()
         file_count = len(list(audio_cache.cache_dir.rglob("*.mp3")))
@@ -599,6 +602,7 @@ def create_play_blueprint(
         return {
             "cache_size_bytes": cache_size,
             "cache_size_mb": round(cache_size / (1024 * 1024), 2),
+            "max_size_bytes": current_app.config["AUDIO_CACHE_MAX_BYTES"],
             "cached_files": file_count,
         }
 
