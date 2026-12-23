@@ -91,6 +91,12 @@ export function initEditorNotes(preloadNotes = null) {
         previewPane.innerHTML = renderNotes(easyMDE.value());
     });
 
+    // CodeMirror draws nothing while its tab is hidden, as it is when the notes are filled in, so
+    // the field would stay empty until a click. Draw it once either tab around it is shown.
+    ["notes-tab", "write-tab"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("shown.bs.tab", () => easyMDE.codemirror.refresh());
+    });
+
     // Keep the preview live while the user types (if the preview tab is active).
     easyMDE.codemirror.on("change", () => {
         if (document.querySelector('#preview-tab.active')) {

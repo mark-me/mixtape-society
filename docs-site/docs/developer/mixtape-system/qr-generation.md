@@ -13,7 +13,7 @@ Two flavours are offered:
 
 | Function | Output | Extra visual elements |
 | ---------- | -------- | ---------------------- |
-| `generate_mixtape_qr` | Plain QR code (square) | Optional centred logo (SVG/PNG) |
+| `generate_mixtape_qr` | Plain QR code (square) | Optional centred logo (PNG; not SVG, which Pillow can't open) |
 | `generate_mixtape_qr_with_cover` | Composite image (cover → title banner → QR) | Optional cover art, title banner, centred logo |
 
 Both functions return **raw `bytes`** (PNG data) ready to be sent as a Flask `Response` or saved to disk.

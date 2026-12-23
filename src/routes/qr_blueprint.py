@@ -80,11 +80,7 @@ def create_qr_blueprint(
             # Get logo path if requested
             logo_path = None
             if include_logo:
-                logo_path = Path(current_app.static_folder) / "images" / "logo.svg"
-                if not logo_path.exists():
-                    logo_path = Path(current_app.static_folder) / "images" / "logo.png"
-                    if not logo_path.exists():
-                        logo_path = None
+                logo_path = _logo_path()
 
             share_url = _get_url(slug=slug, url_type=url_type)
 
@@ -115,6 +111,14 @@ def create_qr_blueprint(
         except Exception as e:
             logger.exception(f"QR code generation failed: {e}")
             abort(500, description="Failed to generate QR code")
+
+    def _logo_path() -> Path:
+        """The logo for the middle of a code.
+
+        A PNG, as Pillow can't open an SVG. The rings in its reels are grey: white ones look like
+        the corner marks of a QR code, and some scanners then don't read the code.
+        """
+        return Path(current_app.static_folder) / "images" / "logo-qr.png"
 
     def _get_url(slug: str, url_type: str = "") -> str:
         """The link the QR code opens: the share link, or a gift link.
@@ -171,11 +175,7 @@ def create_qr_blueprint(
 
         try:
             # Get logo path
-            logo_path = Path(current_app.static_folder) / "images" / "logo.svg"
-            if not logo_path.exists():
-                logo_path = Path(current_app.static_folder) / "images" / "logo.png"
-                if not logo_path.exists():
-                    logo_path = None
+            logo_path = _logo_path()
 
             # Get cover path if requested
             cover_path = None
