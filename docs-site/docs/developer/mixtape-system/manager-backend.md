@@ -31,7 +31,13 @@ A slug can come from a request, such as the slug the editor sends with a save. E
 - `save(data)` makes a new mixtape, with both times set to now. If `data` has a `client_id` that an existing mixtape has, it updates that one instead.
 - `update(slug, data)` changes only `title`, `tracks`, `liner_notes`, `cover`, `client_id` and `schema_version`, and sets `updated_at`. It raises `FileNotFoundError` for an unknown slug.
 - A `cover` that is a `data:image/...;base64,` URL is decoded and saved as `covers/<slug>.jpg`: flattened onto white if it is transparent, at most 1200 pixels wide, JPEG quality 95. An image over 50 million pixels, or one that can't be read, is refused and logged; the mixtape is saved without it.
-- `delete(slug)` removes the JSON file and the cover.
+- `delete(slug)` removes the JSON file, the cover and its smaller versions.
+
+## 🖼️ Smaller covers {#small-covers}
+
+`small_cover(name, size)` gives a cover at one of the `SIZES` in `src/mixtape_manager/small_covers.py`, for the tiles on **My Mixtapes**. The sizes follow the tile in `browse_mixtapes.css`: 120 pixels, 240 for a sharp screen, and 600 for a small phone, where the tile is as wide as the screen. The size is that of the shortest side, so a cover that isn't square still fills the tile that crops it.
+
+A smaller cover is made the first time it is asked for, and kept in `DATA_ROOT/cache/mixtape-covers`, as the app can make it again. It gets the cover's time of change. When the two times differ, the cover was changed and the smaller one is made again. When it can't be made, `small_cover()` gives the cover itself.
 
 ## 📖 Reading {#reading}
 
@@ -42,6 +48,7 @@ A slug can come from a request, such as the slug the editor sends with a save. E
 ## 🧪 Tests {#tests}
 
 - `tests/test_mixtape_manager.py`: slugs from the title and numbered when taken, the slug kept when the title changes, saving with a known `client_id`, the fields an update may change, and reading with the collection's tags, without them, and from an old mixtape.
+- `tests/test_small_covers.py`: the sizes, another cover showing at once, nothing left after deleting, and a cover that can't be made smaller.
 - `tests/test_uploads.py`: a cover with too many pixels is refused before it is decoded.
 - `tests/test_sharing.py`: `share_state_of`, `set_sharing` and `shared_track_paths`.
 - `tests/test_backup.py`: the mixtapes and covers in a backup.

@@ -18,8 +18,9 @@ Every route needs a login; without one the blueprint sends the visitor to `/`.
 | `GET /mixtapes/backup` | All mixtapes, their covers and the gift preferences as a `.zip` download |
 | `POST /mixtapes/backup/restore` | Adds the mixtapes of an uploaded backup (field `backup`, at most 1 GB) that aren't here yet, and sends the owner back to the list with the outcome |
 | `GET`, `POST /mixtapes/sharing/<slug>` | Whether a mixtape is shared, or share or withdraw it; see [Sharing](../../mixtape-system/sharing.md#routes) |
-| `POST /mixtapes/delete/<slug>` | Deletes the mixtape and its cover: JSON `{"success": true}`, or `404` when there is no such mixtape |
-| `GET /mixtapes/files/<file>` | A file from the mixtapes folder, used for the mixtape covers on this page and in the editor |
+| `POST /mixtapes/delete/<slug>` | Deletes the mixtape, its cover and the smaller versions of it: JSON `{"success": true}`, or `404` when there is no such mixtape |
+| `GET /mixtapes/covers/<size>/<name>.jpg` | A mixtape's cover at a smaller size, for the tiles on this page; see [Mixtape Manager](../../mixtape-system/manager-backend.md#small-covers) |
+| `GET /mixtapes/files/<file>` | A file from the mixtapes folder, used for the mixtape covers in the editor, and on this page by a browser that doesn't pick a size |
 
 ## 🔍 Sorting and searching {#search}
 
@@ -40,6 +41,7 @@ Searching works in two ways (`search.js`):
 
 - `tests/test_backup.py`: writing and restoring backups, the routes needing a login, and the outcome shown after a restore.
 - `tests/test_sharing.py`: the sharing route.
+- `tests/test_small_covers.py`: the smaller covers, and that the list loads them.
 - `tests/test_routes.py`: the owner's pages ask for a login.
 
 ## 📌 API {#api}

@@ -15,11 +15,12 @@ What the server stores, where, and how the pieces refer to each other. Read it b
 | Gift preferences | `preferences.json` | The owner's work | [Editor Backend API](mixtape-system/editor-api.md#preferences) |
 | Session key | `session_key` | Random, at the first start | [Configuration](configuration.md#settings) |
 | Library | `collection.db` | The music folder | [Below](#library) |
+| Smaller mixtape covers | `cache/mixtape-covers/` | The mixtape covers | [Mixtape Manager](mixtape-system/manager-backend.md#small-covers) |
 | Album covers | `cache/covers/` | The music folder | [Cover Art System](media-assets/cover-art/index.md) |
 | Converted tracks | `cache/audio/` | The music folder | [Audio Caching System](audio-playback/backend/server-cache-system.md) |
 | Indexing progress | `indexing_status.json`, only while a job runs | The running job | [Loading & Indexing](music-collection/loading.md#jobs) |
 
-The owner's work can't be made again, so a new version must still read the files of older ones. What is made from the music folder can be deleted and made again, so its layout may change in any version. [What Stays Stable](stability.md) has the promise in full.
+The owner's work can't be made again, so a new version must still read the files of older ones. What is made from the music folder or from the mixtape covers can be deleted and made again, so its layout may change in any version. [What Stays Stable](stability.md) has the promise in full.
 
 ## 🔗 How it fits together {#relations}
 

@@ -13,6 +13,7 @@ from common.logging import Logger, NullLogger
 from musiclib import MusicCollection
 
 from .sharing import is_shared, share_state, sharing_for
+from .small_covers import SmallCovers
 
 # A cover with more pixels than this is refused before it is decoded: a small file can unpack
 # into an image far too large for memory. 50 million is more than any camera photo.
@@ -65,6 +66,9 @@ class MixtapeManager:
         self.path_mixtapes.mkdir(exist_ok=True)
         self.path_cover.mkdir(exist_ok=True)
         self.collection = collection
+        self._small_covers = SmallCovers(
+            path_mixtapes.parent / "cache" / "mixtape-covers", MAX_COVER_PIXELS, self._logger
+        )
 
     @staticmethod
     def _file_in(folder: Path, slug: str, suffix: str) -> Path | None:
@@ -414,17 +418,45 @@ class MixtapeManager:
         """
         Deletes a mixtape and its associated cover image by slug.
 
-        Removes the mixtape JSON file and cover image from disk if they exist.
+        Removes the mixtape JSON file and cover image from disk if they exist, and the smaller
+        versions of the cover.
 
         Args:
             slug (str): The slug of the mixtape to delete.
         """
+        for name in {slug, self._cover_name(slug)}:
+            if self._file_in(self.path_cover, name, ".jpg") is not None:
+                self._small_covers.remove(name)
         for path in (
             self._file_in(self.path_mixtapes, slug, ".json"),
             self._file_in(self.path_cover, slug, ".jpg"),
         ):
             if path is not None:
                 path.unlink(missing_ok=True)
+
+    def _cover_name(self, slug: str) -> str:
+        """The name of a mixtape's cover without its extension: the slug, but older mixtapes can differ."""
+        try:
+            cover = self._load_existing_mixtape(slug).get("cover")
+        except (OSError, ValueError, AttributeError):
+            cover = None
+        return Path(cover).stem if isinstance(cover, str) and cover else slug
+
+    def small_cover(self, name: str, size: int) -> Path | None:
+        """
+        Returns a cover at a smaller size, or the cover itself if that can't be made.
+
+        Args:
+            name: The cover's file name without its extension: the slug, but older mixtapes can differ.
+            size: One of small_covers.SIZES.
+
+        Returns:
+            Path | None: The file, or None if there is no such cover.
+        """
+        cover = self._file_in(self.path_cover, name, ".jpg")
+        if cover is None or not cover.is_file():
+            return None
+        return self._small_covers.get(cover, size) or cover
 
     def shared_track_paths(self) -> frozenset[str]:
         """

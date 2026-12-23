@@ -139,7 +139,11 @@
         {% for m in mixtapes %}
         <div class="mixtape-item">
             <!-- Cover -->
-            <img src="{{ '/mixtapes/files/' ~ m.cover if m.cover else url_for('static', filename='images/default_cover.jpg') }}" class="mixtape-cover" alt="{{ m.title }}">
+            {# The tile is 120 pixels, and as wide as the screen on a small phone (browse_mixtapes.css) #}
+            <img src="{{ '/mixtapes/files/' ~ m.cover if m.cover else url_for('static', filename='images/default_cover.jpg') }}"
+                {%- if m.cover and m.cover.startswith('covers/') and m.cover.endswith('.jpg') %} srcset="
+                {%- for size in cover_sizes %}{{ url_for('browse_mixtapes.small_cover', size=size, name=m.cover[7:-4]) }} {{ size }}w{{ ', ' if not loop.last }}{% endfor -%}
+                " sizes="(max-width: 480px) 100vw, 120px"{% endif %} class="mixtape-cover" alt="{{ m.title }}">
 
             <!-- Info -->
             <div class="mixtape-info">
