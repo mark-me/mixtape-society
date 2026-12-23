@@ -99,7 +99,7 @@ When a mixtape is no longer shared, or its time is over, listeners see a page th
 
 You can still play the mixtape yourself. The player tells you that it is not shared, and on **My Mixtapes** the mixtape says **Not shared**, or **Shared until** with the date when it is shared for a while.
 
-Sharing again brings the same link back to life: everyone who had it can listen again. To share it with new people only, make a new mixtape with the same tracks. A new mixtape gets a link of its own, even with the same title.
+Sharing again brings the same link back to life: everyone who had it can listen again. To share it with new people only, [copy the mixtape](editor.md#copy): the copy has a link of its own, even with the same title.
 
 !!! info "A copy kept for offline listening"
     A listener who downloaded the mixtape for offline listening, or played it, keeps the tracks on their device. When they open the link again while online, the page is gone from the device as well.

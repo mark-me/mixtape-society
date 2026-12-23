@@ -44,4 +44,4 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.1.0 | [An audio cache that stays in bounds](audio-cache-limit.md) | Done | [#385](https://github.com/mark-me/mixtape-society/issues/385) |
 | v1.1.0 | [A note per track](track-notes.md) | Done | [#443](https://github.com/mark-me/mixtape-society/issues/443) |
 | v1.1.0 | [Background in the liner notes](background-info.md) | Done | [#444](https://github.com/mark-me/mixtape-society/issues/444) |
-| v1.1.0 | [Copy a mixtape](copy-mixtape.md) | Planned | [#445](https://github.com/mark-me/mixtape-society/issues/445) |
+| v1.1.0 | [Copy a mixtape](copy-mixtape.md) | Done | [#445](https://github.com/mark-me/mixtape-society/issues/445) |
