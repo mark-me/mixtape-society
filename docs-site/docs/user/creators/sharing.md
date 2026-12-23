@@ -32,7 +32,7 @@ When you change a mixtape, listeners get the new version the next time they open
 3. Click **Copy Link** and paste the link in a message or email. On a phone, **Share…** opens the phone's own share menu, to send the link straight to a chat app, a message or an email.
 
 <figure markdown="span">
-    ![The Share tab, with the QR code and the Copy Link and Download QR buttons](../images/screenshot/share.png)
+    ![The Share tab, with the QR code and the Copy Link and Download QR buttons](../images/screenshot/qr-modal.png)
 </figure>
 
 A listener who opens the link goes straight to the player. The [Listener's Guide](../recipients/index.md) explains what they can do there.
