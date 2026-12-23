@@ -22,6 +22,12 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The docs' addresses end in a folder now, such as `user/creators/editor/` instead of `user/creators/editor.html`, and the pages for developers are under `developer/`. The old addresses, in the app's help and on GitHub Pages, go to the new ones
 
+### 🩹 Fixed
+
+#### Editor & search
+
+- Searching in the editor works after the tags or the content of a music file change. Before, a search that matched such a track failed until **Reset Database**. The update repairs the search index of your library at its first start, without indexing your music again ([#434](https://github.com/mark-me/mixtape-society/issues/434))
+
 ## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>

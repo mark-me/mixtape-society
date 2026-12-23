@@ -57,6 +57,27 @@ def test_resync_reads_a_file_again_when_it_changed_on_disk(extractor):
     assert _titles(extractor)["Artist/Album/01 Song.mp3"] == "New title"
 
 
+def _found(extractor: CollectionExtractor, word: str) -> list[str]:
+    """The titles the full-text search finds, read from the tracks as the editor's search does."""
+    with extractor.get_conn(readonly=True) as conn:
+        rows = conn.execute("SELECT title FROM tracks_fts WHERE tracks_fts MATCH ?", (word,))
+        return sorted(row["title"] for row in rows)
+
+
+def test_the_search_follows_a_file_whose_tags_changed(extractor):
+    # An entry left behind for the old tags makes every search that finds it fail (#434)
+    song = extractor.music_root / "Artist" / "Album" / "01 Song.mp3"
+    _song(song, "New title")
+    later = time.time() + 10
+    os.utime(song, (later, later))
+
+    extractor.resync()
+
+    assert _found(extractor, "New") == ["New title"]
+    assert _found(extractor, "Old") == []
+    assert _found(extractor, "Artist") == ["Gone", "New title"]
+
+
 def test_resync_adds_new_files_and_drops_removed_ones(extractor):
     _song(extractor.music_root / "Artist" / "Album" / "03 New.mp3", "New")
     (extractor.music_root / "Artist" / "Album" / "02 Gone.mp3").unlink()
@@ -493,6 +514,25 @@ def test_a_library_database_from_before_the_layout_was_kept_is_kept(extractor):
     reopened = CollectionExtractor(extractor.music_root, extractor.db_path)
     try:
         assert len(_titles(reopened)) == 2
+        assert reopened.is_initial_indexing_done()
+        assert _user_version(reopened.db_path) == _extractor.SCHEMA_VERSION
+    finally:
+        reopened.stop()
+
+
+@pytest.mark.parametrize("version", [0, 1])
+def test_a_search_index_with_entries_left_behind_is_made_again(extractor, version):
+    # Up to v1.0.0 a changed file left its old entry in the search index (#434)
+    extractor.stop()
+    with sqlite3.connect(extractor.db_path) as conn:
+        conn.execute("INSERT INTO tracks_fts(rowid, artist, title) VALUES (999, 'Artist', 'Left behind')")
+        conn.execute(f"PRAGMA user_version = {version}")
+
+    reopened = CollectionExtractor(extractor.music_root, extractor.db_path)
+    try:
+        assert _found(reopened, "Artist") == ["Gone", "Old title"]
+        assert _found(reopened, "behind") == []
+        # The tracks are kept, so the music folder isn't indexed again
         assert reopened.is_initial_indexing_done()
         assert _user_version(reopened.db_path) == _extractor.SCHEMA_VERSION
     finally:
