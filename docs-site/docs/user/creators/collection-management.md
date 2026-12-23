@@ -35,7 +35,7 @@ Click **Collection** in the top bar to see:
 - **Last Added**: when the newest file in the library was changed, going by its file date.
 - **Audio Cache**: how much room the converted tracks take, with a button to [empty it](#audio-cache).
 
-![The Collection dialog, with the statistics and the Resync Library button](../images/screenshot/collection-manager.png)
+![The Collection dialog, with the statistics, the size of the audio cache and the Resync Library button](../images/screenshot/collection-manager.png)
 
 ## 🔄 Resync the library {#resync}
 
