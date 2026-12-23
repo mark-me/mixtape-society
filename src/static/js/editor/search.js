@@ -206,7 +206,7 @@ function performSearch() {
     const controller = new AbortController();
     searchController = controller;
     document.getElementById("loading").classList.remove("visually-hidden");
-    fetch(`/editor/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+    fetch(`/editor/search_library?q=${encodeURIComponent(query)}`, { signal: controller.signal })
         .then(async response => {
             // Check if the response is actually JSON
             const contentType = response.headers.get("content-type");

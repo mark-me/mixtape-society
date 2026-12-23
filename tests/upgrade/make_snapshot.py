@@ -126,9 +126,12 @@ def main() -> None:
 
     # Both gift preferences away from what a new installation starts with
     chosen = {"creator_name": "Sam", "default_unwrap_style": "elegant"}
-    preferences = client.post("/editor/preferences", json=chosen)
+    address = "/editor/gift_preferences"
+    if client.get(address).status_code == 404:
+        address = "/editor/preferences"  # in the releases up to v1.0.0
+    preferences = client.post(address, json=chosen)
     assert preferences.status_code == 200, preferences.get_data(as_text=True)
-    assert client.get("/editor/preferences").get_json().items() >= chosen.items()
+    assert client.get(address).get_json().items() >= chosen.items()
 
     backup = client.get("/mixtapes/backup")
     assert backup.status_code == 200, backup.status_code

@@ -29,7 +29,7 @@ The scripts behind the mixtape editor, in `static/js/editor`. What the editor do
 
 ## 🔍 Search {#search}
 
-While the search field is empty, `search.js` shows the recently added tracks, from `GET /editor/recently_added`. It searches 300 ms after the last key press, from two characters on, with `GET /editor/search`. A new search, a query shorter than two characters, or the clear button breaks off the search still waiting for its answer (`AbortController`), so a late answer never replaces newer results. The query is kept in `localStorage` (`mixtape_editor_search_query`) and searched again when the editor opens. An artist or album shows its albums or tracks when the user opens it, with `/editor/artist_details` and `/editor/album_details`. Names from the tags go into the page as text, never as HTML. The add buttons hand tracks to `playlist.js`, and the play buttons play a track in the editor's own audio player.
+While the search field is empty, `search.js` shows the recently added tracks, from `GET /editor/recently_added`. It searches 300 ms after the last key press, from two characters on, with `GET /editor/search_library`. A new search, a query shorter than two characters, or the clear button breaks off the search still waiting for its answer (`AbortController`), so a late answer never replaces newer results. The query is kept in `localStorage` (`mixtape_editor_search_query`) and searched again when the editor opens. An artist or album shows its albums or tracks when the user opens it, with `/editor/artist_details` and `/editor/album_details`. Names from the tags go into the page as text, never as HTML. The add buttons hand tracks to `playlist.js`, and the play buttons play a track in the editor's own audio player.
 
 ## 🎵 The tracks {#tracks}
 

@@ -759,7 +759,7 @@ function setupEmbedTab(getSlugFn) {
  */
 async function loadGiftPreferences() {
     try {
-        const response = await fetch('/editor/preferences');
+        const response = await fetch('/editor/gift_preferences');
         if (response.ok) {
             const prefs = await response.json();
             
@@ -780,7 +780,7 @@ async function loadGiftPreferences() {
  */
 async function saveGiftPreferences() {
     try {
-        const response = await fetch('/editor/preferences', {
+        const response = await fetch('/editor/gift_preferences', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
