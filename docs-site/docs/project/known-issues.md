@@ -19,6 +19,18 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../developer/device-integration/chromecast/index.md#gaps), [#386](https://github.com/mark-me/mixtape-society/issues/386) |
 
+## ✏️ Making mixtapes {#making}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The liner notes of an existing mixtape don't show under **Liner Notes** → **Write** in the editor until you click in the field. | Medium | The owner thinks the notes are gone. They are there, and saving keeps them. | [#457](https://github.com/mark-me/mixtape-society/issues/457) |
+
+## 🔗 Sharing and gifts {#sharing}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The logo that belongs in the middle of a QR code is never drawn: the app tries its SVG file, which Pillow can't open. | Low | The codes work, without the logo. The log gets a line for each code. | [#458](https://github.com/mark-me/mixtape-society/issues/458) |
+
 ## ⚙️ Running and developing the app {#running}
 
 | Issue | Risk | Impact | More |
