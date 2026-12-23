@@ -44,6 +44,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The cassette view shows the title of the track when you go on with a mixtape you listened to before. It showed "Mixtape" until the next track
 
+- The tape in the cassette view shows the number of the track that plays, and side B for the second half of the mixtape. It showed track 0 and side A for every track ([#448](https://github.com/mark-me/mixtape-society/issues/448))
+
+- The title of the track that plays is readable in the track list in the light theme too. It was white on a light background
+
 ## 📦 v1.0.0 {#v100}
 
 <span class="md-tag">Release</span>

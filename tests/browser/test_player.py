@@ -103,3 +103,13 @@ def test_the_footer_doesnt_cover_the_player_bar(player: Page):
             .map((button) => button.id || button.className)"""
     )
     assert covered == []
+
+
+def test_the_title_of_the_playing_track_is_readable_in_the_light_theme(player: Page):
+    # The theme of the browser Playwright starts, unless told otherwise
+    expect(player.locator("html")).to_have_attribute("data-bs-theme", "light")
+    player.click("#big-play-btn")
+    wait_until_playing(player, "First")
+
+    # Bootstrap makes the text of an active item white
+    expect(player.locator(".track-item.active .fw-bold")).not_to_have_css("color", "rgb(255, 255, 255)")
