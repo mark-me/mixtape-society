@@ -83,7 +83,7 @@ def create_editor_blueprint(
             data_root=current_app.config["DATA_ROOT"], logger=logger
         )
 
-    @editor.route("/preferences", methods=["GET"])
+    @editor.route("/gift_preferences", methods=["GET"])
     @require_auth
     def get_preferences() -> Response:
         """
@@ -100,7 +100,7 @@ def create_editor_blueprint(
             logger.exception(f"Error fetching preferences: {e}")
             return jsonify({"error": "Could not read the preferences"}), 500
 
-    @editor.route("/preferences", methods=["POST"])
+    @editor.route("/gift_preferences", methods=["POST"])
     @require_auth
     def update_preferences() -> Response:
         """
@@ -124,6 +124,8 @@ def create_editor_blueprint(
             logger.exception(f"Error updating preferences: {e}")
             return jsonify({"error": "Could not save the preferences"}), 500
 
+    # The names of the routes next to /<slug> hold an underscore, which a slug never has: a
+    # mixtape titled "Search" has the slug "search", and /editor/search must open it.
     @editor.route("/")
     @require_auth
     def new_mixtape() -> str:
@@ -171,7 +173,7 @@ def create_editor_blueprint(
             "editor.html", preload_mixtape=mixtape, editing_slug=slug
         )
 
-    @editor.route("/search")
+    @editor.route("/search_library")
     @require_auth
     def search() -> object:
         """
