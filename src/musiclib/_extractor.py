@@ -125,7 +125,9 @@ def checkpoint_wal(conn: sqlite3.Connection, mode: str = "PASSIVE") -> None:
 # change to the tables, indexes or triggers below: a database of another layout is made again
 # from the music when the app opens it, so an update needs no step of the owner's. A database
 # from before the version was kept has 0, and the layout of version 1.
-SCHEMA_VERSION = 1
+# Version 2 has the tables of version 1, but in 1 a changed file left its old entry in
+# tracks_fts: only that index is made again, from the tracks (see _init_db).
+SCHEMA_VERSION = 2
 
 # These are hardcoded strings, not user input, so they're safe
 SCHEMA_TRACKS_TABLE = """
@@ -325,10 +327,11 @@ class CollectionExtractor:
 
         A database of another layout than SCHEMA_VERSION is deleted first, so it is made again
         and the startup job indexes the music folder from scratch: it holds nothing that isn't
-        in the music.
+        in the music. Only version 1 is kept, as its tables are the same: its search index may
+        hold entries of rows that are gone, so that is made again from the tracks.
         """
         found = self._schema_version()
-        if found is not None and found != SCHEMA_VERSION:
+        if found not in (None, 1, SCHEMA_VERSION):
             self._logger.warning(
                 f"The library database has layout {found}, this version uses {SCHEMA_VERSION}: "
                 f"it is made again from the music folder"
@@ -340,6 +343,9 @@ class CollectionExtractor:
             self._create_fts_table(conn)
             self._create_triggers(conn)
             self._create_meta_table(conn)
+            if found == 1:
+                self._logger.info("Making the search index again from the tracks in the library")
+                conn.execute("INSERT INTO tracks_fts(tracks_fts) VALUES ('rebuild')")
             # PRAGMA takes no parameters; SCHEMA_VERSION is a constant int
             conn.execute(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
             conn.commit()
@@ -761,7 +767,7 @@ class CollectionExtractor:
             path (Path): The absolute path of the music file to index.
 
         Raises:
-            sqlite3.Error: If the INSERT OR REPLACE operation fails at the database layer.
+            sqlite3.Error: If the insert or update fails at the database layer.
         """
         if not path.exists():
             self._logger.warning(f"File no longer exists during indexing: {path}")
@@ -781,13 +787,27 @@ class CollectionExtractor:
         tag = self._read_tags(path)
         metadata = self._extract_metadata(tag, path)
 
+        # Not INSERT OR REPLACE: that deletes the old row without firing the delete trigger, which
+        # leaves its entry in tracks_fts, and a search that finds it fails
         try:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO tracks
+                INSERT INTO tracks
                 (path, filename, artist, album, title, albumartist, genre,
                 year, duration, mtime, track_number, disc_number)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(path) DO UPDATE SET
+                    filename = excluded.filename,
+                    artist = excluded.artist,
+                    album = excluded.album,
+                    title = excluded.title,
+                    albumartist = excluded.albumartist,
+                    genre = excluded.genre,
+                    year = excluded.year,
+                    duration = excluded.duration,
+                    mtime = excluded.mtime,
+                    track_number = excluded.track_number,
+                    disc_number = excluded.disc_number
                 """,
                 metadata,
             )

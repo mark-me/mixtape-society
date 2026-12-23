@@ -87,7 +87,7 @@ The indexes in `INDEX_DEFINITIONS` cover artist, album and title without regard 
 
 ### `tracks_fts` {#fts}
 
-The full-text index the search uses, an FTS5 table (tokenizer `unicode61`, which ignores case and accents). It keeps only the index and reads the text itself from `tracks`, by `rowid` (`content='tracks'`). The two must therefore stay in step, which three triggers on `tracks` are for. One case they miss is under [known gaps](music-collection/loading.md#gaps).
+The full-text index the search uses, an FTS5 table (tokenizer `unicode61`, which ignores case and accents). It keeps only the index and reads the text itself from `tracks`, by `rowid` (`content='tracks'`). The two must therefore stay in step, which three triggers on `tracks` are for.
 
 ### `meta` {#meta}
 
@@ -97,7 +97,7 @@ Pairs of `key` and `value`. The only key is `initial_indexing_done`: `1` once a 
 
 | Data | Version kept in | When the layout changes |
 | ---- | --------------- | ----------------------- |
-| Library | `PRAGMA user_version`, from `SCHEMA_VERSION` | Raise the number: the app deletes a database with another one and indexes again |
+| Library | `PRAGMA user_version`, from `SCHEMA_VERSION` | Raise the number: the app deletes a database with another one and indexes again, except for [version 1](music-collection/loading.md#database) |
 | Mixtape | `schema_version` in the file | Nothing reads the number. Older files are recognized by their fields, such as `saved_at`, and converted when they are read |
 | Backup | `version` in `backup.json`, from `BACKUP_VERSION` | A backup of any release from v0.11.0 on must still restore |
 
