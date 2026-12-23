@@ -46,7 +46,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 - Download a whole mixtape for offline listening, before a trip: **Download for offline** in the player says how much it downloads, counts the tracks as they come in, and then says **Available offline**. When the mixtape is opened again, it checks that the browser kept every track, and offers to download what is missing
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 #### Player
 
@@ -150,7 +150,7 @@ From this version on, an update keeps what you have working: the links you gave 
 - MP3, M4A, OGG and WMA tracks are now made into a version at the quality asked for too, as FLAC tracks already were, which is how they get the even volume; a track is never given a higher bitrate than it has. Original still plays the file itself
 - Pull requests run browser tests in Chromium and Firefox: a listener plays a mixtape, skips, seeks and plays on to the next track, plays it again offline, and opens a shared link and a gift
 
-### 🐛 Fixed
+### 🩹 Fixed
 
 - The player page reloaded when its service worker took over: on a first visit, and after every new version of the app, also while music was playing, which stopped it. A new version now shows a message with a button to reload when you choose
 - A click on Play or on a track before the player had loaded did nothing; the play buttons are now disabled until the player is ready
@@ -200,7 +200,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Each page and section in the help's menu now has an icon. Each section of the developer documentation opens on an overview of its own, so the address of seven pages there has changed (for instance `music-collection/overview` is now `music-collection/`)
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Each time a track started, the server read the whole file into memory to send it, for every listener; it now sends it from the file in parts. Asking for the last part of a track (as some players do to read its tags) or for more than there is now gets that part too, rather than the wrong bytes or an error
     - The "Play mixtape" button on a shared mixtape did nothing; it starts the mixtape again, and pauses and resumes it, and says which it will do ("Play mixtape", "Pause" or "Resume")
@@ -231,7 +231,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - The New, Clear Search and Show All Mixtapes buttons on the mixtapes page are links now, so you can also open them in a new tab
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - The elegant gift preview in the share dialog showed an empty polaroid, as its cover came from a site that no longer exists; it now shows the cassette cover. In the playful preview, the "Tap to unwrap" hint no longer hides behind the Reset and Next Step buttons
     - Track references such as `#1` and `#2-4` in liner notes showed "undefined" instead of the track's title, in the player and in the editor's preview
@@ -254,7 +254,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.9.3"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - The progress window for caching a mixtape's tracks could get stuck for five minutes when the server could no longer report progress; it now says so and can be closed at once. The caching itself goes on in the background
     - The app could keep showing "Your music library is being indexed" for good, with a total of -1, after indexing was stopped by a restart or ran into an error. It now clears that at its start and after a failed run, and the resync after lost file changes no longer waits for indexing that no longer runs
@@ -283,7 +283,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.9.2"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Saved mixtapes opened offline couldn't load the libraries they need from the cache, so liner notes and styling failed to show
     - Building the Docker image could fail for up to a week after Debian released a security fix, because the image kept the Debian updates from the start of the week. Each build now fetches them again once a day
@@ -314,7 +314,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Updated dependencies, including gunicorn 27
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - The music folder watcher could keep overflowing and stop noticing changes, with the log full of "Inotify queue overflowed" warnings
     - Changes to the music folder that the watcher missed now lead to a resync, so they no longer go unnoticed until a manual one
@@ -351,7 +351,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - The Docker image picks up Debian's security updates every week
     - Updated dependencies
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - The "No mixtapes found" message in the mixtape search never showed
     - An audio file that was still being written could be served from the cache
@@ -377,7 +377,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.8.2"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Shared mixtapes with track covers didn't open
     - Indexing page failed for a logged-in owner
@@ -401,7 +401,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Simplified diagrams that were hard to read
     - Updated dependencies
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Help now shows diagrams and its own fonts without internet
     - Diagram on the audio playback overview didn't render
@@ -439,7 +439,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - New logo and a more pronounced favicon
     - Improved readability of the documentation
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Password could be guessed offline from a session cookie: sessions are now signed with a separate random key
     - App now refuses to start in production without a `PASSWORD`
@@ -464,7 +464,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Refactored playerControl.js, split across more files
     - Restructuring documentation
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Playback stops on mobile
     - Reusing indexing for tracking playback across multiple mixtapes
@@ -487,7 +487,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Added artist to track label for compilation albums
     - Speeded up quering by improving indexes, batching count queries and batching compilcation detection
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - With new mixtape, every save results in a new one
     - Bottom player play button doesn't resume track after page reload
@@ -509,7 +509,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Sleep timer
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Some Android devices stopped playback when track ended
 
@@ -533,7 +533,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Centralized toast system for better consistency
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Chromecasting
     - Android Auto
@@ -577,7 +577,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Help pages for users
     - Resuming playback on reload
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Made playback more resistant against temporary network failures
     - Play button on bottom didn't properly show on mobile devices with a light theme
@@ -598,7 +598,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Prefetching next song data for improved song switching.
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Android car not showing in car.
 
@@ -614,7 +614,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.5.9"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Limiter only applied to login page
     - PWA manifest was not dynamic, so would not work for received shared mixtapes
@@ -638,7 +638,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Mechanical click sound effect for cassette mode
     - Lots of extra and restructured documentation
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - The artist's album accordions in the search results went missing since v0.5.7
 
@@ -659,7 +659,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Added PWA (Progressive Web App) support for offline playback and installation
     - Added ChromeCast support for playback
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Allow searching for strange characters in artist/album/track names
     - Type 3 characters to start searching -> 2 characters
@@ -680,7 +680,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Multi-Architecture Docker Build Setup
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Slug sanitation for mixtape titles with spaces and non-URL-safe characters
     - Centered QR code in modal
@@ -718,7 +718,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.5.4"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Color cassette tape strip
 
@@ -738,7 +738,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Immersive walkman mode on mobile
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Restored mobile notification pause/play functionality
 
@@ -763,7 +763,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Normalize cover images to RGB and handle transparency correctly before saving as JPEG, while slightly adjusting JPEG output settings.
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Prevent unnecessary resizing of small cover images
 
@@ -808,7 +808,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Moved the resync button to the statistics modal
     - Handling of compilation albums is now uniform
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Database resync corrupts database
     - Watcher corrupts database when changing lots of files in the music collection
@@ -859,7 +859,7 @@ From this version on, an update keeps what you have working: the links you gave 
         - Save changes
     - Added button for manual resyncing the music collection library
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Saving existing mixtapes results in error
     - Covers not available for non-admin users
@@ -887,7 +887,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Play buttons changed to cover-play buttons
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Reordering tracks resulted in track added toast.
     - White theme browsing mixtapes, mixtape title invisible
@@ -914,7 +914,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Updated documentation
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - When searching with multiple words, the results narrows down
     - Player control text is illegible in the white theme
@@ -948,7 +948,7 @@ From this version on, an update keeps what you have working: the links you gave 
         - Removed redundant labels from artist and album search results
         - Made player in editor consistent with player_mixtape
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Track title not rendering on playlist
 
@@ -964,7 +964,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.2.1"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Mixtapes editing made more uniform and robust against network failures, resulted in fatal crash
     - Fixed album sorting for artists to case insensitive
@@ -988,7 +988,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Changing the title of the mixtape is independent of the filename of the stored mixtape. This ensures keeping the old shared URL alive when changing the title.
     - Navbar to sticky-top
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Collapse of the navbar happens only on small screens
     - Better player display on smaller screens
@@ -1030,7 +1030,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Better mixtape editing
     - When indexing the music library, Ajax reloading is used to reduce page reloads
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Player does not adhere to light/dark theming
     - Possible mixtape collision
@@ -1075,7 +1075,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Extracted CSS to dedicated files in static, and added comments with clear flow
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Covers not showing for users that are not logged in
     - Editor headers change according to creating or editing mixtape
@@ -1103,7 +1103,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
     - Moved from JavaScript dialogs to Bootstrap dialogs
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Fixed Dockerfile by starting app from factory function
 
@@ -1128,7 +1128,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Music library extraction backend (Musiclib)
     - Huge overhaul of back-end, making modules less interdependent
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Missing standard cover art
     - Theme adherence on some pages
@@ -1154,7 +1154,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Share mixtape from play page
     - Social card metadata for mixtapes
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Moving away from editing a mixtape then returning would lose changes
 
@@ -1170,7 +1170,7 @@ From this version on, an update keeps what you have working: the links you gave 
 
 ??? note "What changed in v0.1.2-alpha"
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Made Mixtape browser responsive
 
@@ -1198,7 +1198,7 @@ From this version on, an update keeps what you have working: the links you gave 
     - Simplified logging
     - Documentation welcome page
 
-    ### 🐛 Fixed
+    ### 🩹 Fixed
 
     - Password handling with strange characters
     - Database locks when too many Watcher related updates

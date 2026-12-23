@@ -2,7 +2,7 @@
 
 Mixtape Society is a self-hosted Flask app for sharing mixtapes from your own music library. Mark owns it and decides; you work in it as an assistant.
 
-Follows the playbook, version 2.1 ([PLAYBOOK.md](https://github.com/mark-me/.github/blob/main/PLAYBOOK.md)). Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and the project board, and how to work here (branches, commits, pull requests, language, tests). What follows is particular to this repository.
+Follows the playbook, version 2.2 ([PLAYBOOK.md](https://github.com/mark-me/.github/blob/main/PLAYBOOK.md)). Read it before you change anything: it holds the docs, the roadmap and functional design, the known issues and decisions, the issues and the project board, and how to work here (branches, commits, pull requests, language, tests). What follows is particular to this repository.
 
 ## The repository
 
