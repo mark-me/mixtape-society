@@ -24,3 +24,9 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | Issue | Risk | Impact | More |
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../developer/device-integration/chromecast/index.md#gaps), [#386](https://github.com/mark-me/mixtape-society/issues/386) |
+
+## ⚙️ Running and developing the app {#running}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| Pillow, the package the app opens images with, can crash on a crafted image in its `ImageMath` part ([CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)). There is no Pillow release with a fix yet. | Low | None known: the app does not use `ImageMath`. | [#438](https://github.com/mark-me/mixtape-society/issues/438) |
