@@ -20,6 +20,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Set a limit to the audio cache with `AUDIO_CACHE_MAX_GB`: the converted tracks used longest ago go first. The **Collection** dialog shows the size of the cache, with a button to empty it ([#385](https://github.com/mark-me/mixtape-society/issues/385))
 
+- Write a short note on a track in the editor, such as why it is on the tape. The player shows it while that track plays, also offline and in the cassette view ([#443](https://github.com/mark-me/mixtape-society/issues/443))
+
 ### 🔄 Changed
 
 - The image `latest` is now the newest release, not the newest code on `master`, so `docker compose pull` gives you only releases. Each release also gets the tags `1` and `1.0`: with `:1` you get every 1.x release but never a 2.0, which may need update notes. The image `master` is no longer made
@@ -37,6 +39,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 #### Editor & search
 
 - Searching in the editor works after the tags or the content of a music file change. Before, a search that matched such a track failed until **Reset Database**. The update repairs the search index of your library at its first start, without indexing your music again ([#434](https://github.com/mark-me/mixtape-society/issues/434))
+
+#### Player
+
+- The cassette view shows the title of the track when you go on with a mixtape you listened to before. It showed "Mixtape" until the next track
 
 ## 📦 v1.0.0 {#v100}
 

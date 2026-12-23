@@ -29,6 +29,32 @@ from musiclib import MusicCollectionUI
 from preferences import PreferencesManager
 from utils import CoverCompositor
 
+# The longest note on a track. The editor's playlist.js holds the same number.
+MAX_NOTE_LENGTH = 280
+
+
+def _tidy_note(track: dict) -> str | None:
+    """
+    Makes a track's note one line of text, and leaves it out of the track when it is empty.
+
+    Args:
+        track: A track as the editor sends it. Its "note" is changed in place.
+
+    Returns:
+        str | None: What is wrong with the note, or None when it can be saved.
+    """
+    note = track.pop("note", None)
+    if note is None:
+        return None
+    if not isinstance(note, str):
+        return "a track's note must be text"
+    note = " ".join(note.split())
+    if len(note) > MAX_NOTE_LENGTH:
+        return f"a track's note must be {MAX_NOTE_LENGTH} characters or less"
+    if note:
+        track["note"] = note
+    return None
+
 
 def create_editor_blueprint(
     collection: MusicCollectionUI, logger: Logger | None = None
@@ -254,6 +280,8 @@ def create_editor_blueprint(
             # Adding track covers
             tracks = data.get("tracks", [])
             for track in tracks:
+                if problem := _tidy_note(track):
+                    return jsonify({"error": problem}), 400
                 release_dir = collection._get_release_dir(
                     track.get("path", "")
                 )  # Reuse existing helper

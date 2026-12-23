@@ -16,12 +16,16 @@ How the player plays a mixtape: `static/js/player/playerControls.js` and the man
 | ------ | ------------ |
 | `queueManager.js` | Which track comes next or before: shuffle (a Fisher–Yates order) and repeat (`off`, `all`, `one`; always `off` for a single track) |
 | `playbackManager.js` | Loads a track into the audio element, with the URL from the quality manager, and saves the position every 5 seconds |
-| `uiSyncManager.js` | The player bar (title, artist, cover), the play icons in the list, the progress bar, scrolling to the playing track |
+| `uiSyncManager.js` | The player bar (title, artist, cover, the maker's note), the play icons in the list, the progress bar, scrolling to the playing track |
 | `autoAdvanceManager.js` | Starts the next track when one ends, also where the browser blocks a play it didn't see the listener ask for |
 | `qualityManager.js` | The chosen quality and the audio URL that asks for it |
 | `crossfadeManager.js` | Fades one track into the next, when the listener turns it on |
 | `stateManager.js` | Where the listener was, to go on from there when the page opens again |
 | `wakeLockManager.js` | A screen wake lock while playing |
+
+### The note on a track {#track-note}
+
+The template puts a track's note in `data-note` on its item in the list. `UISyncManager` shows it in `#bottom-now-note` with the title, always as text (`textContent`), and hides that element for a track without one. `cassettePlayer.js` copies it to the cassette view when the title changes, and once at the start, for a mixtape the listener goes on with. As the note is in the page, it is there offline too.
 
 ## ▶️ Playing a track {#play}
 
@@ -80,4 +84,5 @@ It isn't offered on iOS: a page can't set an audio element's volume there. `canF
 
 - `tests/browser/test_player.py`: play and pause, next and previous, a track from the list, playing on to the next track, seeking, the keyboard shortcuts.
 - `tests/browser/test_crossfade.py`: the fade, its setting, and pausing or picking a track during it.
+- `tests/browser/test_track_notes.py`: the note of the playing track, as text, in the player bar, the cassette view and offline.
 - `tests/browser/test_casting.py`: moving playback to a Chromecast and back.

@@ -72,6 +72,7 @@ export function initPlayerControls() {
     const bottomTitle = document.getElementById('bottom-now-title');
     const bottomArtistAlbum = document.getElementById('bottom-now-artist-album');
     const bottomCover = document.getElementById('bottom-now-cover');
+    const bottomNote = document.getElementById('bottom-now-note');
     
     // Extract mixtape slug from URL for unique storage keys
     // URL format: /play/share/mixtape-slug
@@ -88,7 +89,7 @@ export function initPlayerControls() {
     const stateManager = new StateManager(mixtapeSlug);
     const wakeLockManager = new WakeLockManager();
     const qualityManager = new QualityManager('audioQuality');
-    const uiManager = new UISyncManager(container, trackItems, bottomTitle, bottomArtistAlbum, bottomCover);
+    const uiManager = new UISyncManager(container, trackItems, bottomTitle, bottomArtistAlbum, bottomCover, bottomNote);
     const playbackManager = new PlaybackManager(player, qualityManager, stateManager);
     const autoAdvanceManager = new AutoAdvanceManager(player, wakeLockManager);
     const crossfadeManager = new CrossfadeManager(player, {

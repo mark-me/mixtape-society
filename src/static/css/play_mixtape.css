@@ -611,6 +611,21 @@ html[data-bs-theme="dark"] .theme-outline-btn:hover {
     }
 }
 
+/* The maker's note on the track that plays. A long one scrolls, so the player stays low */
+.track-note {
+    max-height: 6em;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    font-style: italic;
+    line-height: 1.4;
+}
+
+#bottom-now-note {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--color-track);
+}
+
 /* --- 10. Quality Selector Dropdown - Theme Aware --- */
 .quality-selector {
     position: relative;

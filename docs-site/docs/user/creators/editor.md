@@ -44,6 +44,14 @@ The **Tracks** tab lists the mixtape in order. Drag a track to move it. The expa
 - The bin button on a track removes it.
 - **Empty mixtape** removes all tracks.
 
+### Write a note on a track {#track-notes}
+
+Click **Add a note** under a track's title to write why the song is on the tape, in at most 280 characters. Press Enter when you are done, and click the note to change it. Empty the field to remove it.
+
+The player shows the note while that track plays. The listener doesn't see beforehand which tracks have one. It is plain text, so Markdown stays as you typed it. The note moves with the track, and goes when you remove the track.
+
+Notes don't show in the player you [put on a website](sharing.md#embed), or on the screen of a Chromecast.
+
 ## 🖼️ Choose a cover {#cover}
 
 Without a cover of your own, every page shows the app's default cover, a cassette with Mixtape Society on it. The button on the cover gives two choices:

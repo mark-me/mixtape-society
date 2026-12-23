@@ -167,6 +167,8 @@
                 <div class="fixed-bottom" id="bottom-player-container" style="display:none; z-index: 1000;">
                     <div class="bg-dark text-white shadow-lg border-top border-secondary" style="backdrop-filter: blur(10px);">
                         <div class="container py-2">
+                            {# The maker's note on the track that plays; hidden when it has none #}
+                            <p id="bottom-now-note" class="track-note mb-2" hidden></p>
                             <div class="d-flex align-items-center flex-wrap justify-content-between">
                                 <div class="d-flex align-items-center mb-2 mb-md-0">
                                     <button id="close-bottom-player" class="btn btn-sm btn-outline-light me-2"><i class="bi bi-x-lg"></i></button>
@@ -275,7 +277,8 @@
                                 data-path="{{ url_for('play.stream_audio', file_path=t.path) }}"
                                 data-title="{{ t.track }}"
                                 data-artist="{{ t.artist }}"
-                                data-album="{{ t.album|default('') }}">
+                                data-album="{{ t.album|default('') }}"
+                                {%- if t.note %} data-note="{{ t.note }}"{% endif %}>
 
                                 <!-- Play button on the left -->
                                 <div class="track-cover-wrapper me-3 flex-shrink-0">

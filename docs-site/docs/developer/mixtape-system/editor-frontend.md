@@ -35,6 +35,8 @@ While the search field is empty, `search.js` shows the recently added tracks, fr
 
 `playlist.js` keeps the tracks in the exported `playlist` array, which the other modules read. It shows them, lets the user reorder them by the drag handle (Sortable) and remove them, and skips a track whose path is already there. It doesn't import `ui.js`; instead `ui.js` registers callbacks for a change, an added track and a removed track, which mark the mixtape unsaved and show a toast.
 
+A track's note is the field `note` on its object in the array, so it moves and goes with the track. Typing changes that object and doesn't draw the list again, which would take the cursor out of the field.
+
 ## 📝 Liner notes {#liner-notes}
 
 `editorNotes.js` sets up EasyMDE with Bootstrap icons on its toolbar: EasyMDE's own Font Awesome would come from a CDN the Content-Security-Policy doesn't allow. Every preview goes through `renderLinerNotes()` from `common/linerNotes.js`, with the track references taken from the track list as it is now, so the notes look as the player will show them.
@@ -51,3 +53,4 @@ Save sends the title, cover, liner notes, tracks, slug and a `client_id` to `POS
 
 `tests/browser/test_editor_search.py` covers the recently added tracks and the search results: the reasons, matching by the start of words, names shown as text, and a late answer to an earlier search that doesn't replace a newer one.
 `tests/browser/test_editor_playlist.py` checks that the track count keeps its brackets when a track is added.
+`tests/browser/test_track_notes.py` writes a note, moves and removes a track that has one, and saves; `tests/test_track_notes.py` covers what the save route keeps and refuses.
