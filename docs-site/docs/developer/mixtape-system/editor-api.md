@@ -16,14 +16,17 @@ Every route needs a login (`require_auth` in `src/auth.py`). Without one, the re
 | ----- | ------------ |
 | `GET /editor/` | The editor for a new mixtape |
 | `GET /editor/<slug>` | The editor with that mixtape loaded |
-| `GET /editor/search?q=` | Searches the library |
+| `GET /editor/search_library?q=` | Searches the library |
 | `GET /editor/recently_added` | The 50 tracks added most recently, shown before a search |
 | `GET /editor/artist_details?artist=` | An artist's albums with their tracks, when a search result is opened |
 | `GET /editor/album_details?release_dir=` | An album's tracks |
+| `GET /editor/background_info?kind=&artist=&album=&track=` | Articles on Wikipedia for the liner notes |
 | `POST /editor/save` | Saves a new mixtape or changes one |
 | `GET /editor/progress/<slug>` | Server-Sent Events with the progress of caching a saved mixtape |
 | `POST /editor/generate_composite` | A cover made of the tracks' covers |
-| `GET /editor/preferences`, `POST /editor/preferences` | The gift preferences: the creator's name and the default unwrap style |
+| `GET /editor/gift_preferences`, `POST /editor/gift_preferences` | The gift preferences: the creator's name and the default unwrap style |
+
+The names next to `/editor/<slug>` have an underscore, which a slug never has. Otherwise a mixtape titled "Search" would share its address with a route, and couldn't be opened.
 
 The QR codes of the share dialog are on [QR Codes](../web-application/routes/qr-codes.md).
 
@@ -35,11 +38,21 @@ For a slug with no mixtape, `GET /editor/<slug>` answers 404.
 
 ## 🔍 Search {#search}
 
-`GET /editor/search?q=` answers `[]` for fewer than two characters. Otherwise it returns `MusicCollectionUI.search_highlighting(q, limit=50)` as JSON: what the search finds, how it scores and marks matches, and the shape of the results are on [Searching the music collection](../music-collection/reading.md). A failure answers 500 with `{"error": "Search failed", "query": ...}`.
+`GET /editor/search_library?q=` answers `[]` for fewer than two characters. Otherwise it returns `MusicCollectionUI.search_highlighting(q, limit=50)` as JSON: what the search finds, how it scores and marks matches, and the shape of the results are on [Searching the music collection](../music-collection/reading.md). A failure answers 500 with `{"error": "Search failed", "query": ...}`.
 
 `GET /editor/recently_added` returns `recently_added_results(limit=50)`: the tracks by the date of their file (`mtime`), newest first, each in the shape of a track result with nothing marked. A failure answers 500.
 
 `artist_details` and `album_details` return `get_artist_details` and `get_album_details` of the collection, and 400 without their parameter.
+
+## 📚 Background from Wikipedia {#background}
+
+`GET /editor/background_info` answers 404 unless `WIKIPEDIA_LANGUAGE` is set. `kind` is `artist`, `album` or `track`, anything else gives 400; the names are cut at 200 characters. `look_up()` in `src/wikipedia.py` does the work and the route returns `{"articles": [...]}`, at most five, each with `title`, `description`, `text` and `url`.
+
+- It asks the search of Wikipedia's API, with a time limit of 5 seconds: first for articles with the name in their title that also mention the artist, or for an artist the album, then for a looser match. The articles whose title is the name come first.
+- What tags add to a name, such as `(Remastered 2009)` or `feat.`, is left out of the search.
+- `text` is the first paragraph, at most 1000 characters. Pages that only list the meanings of a word are left out.
+- When Wikipedia can't be reached, is too busy or gives an answer that can't be read, the route answers 502 and logs a warning.
+- The `User-Agent` names Mixtape Society and its repository, as Wikipedia asks of programs, and says nothing about the owner.
 
 ## 💾 Save {#save}
 
@@ -81,7 +94,7 @@ The stream listens for at most 300 seconds. When it breaks, it sends a `failed` 
 
 ## 🎁 Gift preferences {#preferences}
 
-`GET /editor/preferences` returns the preferences, and `POST` takes any of `creator_name` and `default_unwrap_style` and returns `{"success": true, "preferences": {...}}`. They are kept by `PreferencesManager` in `src/preferences/preferences.py`; the share dialog uses them for gift links.
+`GET /editor/gift_preferences` returns the preferences, and `POST` takes any of `creator_name` and `default_unwrap_style` and returns `{"success": true, "preferences": {...}}`. They are kept by `PreferencesManager` in `src/preferences/preferences.py`; the share dialog uses them for gift links.
 
 ## 🧪 Tests
 

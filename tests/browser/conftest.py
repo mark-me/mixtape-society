@@ -166,6 +166,7 @@ def app_url(tmp_path_factory) -> str:
     port = _free_port()
     env = {
         **os.environ,
+        "WIKIPEDIA_LANGUAGE": "en",
         "APP_ENV": "production",
         "PASSWORD": PASSWORD,
         "MUSIC_ROOT": str(music),

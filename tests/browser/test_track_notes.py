@@ -126,14 +126,22 @@ def test_the_owner_writes_a_note(editor: Page, noted):
 def test_a_note_moves_and_goes_with_its_track(editor: Page, noted):
     # All three rows on the screen, for the mouse to reach
     editor.set_viewport_size({"width": 1280, "height": 1400})
-    first = _row(editor, "First").locator(".drag-handle").bounding_box()
-    third = _row(editor, "Third").bounding_box()
-    editor.mouse.move(first["x"] + 5, first["y"] + 5)
+    handle = _row(editor, "First").locator(".drag-handle").bounding_box()
+    last = _row(editor, "Third").bounding_box()
+    x, bottom = handle["x"] + 5, last["y"] + last["height"] - 4
+    titles = editor.locator("#playlist .playlist-item strong")
+    editor.mouse.move(x, handle["y"] + 5)
     editor.mouse.down()
-    editor.mouse.move(first["x"] + 5, third["y"] + third["height"] / 2, steps=10)
-    editor.mouse.move(first["x"] + 5, third["y"] + third["height"] - 4, steps=5)
+    editor.mouse.move(x, bottom, steps=10)
+    # The list takes no new place while its rows still slide to the one before (150 ms), and a
+    # test drags faster than that: keep moving, and let go once the list shows the new order
+    for step in range(50):
+        if titles.all_inner_texts() == ["Second", "Third", "First"]:
+            break
+        editor.wait_for_timeout(100)
+        editor.mouse.move(x, bottom - step % 2)
     editor.mouse.up()
-    expect(editor.locator("#playlist .playlist-item strong")).to_have_text(["Second", "Third", "First"])
+    expect(titles).to_have_text(["Second", "Third", "First"])
     expect(_row(editor, "First").locator(".note-btn")).to_have_text(NOTE)
 
     _row(editor, "Third").locator(".remove-btn").click()

@@ -22,6 +22,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Write a short note on a track in the editor, such as why it is on the tape. The player shows it while that track plays, also offline and in the cassette view ([#443](https://github.com/mark-me/mixtape-society/issues/443))
 
+- Look up an artist, album or track on Wikipedia while you write liner notes, and add the start of the article with its source. It is off until you set `WIKIPEDIA_LANGUAGE`, for example to `en` ([#444](https://github.com/mark-me/mixtape-society/issues/444))
+
+- In liner notes, a backslash before a track reference, as in `\#1`, keeps it as you wrote it
+
 ### 🔄 Changed
 
 - The image `latest` is now the newest release, not the newest code on `master`, so `docker compose pull` gives you only releases. Each release also gets the tags `1` and `1.0`: with `:1` you get every 1.x release but never a 2.0, which may need update notes. The image `master` is no longer made
@@ -37,6 +41,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 ### 🩹 Fixed
 
 #### Editor & search
+
+- A mixtape titled "Search" or "Preferences" can be opened in the editor again after you saved it ([#449](https://github.com/mark-me/mixtape-society/issues/449))
 
 - Searching in the editor works after the tags or the content of a music file change. Before, a search that matched such a track failed until **Reset Database**. The update repairs the search index of your library at its first start, without indexing your music again ([#434](https://github.com/mark-me/mixtape-society/issues/434))
 
