@@ -130,7 +130,7 @@ def main() -> dict:
             "track_covers": track_covers,
         }
 
-    seen["preferences"] = owner.get("/editor/preferences").get_json()
+    seen["preferences"] = owner.get("/editor/gift_preferences").get_json()
 
     # A backup the release made: a mixtape deleted since comes back from it as it was, and so do
     # the gift preferences, as they are back to what a new installation starts with
@@ -142,7 +142,7 @@ def main() -> dict:
         "browse": f'data-slug="{restored}"' in owner.get("/mixtapes/").get_data(as_text=True),
     }
     seen["reset"] = owner.post(
-        "/editor/preferences", json={"creator_name": "", "default_unwrap_style": "playful"}
+        "/editor/gift_preferences", json={"creator_name": "", "default_unwrap_style": "playful"}
     ).status_code
     with BACKUP.open("rb") as backup:
         seen["restore"] = owner.post(
@@ -159,7 +159,7 @@ def main() -> dict:
         "liner_notes": back["liner_notes"],
         "tracks": [track["path"] for track in back["tracks"]],
         "cover": cover(back),
-        "preferences": owner.get("/editor/preferences").get_json(),
+        "preferences": owner.get("/editor/gift_preferences").get_json(),
     }
     return seen
 

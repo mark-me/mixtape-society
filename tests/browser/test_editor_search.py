@@ -56,7 +56,7 @@ def test_names_from_the_tags_are_shown_as_text(editor: Page):
 
 def test_a_slow_answer_to_an_earlier_search_does_not_replace_a_newer_one(editor: Page):
     held = []
-    editor.route("**/editor/search?q=night", lambda route: held.append(route))
+    editor.route("**/editor/search_library?q=night", lambda route: held.append(route))
     editor.fill("#searchInput", "night")
     for _ in range(50):
         if held:

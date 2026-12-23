@@ -30,9 +30,10 @@ The fix for this [known issue](known-issues.md), which starts with a test on a r
 
 - Every track plays on a Chromecast, whatever its format, also before its Medium version is made · [#386](https://github.com/mark-me/mixtape-society/issues/386)
 
-The fix for a problem found after v1.0.0:
+The fixes for problems found after v1.0.0:
 
 - ✅ Searching in the editor keeps working after the tags or the content of a file change · [#434](https://github.com/mark-me/mixtape-society/issues/434)
+- ✅ A mixtape titled "Search" or "Preferences" can be changed after its first save · [#449](https://github.com/mark-me/mixtape-society/issues/449)
 
 ## 💡 Ideas
 

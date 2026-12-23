@@ -44,6 +44,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 #### Editor & search
 
+- A mixtape titled "Search" or "Preferences" can be opened in the editor again after you saved it ([#449](https://github.com/mark-me/mixtape-society/issues/449))
+
 - Searching in the editor works after the tags or the content of a music file change. Before, a search that matched such a track failed until **Reset Database**. The update repairs the search index of your library at its first start, without indexing your music again ([#434](https://github.com/mark-me/mixtape-society/issues/434))
 
 #### Player
