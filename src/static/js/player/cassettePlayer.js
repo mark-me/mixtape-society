@@ -199,6 +199,9 @@ export function initCassettePlayer() {
                         </div>
                     </div>
 
+                    <!-- The maker's note on the track that plays; hidden when it has none -->
+                    <p class="track-note cassette-note" id="cassette-note" hidden></p>
+
                     <!-- Control Deck -->
                     <div class="control-deck">
                         <!-- Physical Buttons -->
@@ -794,8 +797,7 @@ export function initCassettePlayer() {
      * Listen for track changes from main player
      */
     const listenForTrackChanges = () => {
-        // Observe changes to track info in bottom player
-        const observer = new MutationObserver(() => {
+        const showTrack = () => {
             const title = document.getElementById('bottom-now-title')?.textContent;
             const artistAlbum = document.getElementById('bottom-now-artist-album')?.textContent;
 
@@ -811,12 +813,22 @@ export function initCassettePlayer() {
                     activeIndex + 1,
                     trackItems.length
                 );
+
+                const note = document.getElementById('bottom-now-note')?.textContent || '';
+                const cassetteNote = document.getElementById('cassette-note');
+                cassetteNote.textContent = note;
+                cassetteNote.hidden = !note;
             }
-        });
+        };
+
+        // Observe changes to track info in bottom player
+        const observer = new MutationObserver(showTrack);
 
         const titleElement = document.getElementById('bottom-now-title');
         if (titleElement) {
             observer.observe(titleElement, { childList: true, characterData: true, subtree: true });
+            // The player may have gone back to the track of last time already
+            showTrack();
         }
     }
 

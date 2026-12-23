@@ -10,12 +10,13 @@ export const TIMING = {
 };
 
 export class UISyncManager {
-    constructor(container, trackItems, bottomTitle, bottomArtistAlbum, bottomCover) {
+    constructor(container, trackItems, bottomTitle, bottomArtistAlbum, bottomCover, bottomNote) {
         this.container = container;
         this.trackItems = trackItems;
         this.bottomTitle = bottomTitle;
         this.bottomArtistAlbum = bottomArtistAlbum;
         this.bottomCover = bottomCover;
+        this.bottomNote = bottomNote;
     }
     
     /**
@@ -32,6 +33,12 @@ export class UISyncManager {
             this.bottomArtistAlbum.textContent = album ? `${artist} – ${album}` : artist;
         }
         
+        if (this.bottomNote) {
+            // As text, never as HTML: the maker typed it
+            this.bottomNote.textContent = track.dataset.note || '';
+            this.bottomNote.hidden = !track.dataset.note;
+        }
+
         const coverImg = track.querySelector('.track-cover');
         if (this.bottomCover) {
             const coverBtn = this.bottomCover.closest('.cover-zoom-btn');

@@ -19,6 +19,12 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 | ----- | ---- | ------ | ---- |
 | Every track sent to a Chromecast is labelled as MP3. When the Medium file isn't cached yet, the server sends the original (for example FLAC) under that label. Not checked on a real Chromecast. | Medium | A track may fail to play on the Chromecast until its Medium file has been made. | [Chromecast](../developer/device-integration/chromecast/index.md#gaps), [#386](https://github.com/mark-me/mixtape-society/issues/386) |
 
+## ▶️ The player {#player}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| The label of the tape in the cassette view shows "Track 0" and "Side A" for every track, and the auto-reverse light never goes on. The view looks for the playing track by a class name the player doesn't use. | Low | A listener in the cassette view doesn't see which track plays, or side B. The title, artist and album are right. | [#448](https://github.com/mark-me/mixtape-society/issues/448) |
+
 ## ⚙️ Running and developing the app {#running}
 
 | Issue | Risk | Impact | More |

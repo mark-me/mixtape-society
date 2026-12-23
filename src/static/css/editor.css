@@ -841,6 +841,31 @@ body.reorder-mode .floating-buttons { display: none !important; }
     border: 2px dashed var(--bs-border-color);
 }
 
+/* The note on a track: a line under its title that opens the text field */
+.note-btn {
+    display: block;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    text-align: left;
+}
+
+.note-btn:hover {
+    color: var(--bs-body-color);
+}
+
+.note-btn.has-note .note-text {
+    font-style: italic;
+}
+
+.note-count {
+    display: block;
+    text-align: right;
+}
+
 /* Container for the overlay button */
 .track-cover-wrapper {
     position: relative;

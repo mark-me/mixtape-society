@@ -3,6 +3,9 @@ import { escapeHtml, showConfirm } from "./utils.js";
 
 const { Sortable } = window;
 
+// The longest note on a track. The server refuses a longer one: MAX_NOTE_LENGTH in routes/editor.py.
+const MAX_NOTE_LENGTH = 280;
+
 export let playlist = [];
 const playlistOl = document.getElementById("playlist");
 const playlistCount = document.getElementById("playlist-count");
@@ -180,43 +183,95 @@ function esc(value) {
 }
 
 /**
+ * Lets the owner write a note on one track. The note is kept on the track itself, so it moves and
+ * goes with it. The list isn't rendered again while typing, or the text field would lose the cursor.
+ */
+function attachNoteEvents(li) {
+    const track = playlist[li.dataset.index];
+    const button = li.querySelector('.note-btn');
+    const editor = li.querySelector('.note-editor');
+    const field = editor.querySelector('textarea');
+
+    const show = () => {
+        button.querySelector('.note-text').textContent = track.note || 'Add a note';
+        button.classList.toggle('has-note', Boolean(track.note));
+        editor.querySelector('.note-count').textContent = `${field.value.length} / ${MAX_NOTE_LENGTH}`;
+    };
+    const open = (opened) => {
+        editor.hidden = !opened;
+        button.setAttribute('aria-expanded', String(opened));
+        (opened ? field : button).focus();
+    };
+
+    button.addEventListener('click', () => open(editor.hidden));
+    field.addEventListener('input', () => {
+        track.note = field.value.trim();
+        show();
+        unsavedCallback();
+    });
+    field.addEventListener('keydown', (e) => {
+        // A note is one line: Enter is done with it, as Escape is. Not while an input method
+        // uses Enter to choose a character.
+        if ((e.key === 'Enter' && !e.isComposing) || e.key === 'Escape') {
+            e.preventDefault();
+            open(false);
+        }
+    });
+    show();
+}
+
+/**
  * Renders the current playlist in the UI and attaches event handlers for playback and removal.
  */
 export function renderPlaylist() {
     playlistOl.innerHTML = playlist.map((item, idx) => `
-        <li class="d-flex align-items-center rounded p-3 mb-2 shadow-sm playlist-item bg-body-tertiary border"
+        <li class="rounded p-3 mb-2 shadow-sm playlist-item bg-body-tertiary border"
             data-index="${esc(idx)}">
 
-            <div class="drag-handle me-3 text-muted">⋮⋮</div>
+            <div class="d-flex align-items-center">
+                <div class="drag-handle me-3 text-muted">⋮⋮</div>
 
-            <!-- Cover wrapper -->
-            <div class="track-cover-wrapper me-3">
-                ${item.cover
-                    ? `<img src="/${esc(item.cover)}" alt="Cover" class="track-cover">`
-                    : `<div class="track-cover-placeholder"></div>`
-                }
-                <button class="btn play-overlay-btn"
-                        data-path="${esc(encodeURIComponent(item.path || ""))}"
-                        ${item.path ? "" : 'disabled'}>
-                    <i class="bi bi-play-fill"></i>
+                <!-- Cover wrapper -->
+                <div class="track-cover-wrapper me-3">
+                    ${item.cover
+                        ? `<img src="/${esc(item.cover)}" alt="Cover" class="track-cover">`
+                        : `<div class="track-cover-placeholder"></div>`
+                    }
+                    <button class="btn play-overlay-btn"
+                            data-path="${esc(encodeURIComponent(item.path || ""))}"
+                            ${item.path ? "" : 'disabled'}>
+                        <i class="bi bi-play-fill"></i>
+                    </button>
+                </div>
+
+                <!-- Text content -->
+                <div class="flex-grow-1 min-w-0 me-3">
+                    <strong class="text-truncate">${esc(item.track)}</strong>
+                    <small class="text-muted text-truncate">${esc(item.artist)} • ${esc(item.album)}</small>
+                    <button type="button" class="note-btn text-truncate" aria-expanded="false"
+                            aria-controls="track-note-${esc(idx)}">
+                        <i class="bi bi-chat-quote me-1" aria-hidden="true"></i><span class="note-text"></span>
+                    </button>
+                </div>
+
+                <!-- Duration -->
+                <span class="text-muted me-3 flex-shrink-0" style="min-width: 50px; text-align: right;">
+                    ${esc(item.duration) || "?:??"}
+                </span>
+
+                <!-- Delete button -->
+                <button class="btn btn-danger btn-sm flex-shrink-0 remove-btn" data-index="${esc(idx)}">
+                    <i class="bi bi-trash-fill"></i>
                 </button>
             </div>
 
-            <!-- Text content -->
-            <div class="flex-grow-1 min-w-0 me-3">
-                <strong class="text-truncate">${esc(item.track)}</strong>
-                <small class="text-muted text-truncate">${esc(item.artist)} • ${esc(item.album)}</small>
+            <!-- The note on this track: opened with the button under its title -->
+            <div class="note-editor mt-2" id="track-note-${esc(idx)}" hidden>
+                <textarea class="form-control form-control-sm" rows="3" maxlength="${MAX_NOTE_LENGTH}"
+                          placeholder="Why is this song on the tape?"
+                          aria-label="Note on ${esc(item.track)}">${esc(item.note)}</textarea>
+                <small class="note-count text-muted"></small>
             </div>
-
-            <!-- Duration -->
-            <span class="text-muted me-3 flex-shrink-0" style="min-width: 50px; text-align: right;">
-                ${esc(item.duration) || "?:??"}
-            </span>
-
-            <!-- Delete button -->
-            <button class="btn btn-danger btn-sm flex-shrink-0 remove-btn" data-index="${esc(idx)}">
-                <i class="bi bi-trash-fill"></i>
-            </button>
         </li>
     `).join("");
 
@@ -298,6 +353,8 @@ export function renderPlaylist() {
             unsavedCallback();
         };
     });
+
+    playlistOl.querySelectorAll('.playlist-item').forEach(attachNoteEvents);
 
     // Update play/pause button states after rendering
     updatePlayPauseButtons();

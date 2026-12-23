@@ -15,7 +15,7 @@ Each mixtape is a JSON file `<slug>.json` in `MIXTAPE_DIR` (`DATA_ROOT/mixtapes`
 | Field | What it holds |
 | ----- | ------------- |
 | `title`, `liner_notes` | As the owner wrote them; the editor saves a mixtape without a title as `Unnamed Mixtape` (see [Editor Backend API](editor-api.md)) |
-| `tracks` | Each with `path`, relative to the music folder, and `artist`, `album`, `track`, `filename`, `duration` and the album's `cover` |
+| `tracks` | Each with `path`, relative to the music folder, and `artist`, `album`, `track`, `filename`, `duration` and the album's `cover`. A track may have a `note`, the owner's text on it; without one the field is absent |
 | `cover` | `covers/<slug>.jpg`, or absent |
 | `created_at`, `updated_at` | Local time, ISO 8601, without a zone ([D11](../../project/decisions.md#d11)) |
 | `client_id` | The id the editor sends to find an earlier save of the same mixtape (see below) |
@@ -41,7 +41,7 @@ A smaller cover is made the first time it is asked for, and kept in `DATA_ROOT/c
 
 ## 📖 Reading {#reading}
 
-- `get(slug)` reads a mixtape and fills in each track's `artist`, `album`, `track`, `filename`, `duration` and `cover` from the collection, so a retagged track shows its new tags. When a track isn't in the collection, or the collection can't be read, it uses what the file holds. It returns `None` for a mixtape that is missing, can't be read, or has no tracks.
+- `get(slug)` reads a mixtape and fills in each track's `artist`, `album`, `track`, `filename`, `duration` and `cover` from the collection, so a retagged track shows its new tags. When a track isn't in the collection, or the collection can't be read, it uses what the file holds. A track's `note` always comes from the file. It returns `None` for a mixtape that is missing, can't be read, or has no tracks.
 - `list_all()` reads every mixtape, without asking the collection, newest change first. A file that can't be read is skipped and logged.
 - Both rename an old `saved_at` to `updated_at` and fill in an empty `liner_notes` and `client_id`; `get()` also renames an old track field `title` to `track`.
 

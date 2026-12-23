@@ -294,6 +294,15 @@
     text-overflow: ellipsis;
 }
 
+/* The maker's note on the track: a strip of paper with the tape */
+.cassette-note {
+    margin: 0;
+    padding: 8px 12px;
+    background: #f6f0dc;
+    border-radius: 3px;
+    color: #333;
+}
+
 /* Bottom screws decoration */
 .cassette-body::before,
 .cassette-body::after {
@@ -962,6 +971,19 @@ body.cassette-mode #bottom-player-container {
         width: 60px;
         height: 48px;
         font-size: 24px;
+    }
+
+    /* The tape fills the height here: the note lies over the foot of its window, above the
+       buttons, and a long one scrolls */
+    .cassette-note {
+        position: absolute;
+        bottom: 21vh;
+        left: 50%;
+        z-index: 150;
+        width: 105vh;
+        max-height: calc(3.5em + 16px);
+        font-size: 0.8rem;
+        transform: translateX(-50%);
     }
 
     /* Hide tape counter and VU meters in Walkman mode */

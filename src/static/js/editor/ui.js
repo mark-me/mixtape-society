@@ -175,7 +175,8 @@ export function initUI() {
                 duration: t.duration,
                 path: t.path,
                 filename: t.filename,
-                cover: t.cover
+                cover: t.cover,
+                note: t.note || undefined  // left out of the JSON when there is none
             })),
             slug: editingSlug || null,
             client_id: clientId

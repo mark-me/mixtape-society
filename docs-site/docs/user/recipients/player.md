@@ -10,10 +10,11 @@ What the player can do, and where to find it. To open a mixtape in the first pla
 
 ## 🎛️ The player bar
 
-Once a track plays, the player bar sits at the bottom of the screen. From left to right:
+Once a track plays, the player bar sits at the bottom of the screen. It has:
 
 - **✕** closes the bar and stops the music.
 - **The cover** of the track that plays, with its title and artist. Click the cover to see it large.
+- **A note** from the maker, above the title, when they wrote one on this track. Scroll in it to read a long one.
 - **Previous** and **Next** go to the track before or after this one.
 - **Shuffle**, **Repeat**, **Crossfade** and **Sleep timer**: see below.
 - **Cast**, when your browser can cast to a Chromecast: see [Playing on Other Devices](streaming.md).
@@ -89,6 +90,8 @@ The tracks of a mixtape come from many albums, and some were made much louder th
 At the top right of the page, **Modern** and **Cassette** switch between the normal page and a cassette player, with turning reels and a tape counter. Its buttons work like a real cassette deck: rewind and fast forward go to the previous and next track, stop goes back to the start of the track, and eject stops the music.
 
 In cassette mode the mixtape also sounds like a cassette: a TDK D90, with soft tape hiss, a slight wobble and a little less treble. Switch back to **Modern** for the normal sound; the track carries on where it was. On a Chromecast you always hear the normal sound.
+
+A note from the maker on the track shows on a strip of paper with the tape.
 
 On a phone or tablet, cassette mode fills the screen and turns it sideways. Tap the button on the left panel to go back.
 
