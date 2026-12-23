@@ -20,6 +20,7 @@ HELP_TOPICS: dict[str, tuple[str, str | None]] = {
     "editor.tracks": ("user/creators/editor", "tracks"),
     "editor.cover": ("user/creators/editor", "cover"),
     "editor.liner-notes": ("user/creators/editor", "liner-notes"),
+    "editor.background": ("user/creators/editor", "background"),
     "share": ("user/creators/sharing", "quick-share"),
     "share.withdraw": ("user/creators/sharing", "withdraw"),
     "share.gift": ("user/creators/sharing", "gift"),

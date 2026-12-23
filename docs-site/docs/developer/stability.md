@@ -30,7 +30,7 @@ A mixtape's link is in someone's messages, and its QR code may be printed on a c
 
 ## ⚙️ The settings {#settings}
 
-The environment variables `PASSWORD`, `APP_ENV`, `MUSIC_ROOT`, `DATA_ROOT`, `LOG_LEVEL`, `AUDIO_CACHE_MAX_GB`, `SESSION_COOKIE_SECURE` and `TRUSTED_PROXIES` keep their names and meaning (see [Settings](../user/creators/installation.md#settings)). Any version may add a new one, which then has a default, so an install keeps running without it.
+The environment variables `PASSWORD`, `APP_ENV`, `MUSIC_ROOT`, `DATA_ROOT`, `LOG_LEVEL`, `AUDIO_CACHE_MAX_GB`, `WIKIPEDIA_LANGUAGE`, `SESSION_COOKIE_SECURE` and `TRUSTED_PROXIES` keep their names and meaning (see [Settings](../user/creators/installation.md#settings)). Any version may add a new one, which then has a default, so an install keeps running without it.
 
 `APP_VERSION` and `HELP_DIR`, which the Docker image sets, and `FLASK_DEBUG`, for development, aren't settings of yours and aren't on this list.
 

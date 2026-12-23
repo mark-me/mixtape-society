@@ -193,6 +193,33 @@
     </div>
 </div>
 
+    {% if config.WIKIPEDIA_LANGUAGE %}
+    <!-- Background from Wikipedia, for the liner notes -->
+    <div class="modal fade" id="backgroundModal" tabindex="-1" aria-labelledby="backgroundModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="backgroundModalTitle">Background from Wikipedia</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="background-form" class="d-flex gap-2 mb-2">
+                        <select id="background-subject" class="form-select" aria-label="What to look up"></select>
+                        <button type="submit" class="btn btn-primary flex-shrink-0">Look up</button>
+                    </form>
+                    <p class="small text-muted">
+                        <strong>Look up</strong> sends the names of the artist, album or track to Wikipedia
+                        ({{ config.WIKIPEDIA_LANGUAGE }}.wikipedia.org).
+                        {{ help_button('editor.background', 'Help with background from Wikipedia') }}
+                    </p>
+                    <p id="background-status" role="status" class="mb-2"></p>
+                    <div id="background-articles" class="list-group"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Floating buttons for mobile only -->
     <div class="floating-buttons d-lg-none position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
         <!-- Save button -->

@@ -28,6 +28,7 @@ from mixtape_manager import MixtapeManager
 from musiclib import MusicCollectionUI
 from preferences import PreferencesManager
 from utils import CoverCompositor
+from wikipedia import KINDS, WikipediaUnavailable, look_up
 
 # The longest note on a track. The editor's playlist.js holds the same number.
 MAX_NOTE_LENGTH = 280
@@ -251,6 +252,35 @@ def create_editor_blueprint(
             return jsonify({"error": "Missing release_dir"}), 400
         details = collection.get_album_details(release_dir)
         return jsonify(details)
+
+    @editor.route("/background_info")
+    @require_auth
+    def background_info() -> Response:
+        """
+        Looks up background on an artist, album or track of the mixtape, for the liner notes.
+
+        Asks Wikipedia, and only when WIKIPEDIA_LANGUAGE is set.
+
+        Query Parameters:
+            kind: "artist", "album" or "track".
+            artist, album, track: The names from the tags.
+
+        Returns:
+            Response: JSON with "articles"; 404 when the setting is off, 400 for another kind,
+            502 when Wikipedia can't be reached.
+        """
+        language = current_app.config.get("WIKIPEDIA_LANGUAGE")
+        if not language:
+            abort(404)
+        kind = request.args.get("kind", "")
+        if kind not in KINDS:
+            return jsonify({"error": "kind must be artist, album or track"}), 400
+        names = {name: request.args.get(name, "")[:200] for name in KINDS}
+        try:
+            return jsonify({"articles": look_up(language, kind, **names)})
+        except WikipediaUnavailable as e:
+            logger.warning(f"Wikipedia lookup failed: {e}")
+            return jsonify({"error": "Wikipedia can't be reached"}), 502
 
     @editor.route("/save", methods=["POST"])
     @require_auth

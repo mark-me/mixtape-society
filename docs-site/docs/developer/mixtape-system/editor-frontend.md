@@ -19,6 +19,7 @@ The scripts behind the mixtape editor, in `static/js/editor`. What the editor do
 | `search.js` | Searches the library and shows the results |
 | `playlist.js` | Holds and shows the mixtape's tracks |
 | `editorNotes.js` | The liner notes editor |
+| `backgroundInfo.js` | Looks up background on Wikipedia for the notes |
 | `ui.js` | Title, cover, saving and unsaved changes |
 | `progressModal.js` | Shows the caching progress after a save |
 | `utils.js` | Escaping, and the app's alert and confirm dialogs |
@@ -41,6 +42,8 @@ A track's note is the field `note` on its object in the array, so it moves and g
 
 `editorNotes.js` sets up EasyMDE with Bootstrap icons on its toolbar: EasyMDE's own Font Awesome would come from a CDN the Content-Security-Policy doesn't allow. Every preview goes through `renderLinerNotes()` from `common/linerNotes.js`, with the track references taken from the track list as it is now, so the notes look as the player will show them.
 
+When `WIKIPEDIA_LANGUAGE` is set, the page has the dialog `#backgroundModal` and the toolbar a button for it. `backgroundInfo.js` calls `GET /editor/background_info` only when the owner clicks **Look up**, and shows the answer as text. **Add to notes** inserts the paragraph as a Markdown quote with its source. Characters that mean something in Markdown get a backslash, and so does `#1`, which `common/linerNotes.js` then leaves alone rather than taking it for a track.
+
 ## 💾 Saving {#save}
 
 `ui.js` marks the mixtape unsaved on any change to the title, cover, notes or tracks: the Save button gets an "Unsaved" badge and a floating Save button appears. A link to another page and closing the tab ask first while there are unsaved changes.
@@ -53,4 +56,5 @@ Save sends the title, cover, liner notes, tracks, slug and a `client_id` to `POS
 
 `tests/browser/test_editor_search.py` covers the recently added tracks and the search results: the reasons, matching by the start of words, names shown as text, and a late answer to an earlier search that doesn't replace a newer one.
 `tests/browser/test_editor_playlist.py` checks that the track count keeps its brackets when a track is added.
+`tests/test_background_info.py` covers the searches, the answers of Wikipedia and its failures, without asking it; `tests/browser/test_background_info.py` the dialog and what lands in the notes.
 `tests/browser/test_track_notes.py` writes a note, moves and removes a track that has one, and saves; `tests/test_track_notes.py` covers what the save route keeps and refuses.

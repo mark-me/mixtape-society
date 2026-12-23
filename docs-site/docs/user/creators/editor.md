@@ -68,7 +68,20 @@ Refer to tracks by their number:
 - `#3` shows as the third track's title and artist, in bold.
 - `#2-4` shows tracks 2 to 4, one after the other.
 
-A number that the mixtape doesn't have stays as you typed it. The references follow the order of the tracks, so moving a track changes what `#3` shows.
+A number that the mixtape doesn't have stays as you typed it. The references follow the order of the tracks, so moving a track changes what `#3` shows. To write `#3` itself, put a backslash before it: `\#3`.
+
+### Add background from Wikipedia {#background}
+
+The editor can look up an artist, album or track on Wikipedia for you. This is off until you turn it on: set `WIKIPEDIA_LANGUAGE` in the [settings](installation.md#settings) to the language you want, such as `en` or `nl`, and start the app again.
+
+1. In the **Liner Notes** tab, click the **W** button on the toolbar.
+2. Pick an artist, album or track of the mixtape and click **Look up**.
+3. Choose the right article. Click its title to read it on Wikipedia first.
+4. Click **Add to notes**. The first paragraph goes into your notes below the cursor's line, with a link to the article.
+
+The text is now yours to shorten or change. Leave the line with the source in place: Wikipedia's license asks for it.
+
+When you click **Look up**, your server sends the names of that artist, album or track to Wikipedia, which also sees your server's internet address and that Mixtape Society asks. Nothing goes out at any other time. Listeners see your notes only, and their browser loads nothing from Wikipedia unless they click the link.
 
 ## 💾 Give it a title and save {#save}
 

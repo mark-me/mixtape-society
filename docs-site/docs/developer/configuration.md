@@ -28,6 +28,7 @@ The classes are read when `config.py` is imported, so a variable changed afterwa
 | `SESSION_COOKIE_SECURE` | off | `1` sends the session cookie over HTTPS only |
 | `TRUSTED_PROXIES` | `0` | The number of reverse proxies whose `X-Forwarded-*` headers are trusted (see [Flask App Structure](web-application/flask-app.md)) |
 | `AUDIO_CACHE_MAX_GB` | none | The largest size of the audio cache in gigabytes, kept in bytes as `AUDIO_CACHE_MAX_BYTES`; `0` or empty is no limit, and anything that is no size stops the app at its start (see [Audio Caching System](audio-playback/backend/server-cache-system.md#limit)) |
+| `WIKIPEDIA_LANGUAGE` | none | The language code of the Wikipedia the editor looks things up in; empty is off, and anything that is no language code stops the app at its start (see [Editor Backend API](mixtape-system/editor-api.md#background)) |
 | `LOG_LEVEL` | `INFO` | Read by `app.py`; the log is `DATA_ROOT/logs/app.log` |
 | `FLASK_DEBUG` | off | `1` runs the development server with Flask's debugger, on this computer only |
 | `APP_VERSION` | `git describe`, else `dev` | The version shown in the app; the Docker image bakes it in (`src/utils/version_info.py`) |
