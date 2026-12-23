@@ -48,6 +48,12 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Searching in the editor works after the tags or the content of a music file change. Before, a search that matched such a track failed until **Reset Database**. The update repairs the search index of your library at its first start, without indexing your music again ([#434](https://github.com/mark-me/mixtape-society/issues/434))
 
+- The liner notes of a mixtape show under **Write** when you open them. The field looked empty until you clicked in it ([#457](https://github.com/mark-me/mixtape-society/issues/457))
+
+#### Sharing
+
+- QR codes have the Mixtape Society logo in the middle. It was left out of every code ([#458](https://github.com/mark-me/mixtape-society/issues/458))
+
 #### Player
 
 - The cassette view shows the title of the track when you go on with a mixtape you listened to before. It showed "Mixtape" until the next track

@@ -1,10 +1,12 @@
 """A QR code opens the link the owner chose: the share link, or the gift with its names and note."""
 
+import io
 import json
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from PIL import Image
 
 import routes.qr_blueprint as qr_blueprint
 
@@ -118,3 +120,28 @@ def test_a_size_that_is_no_number_gives_the_default_size(owner, mixtape, sizes, 
 def test_a_size_out_of_range_is_kept_within_it(owner, mixtape, sizes, route, largest, size, expected):
     assert owner.get(route, query_string={"size": size}).status_code == 200
     assert sizes == [expected or largest]
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_a_qr_code_has_the_logo_in_the_middle(owner, mixtape, route, capsys):
+    response = owner.get(route)
+
+    code = Image.open(io.BytesIO(response.data)).convert("RGB")
+    # The code is the square at the bottom, above 40 pixels of padding in the download
+    bottom = code.height - (0 if route.endswith(".png") else 40)
+    middle = (code.width // 2, bottom - code.width // 2)
+    around = code.crop((middle[0] - 40, middle[1] - 25, middle[0] + 40, middle[1] + 25))
+    # The code itself is navy blue on white; the grey of the cassette is in the logo alone
+    greys = sum(
+        count
+        for count, (r, g, b) in around.getcolors(around.width * around.height)
+        if max(r, g, b) - min(r, g, b) < 8 and 60 < r < 180
+    )
+    assert greys > around.width * around.height * 0.2
+    assert "Failed" not in capsys.readouterr().out
+
+
+def test_a_qr_code_can_do_without_the_logo(owner, mixtape):
+    with_logo = owner.get(f"/qr/{SLUG}.png").data
+
+    assert owner.get(f"/qr/{SLUG}.png", query_string={"logo": "false"}).data != with_logo

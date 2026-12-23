@@ -70,7 +70,7 @@ The 404 and 500 are Flask's error pages (`abort`), not JSON.
 
 ## 🖼️ Logo and cover
 
-- The logo is `static/images/logo.svg`, or `static/images/logo.png` when there is no SVG. Without either, the code has no logo.
+- The logo is `static/images/logo-qr.png`, a PNG because Pillow, which draws it, can't open an SVG. The rings in its reels are grey, not white as in `logo.png`: white rings look like the corner marks of a QR code, and some scanners then don't read the code. Without the file, the code has no logo.
 - The cover is the mixtape's own cover file in `COVER_DIR` (`DATA_ROOT/mixtapes/covers`). A mixtape without a cover, or with a missing file, gets a download without the cover.
 
 ## 🔌 API
