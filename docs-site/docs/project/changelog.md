@@ -22,6 +22,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The docs' addresses end in a folder now, such as `user/creators/editor/` instead of `user/creators/editor.html`, and the pages for developers are under `developer/`. The old addresses, in the app's help and on GitHub Pages, go to the new ones
 
+- **My Mixtapes** loads faster: it shows each cover from a small version made for it, rather than the full cover ([#382](https://github.com/mark-me/mixtape-society/issues/382))
+
 ### 🩹 Fixed
 
 #### Editor & search

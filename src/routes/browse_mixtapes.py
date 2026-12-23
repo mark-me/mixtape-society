@@ -6,6 +6,7 @@ from tempfile import SpooledTemporaryFile
 from flask import (
     Blueprint,
     Response,
+    abort,
     current_app,
     flash,
     get_flashed_messages,
@@ -25,6 +26,7 @@ from common.logging import Logger, NullLogger
 from mixtape_manager import MixtapeManager
 from mixtape_manager.portability import BackupError, restore_backup, write_backup
 from mixtape_manager.sharing import TERMS, share_state
+from mixtape_manager.small_covers import SIZES as COVER_SIZES
 from preferences import PreferencesManager
 from security import allow_upload, upload_too_large
 from utils import get_version
@@ -152,6 +154,7 @@ def create_browser_blueprint(
         restored = get_flashed_messages(category_filter=["restore"])
         return render_template("browse_mixtapes.html", 
                              mixtapes=mixtapes,
+                             cover_sizes=COVER_SIZES,
                              sort_by=sort_by,
                              sort_order=sort_order,
                              search_query=search_query,
@@ -259,6 +262,27 @@ def create_browser_blueprint(
             logger.warning("The library could not be asked whether the restored tracks are in it")
             return None
         return exists
+
+    @browser.route("/covers/<int:size>/<name>.jpg")
+    @require_auth
+    def small_cover(size: int, name: str) -> Response:
+        """
+        Serves a mixtape's cover at a smaller size, for the tiles on this page.
+
+        The browser asks each time whether it changed (no max-age), so another cover shows at once.
+
+        Args:
+            size: One of the sizes in mixtape_manager.small_covers.
+            name: The cover's file name without its extension.
+
+        Returns:
+            Response: The smaller cover, or the cover itself if that can't be made; 404 for
+            another size or a cover that isn't there.
+        """
+        cover = mixtape_manager.small_cover(name, size) if size in COVER_SIZES else None
+        if cover is None:
+            abort(404)
+        return send_from_directory(cover.parent, cover.name)
 
     @browser.route("/files/<path:filename>")
     @require_auth

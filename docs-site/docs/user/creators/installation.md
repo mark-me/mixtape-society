@@ -150,10 +150,11 @@ collection-data/
 │   └── covers/          # the covers of the mixtapes
 └── cache/
     ├── audio/           # tracks converted for streaming
-    └── covers/          # album covers in the sizes the app shows
+    ├── covers/          # album covers in the sizes the app shows
+    └── mixtape-covers/  # small versions of the mixtape covers
 ```
 
-Only `mixtapes/` holds work of your own. The rest the app makes again from your music when it is gone. `cache/audio/` grows with every track converted, and has no limit: you can empty it while the app is stopped.
+Only `mixtapes/` holds work of your own. The rest the app makes again when it is gone. `cache/audio/` grows with every track converted, and has no limit: you can empty it while the app is stopped.
 
 To back up your mixtapes, use **Download backup** on **My Mixtapes**: see [Backup & Export](backup.md). Copying the whole data folder works too.
 

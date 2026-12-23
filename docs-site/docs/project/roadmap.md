@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 🖼️ v1.1.0 · Browsing & housekeeping {#v110}
 
-- Smaller covers on the browse page, made by size as the cover cache already does for album covers · [Design](features/browse-covers.md) · [#382](https://github.com/mark-me/mixtape-society/issues/382)
+- ✅ Smaller covers on the browse page, made by size as the cover cache already does for album covers · [Design](features/browse-covers.md) · [#382](https://github.com/mark-me/mixtape-society/issues/382)
 - A "random mixtape" button on the browse page · [Design](features/random-mixtape.md) · [#383](https://github.com/mark-me/mixtape-society/issues/383)
 - A mixtape of the most recently added tracks, kept up to date · [Design](features/recently-added.md) · [#384](https://github.com/mark-me/mixtape-society/issues/384)
 - Clean up the audio cache by size or by last use (LRU), next to emptying it by hand · [Design](features/audio-cache-limit.md) · [#385](https://github.com/mark-me/mixtape-society/issues/385)
