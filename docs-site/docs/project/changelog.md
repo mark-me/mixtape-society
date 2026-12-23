@@ -16,6 +16,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - **Random** on **My Mixtapes** opens the player of a mixtape picked at random, from all of them or from the ones your search shows ([#383](https://github.com/mark-me/mixtape-society/issues/383))
 
+- The editor lists the tracks added to your library most recently, until you search. Play them or add them to the mixtape from there ([#384](https://github.com/mark-me/mixtape-society/issues/384))
+
 ### 🔄 Changed
 
 - The image `latest` is now the newest release, not the newest code on `master`, so `docker compose pull` gives you only releases. Each release also gets the tags `1` and `1.0`: with `:1` you get every 1.x release but never a 2.0, which may need update notes. The image `master` is no longer made

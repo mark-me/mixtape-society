@@ -20,8 +20,11 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 - ✅ Smaller covers on the browse page, made by size as the cover cache already does for album covers · [Design](features/browse-covers.md) · [#382](https://github.com/mark-me/mixtape-society/issues/382)
 - ✅ A "random mixtape" button on the browse page · [Design](features/random-mixtape.md) · [#383](https://github.com/mark-me/mixtape-society/issues/383)
-- A mixtape of the most recently added tracks, kept up to date · [Design](features/recently-added.md) · [#384](https://github.com/mark-me/mixtape-society/issues/384)
+- ✅ The most recently added tracks, listed in the editor to choose from · [Design](features/recently-added.md) · [#384](https://github.com/mark-me/mixtape-society/issues/384)
 - Clean up the audio cache by size or by last use (LRU), next to emptying it by hand · [Design](features/audio-cache-limit.md) · [#385](https://github.com/mark-me/mixtape-society/issues/385)
+- A note per track: why this song is on the tape, shown while it plays · [Design](features/track-notes.md) · [#443](https://github.com/mark-me/mixtape-society/issues/443)
+- Background information on the artist, album or track in the liner notes · [Design](features/background-info.md) · [#444](https://github.com/mark-me/mixtape-society/issues/444)
+- Copy a mixtape, to make a variant of it, or to share it with new people under a link of its own · [Design](features/copy-mixtape.md) · [#445](https://github.com/mark-me/mixtape-society/issues/445)
 
 The fix for this [known issue](known-issues.md), which starts with a test on a real Chromecast:
 

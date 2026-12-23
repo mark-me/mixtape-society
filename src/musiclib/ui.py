@@ -351,6 +351,17 @@ class MusicCollectionUI(MusicCollection):
             ],
         }
 
+    def recently_added_results(self, limit: int = 50) -> list[dict]:
+        """The tracks added most recently, newest first, in the shape of the search's track results.
+
+        Args:
+            limit: The largest number of tracks.
+
+        Returns:
+            list[dict]: Track results with nothing marked, and the names escaped as in a search.
+        """
+        return [self._process_track_result(track, []) for track in self.recently_added(limit)]
+
     def search_highlighting(self, query: str, limit: int = 30) -> list[dict]:
         """Performs a search and returns results with highlighted matching terms for UI display.
         Groups and highlights artists, albums, and tracks based on the search query and terms.
