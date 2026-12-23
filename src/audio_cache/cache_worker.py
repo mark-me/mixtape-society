@@ -6,6 +6,7 @@ when mixtapes are created or updated, ensuring smooth playback without
 on-demand transcoding delays.
 """
 
+from collections.abc import Collection
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Callable
@@ -44,16 +45,19 @@ class CacheWorker:
         self,
         file_path: Path,
         qualities: list[QualityLevel] = None,
-    ) -> dict[QualityLevel, bool]:
+        keep: Collection[Path] = (),
+    ) -> dict[QualityLevel, bool | None]:
         """
         Cache a single audio file at specified quality levels.
 
         Args:
             file_path: Path to the audio file.
             qualities: List of quality levels to cache. Defaults to ["medium"].
+            keep: Versions that are not removed to make room for these.
 
         Returns:
-            Dictionary mapping quality levels to success status.
+            Dictionary mapping quality levels to success status; None for one that was not made
+            as the cache is full.
         """
         if qualities is None:
             qualities = ["medium"]
@@ -66,7 +70,12 @@ class CacheWorker:
                 continue
 
             try:
-                self.audio_cache.transcode_file(file_path, quality)
+                if not self.audio_cache.is_cached(file_path, quality):
+                    with self.audio_cache.room_for(file_path, quality, keep) as room:
+                        if not room:
+                            results[quality] = None
+                            continue
+                        self.audio_cache.transcode_file(file_path, quality)
                 results[quality] = True
                 self.logger.debug(f"Cached {file_path.name} at {quality} quality")
             except Exception as e:
@@ -127,6 +136,8 @@ class CacheWorker:
             return results
 
         completed = 0
+        # Versions used longest ago make room for this mixtape, but not its own
+        keep = self._versions(files_to_cache, qualities)
 
         self.logger.debug(
             f"Starting parallel cache generation for {total_files} tracks "
@@ -136,7 +147,7 @@ class CacheWorker:
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             # Submit all jobs
             future_to_path = {
-                executor.submit(self.cache_single_file, path, qualities): path
+                executor.submit(self.cache_single_file, path, qualities, keep): path
                 for path in files_to_cache
             }
 
@@ -158,14 +169,24 @@ class CacheWorker:
                 if progress_callback:
                     progress_callback(completed, total_files)
 
+        if any(None in made.values() for made in results.values()):
+            self.logger.warning("The audio cache is full: some tracks play as the original at some qualities")
+        self.audio_cache.trim()
         self.logger.debug(f"Parallel cache generation complete for {total_files} tracks")
         return results
+
+    def _versions(self, track_paths: list[Path], qualities: list[QualityLevel]) -> set[Path]:
+        """The cached versions of tracks, made already or not."""
+        return {self.audio_cache.get_cache_path(path, q) for path in track_paths for q in qualities}
 
     def regenerate_outdated_cache(
         self, track_paths: list[Path], qualities: list[QualityLevel] = None
     ) -> dict[str, dict]:
         """
-        Regenerate cached versions that are older than their source files.
+        Make the cached versions that are missing or older than their source files.
+
+        With a limit on the cache, this goes on for as long as there is room: a version of these
+        tracks is never removed for another, as each start would then make them again without end.
 
         Args:
             track_paths: List of paths to audio files.
@@ -177,6 +198,8 @@ class CacheWorker:
         if qualities is None:
             qualities = ["medium"]
 
+        # The limit may have been lowered since the last start
+        self.audio_cache.trim()
         files_to_regenerate = []
 
         for path in track_paths:
@@ -194,10 +217,15 @@ class CacheWorker:
 
         self.logger.info(f"Making {len(files_to_regenerate)} cached versions of mixtape tracks in the background")
         results = {}
+        keep = self._versions(track_paths, qualities)
 
         for path, quality in files_to_regenerate:
             try:
-                self.audio_cache.transcode_file(path, quality, overwrite=True)
+                with self.audio_cache.room_for(path, quality, keep) as room:
+                    if not room:
+                        self.logger.info("The audio cache is full: the other versions are not made ahead")
+                        break
+                    self.audio_cache.transcode_file(path, quality, overwrite=True)
                 key = f"{path}_{quality}"
                 results[key] = {"success": True}
                 self.logger.debug(f"Regenerated cache: {path.name} at {quality}")

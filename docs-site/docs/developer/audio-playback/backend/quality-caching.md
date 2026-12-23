@@ -28,7 +28,7 @@ A lossy file is never made at a higher bitrate than it has, since that would mak
 
 ## 🛠️ When versions are made {#making}
 
-When a mixtape is saved, the editor starts making the versions for its tracks in the background, at the qualities in `AUDIO_CACHE_PRECACHE_QUALITIES`: every quality but `original`, per track in the order `medium`, `cassette`, `high`, `low`. It reports its progress to the editor (see [Editor Backend API](../../mixtape-system/editor-api.md#progress)). At startup, the app makes those versions for tracks of saved mixtapes that lack one, one file at a time.
+When a mixtape is saved, the editor starts making the versions for its tracks in the background, at the qualities in `AUDIO_CACHE_PRECACHE_QUALITIES`: every quality but `original`, per track in the order `medium`, `cassette`, `high`, `low`. It reports its progress to the editor (see [Editor Backend API](../../mixtape-system/editor-api.md#progress)). At startup, the app makes those versions for tracks of saved mixtapes that lack one, one file at a time. A [limit on the cache](server-cache-system.md#limit) can keep some from being made.
 
 ## 🔊 Even volume {#even-volume}
 
@@ -44,8 +44,8 @@ Both need a login.
 
 | Route | What it does |
 | --- | --- |
-| `GET /play/admin/cache/stats` | The cache's size in bytes and MB, and its number of MP3 files |
-| `POST /play/admin/cache/clear` | Removes cached files, or with `?older_than_days=` only older ones, and says how many |
+| `GET /play/admin/cache/stats` | The cache's size in bytes and MB, its limit in bytes (`null` without one), and its number of MP3 files |
+| `POST /play/admin/cache/clear` | Removes cached files, or with `?older_than_days=` only older ones, and says how many; one sent in the last hour stays |
 
 ## 🧪 Tests {#tests}
 

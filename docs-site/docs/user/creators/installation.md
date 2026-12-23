@@ -102,6 +102,7 @@ Set these under `environment` in `docker-compose.yml`.
 | `APP_ENV` | `development` | Set it to `production`. Otherwise the app uses its settings for development, with `dev-password` as the password when `PASSWORD` is missing. |
 | `MUSIC_ROOT` | `/music` | Where the music library is inside the container. |
 | `DATA_ROOT` | `/app/collection-data` | Where the app keeps its data inside the container. |
+| `AUDIO_CACHE_MAX_GB` | no limit | The largest size of the [audio cache](collection-management.md#audio-cache), in gigabytes, such as `20`. |
 | `LOG_LEVEL` | `INFO` | How much goes to the log: `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
 | `SESSION_COOKIE_SECURE` | off | Set to `1` when the app is only reached over HTTPS, so the login cookie is never sent without it. |
 | `TRUSTED_PROXIES` | `0` | The number of reverse proxies in front of the app. See [below](#reverse-proxy). |
@@ -154,7 +155,7 @@ collection-data/
     └── mixtape-covers/  # small versions of the mixtape covers
 ```
 
-Only `mixtapes/` holds work of your own. The rest the app makes again when it is gone. `cache/audio/` grows with every track converted, and has no limit: you can empty it while the app is stopped.
+Only `mixtapes/` holds work of your own. The rest the app makes again when it is gone. `cache/audio/` grows with every track converted: you can limit its size, or empty it (see [The audio cache](collection-management.md#audio-cache)).
 
 To back up your mixtapes, use **Download backup** on **My Mixtapes**: see [Backup & Export](backup.md). Copying the whole data folder works too.
 

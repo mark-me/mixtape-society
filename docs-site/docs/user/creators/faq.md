@@ -36,7 +36,7 @@ Yes. Give each its own container name, port, data folder and password. Each has 
 
 ### The audio cache is large. Can I empty it?
 
-Yes, while the app is stopped: empty `cache/audio/` in the data folder. When it starts again, the app converts the tracks of your mixtapes again in the background, one at a time; until a track is converted, listeners get the original file. See [What is in the data folder](installation.md#data).
+Yes: click **Collection** in the top bar, then **Empty** next to **Audio Cache**. You can also set a limit to its size. Until a track is converted again, listeners get the original file. See [The audio cache](collection-management.md#audio-cache).
 
 ## 🎵 Music library
 

@@ -41,7 +41,7 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.1.0 | [Smaller covers on My Mixtapes](browse-covers.md) | Done | [#382](https://github.com/mark-me/mixtape-society/issues/382) |
 | v1.1.0 | [A random mixtape](random-mixtape.md) | Done | [#383](https://github.com/mark-me/mixtape-society/issues/383) |
 | v1.1.0 | [The most recently added tracks](recently-added.md) | Done | [#384](https://github.com/mark-me/mixtape-society/issues/384) |
-| v1.1.0 | [An audio cache that stays in bounds](audio-cache-limit.md) | Planned | [#385](https://github.com/mark-me/mixtape-society/issues/385) |
+| v1.1.0 | [An audio cache that stays in bounds](audio-cache-limit.md) | Done | [#385](https://github.com/mark-me/mixtape-society/issues/385) |
 | v1.1.0 | [A note per track](track-notes.md) | Planned | [#443](https://github.com/mark-me/mixtape-society/issues/443) |
 | v1.1.0 | [Background in the liner notes](background-info.md) | Planned | [#444](https://github.com/mark-me/mixtape-society/issues/444) |
 | v1.1.0 | [Copy a mixtape](copy-mixtape.md) | Planned | [#445](https://github.com/mark-me/mixtape-society/issues/445) |

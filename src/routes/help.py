@@ -26,6 +26,7 @@ HELP_TOPICS: dict[str, tuple[str, str | None]] = {
     "share.embed": ("user/creators/sharing", "embed"),
     "collection.statistics": ("user/creators/collection-management", "statistics"),
     "collection.resync": ("user/creators/collection-management", "resync"),
+    "collection.audio-cache": ("user/creators/collection-management", "audio-cache"),
     "indexing": ("user/creators/collection-management", "indexing"),
     "player": ("user/recipients/player", None),
     "player.quality": ("user/recipients/player", "quality"),
