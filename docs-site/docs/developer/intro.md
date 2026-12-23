@@ -70,6 +70,7 @@ CI (`.github/workflows/tests.yml`) runs the lint and the unit tests on every pul
 
 | Section | What it covers |
 | ------- | -------------- |
+| [Data Model](data-model.md) | What the app stores, and how mixtapes, tracks and covers refer to each other |
 | [Music Collection](music-collection/index.md) | Indexing the music folder and searching it |
 | [Mixtape Editor](mixtape-system/index.md) | Making, saving and sharing a mixtape |
 | [Playback](audio-playback/index.md) | Streaming, qualities and the player |

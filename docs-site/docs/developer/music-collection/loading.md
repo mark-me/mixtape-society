@@ -10,11 +10,7 @@ How the database of the music collection is built and kept up to date: `Collecti
 
 ## 🗄️ The database {#database}
 
-The database is `collection.db` in `DATA_ROOT`, in SQLite's WAL mode. It has three tables:
-
-- `tracks`: one row per audio file, keyed by its path relative to the music folder, with filename, artist, album, title, album artist, track and disc number, genre, year, duration and the file's time of change (`mtime`).
-- `tracks_fts`: an FTS5 table over `tracks` (tokenizer `unicode61` without diacritics), kept in step by the triggers `tracks_ai`, `tracks_ad` and `tracks_au`.
-- `meta`: the flag `initial_indexing_done`, set once a first rebuild has finished.
+The database is `collection.db` in `DATA_ROOT`, in SQLite's WAL mode. Its tables `tracks`, `tracks_fts` and `meta` are described on [Data Model](../data-model.md#library). The triggers `tracks_ai`, `tracks_ad` and `tracks_au` carry each change to `tracks` over to `tracks_fts`.
 
 The files read are those with the extensions in `SUPPORTED_EXTS`: `.mp3`, `.flac`, `.ogg`, `.oga`, `.m4a`, `.mp4`, `.wav` and `.wma`. Their tags are read with TinyTag. A file that can't be opened, such as one the app may not read, is left out with a warning in the log, and its row is deleted if it was indexed before; a file that opens but whose tags can't be read is kept. A track without an artist gets its album artist, a track without a title its file name, and what is still missing becomes `Unknown`. A database that SQLite finds malformed when it opens is deleted and made again. So is one of another layout: `SCHEMA_VERSION` in `_extractor.py` is kept in the database's `PRAGMA user_version`, and a database with another number is deleted when the app opens it, so the startup job indexes the music folder from scratch. A database from before the number was kept has 0, which counts as version 1. Raise `SCHEMA_VERSION` with any change to the tables, indexes or triggers: an update then needs no **Reset Database** (see [What Stays Stable](../stability.md#not-stable)).
 
@@ -36,6 +32,10 @@ While a job runs, `indexing_status.json` in `DATA_ROOT` holds `status` (`rebuild
 `start_monitoring()` watches the music folder with watchdog for files created, changed, deleted and moved; folders themselves are ignored, and a renamed folder comes in as a move of each file in it. `EnhancedWatcher` waits until a file has had no changes for two seconds (`DEBOUNCE_DELAY`), then queues the last action for it: a move is a delete of the old path and an index of the new one.
 
 When the kernel's inotify queue overflows, events are lost. watchdog drops that signal, so `_watcher.py` hooks into where it reads the raw events. A resync follows once there has been no overflow for 30 seconds, or later if a job is running.
+
+## ⚠️ Known gaps {#gaps}
+
+- A file that is indexed again, after its tags or content changed, leaves its old entry in `tracks_fts`: `_index_file()` writes with `INSERT OR REPLACE`, which doesn't fire the delete trigger. A search that finds the old entry fails. **Reset Database** clears it ([#434](https://github.com/mark-me/mixtape-society/issues/434)).
 
 ## 🧪 Tests {#tests}
 

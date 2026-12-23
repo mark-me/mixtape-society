@@ -27,6 +27,10 @@ The fix for this [known issue](known-issues.md), which starts with a test on a r
 
 - Every track plays on a Chromecast, whatever its format, also before its Medium version is made · [#386](https://github.com/mark-me/mixtape-society/issues/386)
 
+The fix for this [known issue](known-issues.md#collection):
+
+- Searching in the editor keeps working after the tags or the content of a file change · [#434](https://github.com/mark-me/mixtape-society/issues/434)
+
 ## 💡 Ideas
 
 Ideas not planned in a release yet, such as a J-card to print with a gift, are on the [ideas](ideas/ideas.md) page.
