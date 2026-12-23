@@ -31,6 +31,8 @@ Searching works in two ways (`search.js`):
 - **By title**, as the owner types: the page hides the cards whose title doesn't contain the text, without asking the server.
 - **In the tracks**: the **Tracks** button (`#deepSearchBtn`) reloads the page with `search=<text>&deep=true`, and `browse()` keeps only the mixtapes with the text in their title, liner notes, or a track's title, artist or album. Both ignore case.
 
+**Random** (`randomMixtape.js`) picks from the cards that show, so both ways of searching limit it, and opens the link of that card's play button. It keeps the last pick in the browser's `localStorage`, to pick another one next time.
+
 `browse()` also adds each mixtape's share state for the badge on its card.
 
 ## 💾 Backup and restore {#backup}
@@ -41,6 +43,7 @@ Searching works in two ways (`search.js`):
 
 - `tests/test_backup.py`: writing and restoring backups, the routes needing a login, and the outcome shown after a restore.
 - `tests/test_sharing.py`: the sharing route.
+- `tests/browser/test_random_mixtape.py`: **Random** never picks the same one twice in a row, and follows the search.
 - `tests/test_small_covers.py`: the smaller covers, and that the list loads them.
 - `tests/test_routes.py`: the owner's pages ask for a login.
 

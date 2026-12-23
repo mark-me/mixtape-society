@@ -22,6 +22,11 @@
                     <li class="px-3 py-1 small">{{ help_button('backup', 'Help with backups', text='About backups') }}</li>
                 </ul>
             </div>
+            {% if mixtapes %}
+            <button class="btn btn-outline-secondary btn-sm btn-md-lg" type="button" id="randomBtn" title="Play a random mixtape" aria-label="Random: play a random mixtape">
+                <i class="bi bi-shuffle"></i> <span class="d-none d-sm-inline">Random</span>
+            </button>
+            {% endif %}
             <a class="btn btn-success btn-sm btn-md-lg shadow" href="{{ url_for('editor.new_mixtape') }}">
                 <i class="bi bi-plus-circle-fill"></i> <span class="d-none d-sm-inline">New</span>
             </a>

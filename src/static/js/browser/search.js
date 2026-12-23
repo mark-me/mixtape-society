@@ -67,6 +67,10 @@ export function initSearch() {
      * Update empty state message based on search results
      */
     const updateEmptyState = (count, isSearching, query = '') => {
+        // Random picks from the mixtapes that show
+        const randomBtn = document.getElementById('randomBtn');
+        if (randomBtn) randomBtn.disabled = count === 0;
+
         let emptyState = document.querySelector('.no-mixtapes');
 
         // Create empty state if it doesn't exist, in the container that holds the mixtapes

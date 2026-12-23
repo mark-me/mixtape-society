@@ -33,3 +33,7 @@ For you, the owner: you run Mixtape Society on your own server, make mixtapes fr
 4. Search your library and add tracks. See [The Mixtape Editor](editor.md).
 5. Give the mixtape a title and click **Save**.
 6. Click **Share**, then **Copy Link**, and send the link. See [Sharing Mixtapes](sharing.md).
+
+## 🎲 Play one at random {#random}
+
+**Random** on **My Mixtapes** opens the player of a mixtape picked for you, also one that isn't shared. It never picks the same one twice in a row. To pick from fewer mixtapes, search first: **Random** picks from the ones that show.
