@@ -1,6 +1,7 @@
 // static/js/editor/editorNotes.js
 import { playlist } from "./playlist.js";
 import { renderLinerNotes } from "../common/linerNotes.js";
+import { canLookUp, openBackgroundInfo } from "./backgroundInfo.js";
 
 const { EasyMDE } = window;
 
@@ -69,6 +70,8 @@ export function initEditorNotes(preloadNotes = null) {
             "|",
             tool("link", EasyMDE.drawLink, "link-45deg", "Create Link"),
             tool("image", EasyMDE.drawImage, "image", "Insert Image"),
+            // Only when the owner turned it on in the settings
+            ...(canLookUp() ? [tool("background", openBackgroundInfo, "wikipedia", "Background from Wikipedia")] : []),
             "|",
             tool("preview", EasyMDE.togglePreview, "eye", "Toggle Preview", true),
             tool("side-by-side", EasyMDE.toggleSideBySide, "layout-split", "Toggle Side by Side", true),

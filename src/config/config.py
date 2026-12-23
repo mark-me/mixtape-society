@@ -1,6 +1,7 @@
 # src/config/config.py
 from pathlib import Path
 import os
+import re
 from dotenv import load_dotenv
 
 # Load .env from project root only in development (not in Docker)
@@ -32,6 +33,15 @@ def _gigabytes(name: str) -> int | None:
     if not 0 <= size < float("inf"):
         raise ValueError(f"{name} is a number of gigabytes, such as 20, not {value!r}")
     return int(size * 1024**3) or None
+
+
+def _wikipedia_language() -> str | None:
+    """The language of the Wikipedia the editor may look things up in, or None when it is off."""
+    value = os.getenv("WIKIPEDIA_LANGUAGE", "").strip().lower()
+    # It becomes part of the address: nothing but a language code
+    if value and not re.fullmatch(r"[a-z]{2,12}(-[a-z]{2,12}){0,3}", value):
+        raise ValueError(f"WIKIPEDIA_LANGUAGE is a language code, such as en or nl, not {value!r}")
+    return value or None
 
 
 class BaseConfig:
@@ -83,6 +93,9 @@ class BaseConfig:
 
     # The built user guide (docs-site/build_help.py), served as the help under /help/
     HELP_DIR = Path(os.getenv("HELP_DIR", BASE_DIR.parent / "help"))
+
+    # The language of Wikipedia for background in the liner notes, or None: nothing is looked up
+    WIKIPEDIA_LANGUAGE = _wikipedia_language()
 
     # Audio caching settings
     # The largest size of the audio cache in bytes, or None for no limit

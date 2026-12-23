@@ -67,6 +67,10 @@ def test_a_reference_past_the_last_track_stays_as_written():
     assert _render("#4") == "#4"
 
 
+def test_a_backslash_keeps_a_reference_as_written():
+    assert _render(r"Their \#1 hit, \#1-2 and #1") == r"Their \#1 hit, \#1-2 and **1. Feel It — Sam Cooke**"
+
+
 def test_without_tracks_the_text_stays_as_written():
     assert _render("Listen to #1", tracks=[]) == "Listen to #1"
 

@@ -103,6 +103,7 @@ Set these under `environment` in `docker-compose.yml`.
 | `MUSIC_ROOT` | `/music` | Where the music library is inside the container. |
 | `DATA_ROOT` | `/app/collection-data` | Where the app keeps its data inside the container. |
 | `AUDIO_CACHE_MAX_GB` | no limit | The largest size of the [audio cache](collection-management.md#audio-cache), in gigabytes, such as `20`. |
+| `WIKIPEDIA_LANGUAGE` | off | The language of Wikipedia, such as `en` or `nl`. Turns on [background from Wikipedia](editor.md#background) in the editor. |
 | `LOG_LEVEL` | `INFO` | How much goes to the log: `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
 | `SESSION_COOKIE_SECURE` | off | Set to `1` when the app is only reached over HTTPS, so the login cookie is never sent without it. |
 | `TRUSTED_PROXIES` | `0` | The number of reverse proxies in front of the app. See [below](#reverse-proxy). |
