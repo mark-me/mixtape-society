@@ -13,6 +13,12 @@ Problems found in the app that are not fixed yet. Each one will be fixed or, whe
 - **Decision** marks an issue where the fix depends on a choice the owner of the project makes first. Some of these may turn out to be meant as they are.
 - **More** links to the developer page that names the issue under its known gaps, where there is one.
 
+## 🎵 Music collection {#collection}
+
+| Issue | Risk | Impact | More |
+| ----- | ---- | ------ | ---- |
+| When the tags or the content of a file in the library change, the search index keeps an entry for the old version. | High | The owner's search in the editor fails for words of that track, until **Reset Database**. | [Loading & Indexing](../developer/music-collection/loading.md#gaps), [#434](https://github.com/mark-me/mixtape-society/issues/434) |
+
 ## 📺 Casting and Android {#casting}
 
 | Issue | Risk | Impact | More |
