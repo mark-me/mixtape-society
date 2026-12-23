@@ -12,11 +12,8 @@ Things I'm considering or that have been suggested, and not planned in a release
 
 - **Side A and side B**: split a mixtape into two sides, with a moment to turn the tape over in the cassette view
 - **Tape length as a limit**: pick a C60 or a C90, and the editor shows how many minutes are left on the tape. A limit on purpose, as the order of the tracks is
-- **A note per track**: why this song is on the tape, shown while it plays
-- **Background information** on the artist, album or track in the liner notes
 - **A spoken introduction**: a short recording by the maker before the first track, as on a tape made at home
 - **A hidden bonus track** that shows up after the last one, next to the setting that shows the track list only at the end
-- **Copy a mixtape**, to make a variant of it, or to share it with new people under a link of its own
 
 ## 🖨️ Something to hold
 
