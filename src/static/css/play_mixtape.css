@@ -341,12 +341,12 @@ h4.text-white {
 }
 
 /* Active (now playing) track - better color */
-.track-item.active-track {
+.track-item.active {
     background: var(--color-track-bg-subtle) !important;
     color: var(--color-track-text-emphasis) !important;
 }
 
-.track-item.active-track .opacity-75 {
+.track-item.active .opacity-75 {
     opacity: 0.9 !important;
     color: var(--bs-secondary-color) !important;
 }

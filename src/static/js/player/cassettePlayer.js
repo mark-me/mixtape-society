@@ -504,10 +504,10 @@ export function initCassettePlayer() {
     /**
      * Update cassette display with current track info
      */
-    const updateCassetteInfo = (title, artist, album, trackNum, totalTracks) => {
+    const updateCassetteInfo = (title, artistAlbum, trackNum, totalTracks) => {
         document.getElementById('cassette-title').textContent = title || 'Mixtape';
         document.getElementById('cassette-track-info').textContent =
-            `${artist}${album ? ' • ' + album : ''} • Track ${trackNum} / ${totalTracks}`;
+            `${artistAlbum} • Track ${trackNum} / ${totalTracks}`;
 
         // Determine side (A or B)
         const side = trackNum <= Math.ceil(totalTracks / 2) ? 'A' : 'B';
@@ -802,14 +802,12 @@ export function initCassettePlayer() {
             const artistAlbum = document.getElementById('bottom-now-artist-album')?.textContent;
 
             if (title && title !== '–') {
-                const [artist, album] = artistAlbum?.split(' • ') || ['', ''];
                 const trackItems = document.querySelectorAll('.track-item');
-                const activeIndex = Array.from(trackItems).findIndex(t => t.classList.contains('active-track'));
+                const activeIndex = Array.from(trackItems).findIndex(t => t.classList.contains('active'));
 
                 updateCassetteInfo(
                     title,
-                    artist,
-                    album,
+                    artistAlbum || '',
                     activeIndex + 1,
                     trackItems.length
                 );

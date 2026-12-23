@@ -1,9 +1,10 @@
-"""Cassette mode fills the screen on a touch screen only, not in a narrow window on a computer."""
+"""Cassette mode fills the screen on a touch screen only, and its tape says what plays."""
 
 import os
 
 import pytest
 from conftest import SLUG, open_player
+from playwright.sync_api import expect
 
 
 def _switch_to_cassette(page):
@@ -36,3 +37,20 @@ def test_a_touch_screen_counts_as_one_however_wide(browser, app_url):
         page.wait_for_function("() => document.fullscreenElement !== null", timeout=3000)
     finally:
         context.close()
+
+
+def test_the_tape_shows_which_track_plays_and_its_side(page, app_url):
+    open_player(page, f"{app_url}/play/share/{SLUG}")
+    _switch_to_cassette(page)
+    track = page.locator("#cassette-track-info").first
+    side = page.locator("#cassette-side").first
+
+    page.click("#cassette-play")
+    expect(track).to_have_text("Tester – Browser Album • Track 1 / 3")
+    expect(side).to_have_text("Side A")
+
+    page.click("#cassette-forward")
+    expect(track).to_contain_text("Track 2 / 3")
+    page.click("#cassette-forward")
+    expect(track).to_contain_text("Track 3 / 3")
+    expect(side).to_have_text("Side B")
