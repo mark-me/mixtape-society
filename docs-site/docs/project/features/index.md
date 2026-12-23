@@ -39,6 +39,6 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.0.0 | [A mixtape on another website](embed.md) | Released | [#380](https://github.com/mark-me/mixtape-society/issues/380) |
 | v1.0.0 | [What stays stable](stability-promise.md) | Released | [#381](https://github.com/mark-me/mixtape-society/issues/381) |
 | v1.1.0 | [Smaller covers on My Mixtapes](browse-covers.md) | Done | [#382](https://github.com/mark-me/mixtape-society/issues/382) |
-| v1.1.0 | [A random mixtape](random-mixtape.md) | Planned | [#383](https://github.com/mark-me/mixtape-society/issues/383) |
+| v1.1.0 | [A random mixtape](random-mixtape.md) | Done | [#383](https://github.com/mark-me/mixtape-society/issues/383) |
 | v1.1.0 | [The most recently added tracks](recently-added.md) | Planned | [#384](https://github.com/mark-me/mixtape-society/issues/384) |
 | v1.1.0 | [An audio cache that stays in bounds](audio-cache-limit.md) | Planned | [#385](https://github.com/mark-me/mixtape-society/issues/385) |

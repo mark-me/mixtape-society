@@ -6,7 +6,7 @@ icon: lucide/shuffle
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Planned | [#383](https://github.com/mark-me/mixtape-society/issues/383) | |
+| [v1.1.0](../roadmap.md#v110) | Done | [#383](https://github.com/mark-me/mixtape-society/issues/383) | |
 
 ## Why
 
@@ -19,20 +19,16 @@ A **Random** button on **My Mixtapes** that opens the player of a mixtape picked
 ## Rules
 
 - **For the owner.** My Mixtapes is the owner's page; the button is there.
-- **From all mixtapes**, also the ones that are not shared: the owner can play those.
-- **Not the same one twice in a row**, when there are two or more.
-- **Without mixtapes**, the button doesn't show.
+- **From the mixtapes that show**: all of them, or the ones the search on My Mixtapes found. Also the ones that are not shared, as the owner can play those.
+- **Not the same one twice in a row**, when two or more show. The browser remembers the last pick.
+- **Without mixtapes**, the button doesn't show. When the search finds none, it can't be clicked.
 
 ## Not included
 
 - A random mixtape for listeners. They can't see a list of mixtapes, and a random pick would show them mixtapes given to someone else.
 
-## Open questions
-
-- Whether the pick is limited to the mixtapes that the search on My Mixtapes shows at that moment.
-
 ## Done when
 
-- [ ] **Random** on My Mixtapes opens the player of a mixtape picked at random
-- [ ] It doesn't pick the same one twice in a row, and doesn't show without mixtapes
-- [ ] The guide mentions it, and a test checks it
+- [x] **Random** on My Mixtapes opens the player of a mixtape picked at random
+- [x] It doesn't pick the same one twice in a row, and doesn't show without mixtapes
+- [x] The guide mentions it, and a test checks it

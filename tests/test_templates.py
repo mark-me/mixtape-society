@@ -370,6 +370,14 @@ def test_my_mixtapes_shows_the_default_cover_for_a_mixtape_without_one(owner, mi
     assert 'src="/static/images/default_cover.jpg" class="mixtape-cover"' in page
 
 
+def test_random_shows_only_when_there_are_mixtapes(owner, mixtape, monkeypatch):
+    monkeypatch.setattr(MixtapeManager, "list_all", lambda self: [mixtape])
+    assert 'id="randomBtn"' in owner.get("/mixtapes/").get_data(as_text=True)
+
+    monkeypatch.setattr(MixtapeManager, "list_all", lambda self: [])
+    assert 'id="randomBtn"' not in owner.get("/mixtapes/").get_data(as_text=True)
+
+
 GIFTS = ["gift-playful.html", "gift-elegant.html"]
 
 
