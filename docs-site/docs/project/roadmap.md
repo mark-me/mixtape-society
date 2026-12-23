@@ -14,7 +14,7 @@ No accounts, no streaming services, no social features, nothing that tracks list
 
 ## 🗓️ Planned releases
 
-Each release has a theme. The order can change, and a feature may move to another release when that makes sense; what is released is in the [changelog](changelog.md). ✅ marks what is on `master` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mixtape Society project](https://github.com/users/mark-me/projects/3) shows where each one stands, together with the [known issues](known-issues.md). A known issue that is not in a release below is not planned yet.
+Each release has a theme. The order can change, and a feature may move to another release when that makes sense; what is released is in the [changelog](changelog.md). ✅ marks what is on `master` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mixtape Society project](https://github.com/users/mark-me/projects/3) shows where each one stands, together with the [known issues](known-issues.md). A known issue without a release is under [Not planned yet](#not-planned).
 
 ### 🖼️ v1.1.0 · Browsing & housekeeping {#v110}
 
@@ -35,6 +35,14 @@ The fixes for problems found after v1.0.0:
 - ✅ Searching in the editor keeps working after the tags or the content of a file change · [#434](https://github.com/mark-me/mixtape-society/issues/434)
 - ✅ The cassette view shows which track plays, and side B · [#448](https://github.com/mark-me/mixtape-society/issues/448)
 - ✅ A mixtape titled "Search" or "Preferences" can be changed after its first save · [#449](https://github.com/mark-me/mixtape-society/issues/449)
+- The liner notes of a mixtape show in the editor when you open them · [#457](https://github.com/mark-me/mixtape-society/issues/457)
+- QR codes have the logo in the middle · [#458](https://github.com/mark-me/mixtape-society/issues/458)
+
+### 📌 Not planned yet {#not-planned}
+
+The [known issues](known-issues.md) without a release:
+
+- A Pillow version that does not crash on a crafted image; waits for a Pillow release with the fix · [#438](https://github.com/mark-me/mixtape-society/issues/438)
 
 ## 💡 Ideas
 
