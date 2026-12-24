@@ -6,7 +6,7 @@ icon: lucide/shuffle
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#383](https://github.com/mark-me/mixtape-society/issues/383) | |
+| [v1.1.0](../changelog.md#v110) | Released: [#442](https://github.com/mark-me/mixtape-society/pull/442) | [#383](https://github.com/mark-me/mixtape-society/issues/383) | |
 
 ## Why
 

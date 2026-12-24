@@ -6,7 +6,7 @@ icon: lucide/image-down
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#382](https://github.com/mark-me/mixtape-society/issues/382) | [Cover art](../../developer/media-assets/cover-art/index.md) |
+| [v1.1.0](../changelog.md#v110) | Released: [#441](https://github.com/mark-me/mixtape-society/pull/441) | [#382](https://github.com/mark-me/mixtape-society/issues/382) | [Cover art](../../developer/media-assets/cover-art/index.md) |
 
 ## Why
 

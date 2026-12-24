@@ -38,10 +38,10 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.0.0 | [The phone's share menu](web-share.md) | Released | [#379](https://github.com/mark-me/mixtape-society/issues/379) |
 | v1.0.0 | [A mixtape on another website](embed.md) | Released | [#380](https://github.com/mark-me/mixtape-society/issues/380) |
 | v1.0.0 | [What stays stable](stability-promise.md) | Released | [#381](https://github.com/mark-me/mixtape-society/issues/381) |
-| v1.1.0 | [Smaller covers on My Mixtapes](browse-covers.md) | Done | [#382](https://github.com/mark-me/mixtape-society/issues/382) |
-| v1.1.0 | [A random mixtape](random-mixtape.md) | Done | [#383](https://github.com/mark-me/mixtape-society/issues/383) |
-| v1.1.0 | [The most recently added tracks](recently-added.md) | Done | [#384](https://github.com/mark-me/mixtape-society/issues/384) |
-| v1.1.0 | [An audio cache that stays in bounds](audio-cache-limit.md) | Done | [#385](https://github.com/mark-me/mixtape-society/issues/385) |
-| v1.1.0 | [A note per track](track-notes.md) | Done | [#443](https://github.com/mark-me/mixtape-society/issues/443) |
-| v1.1.0 | [Background in the liner notes](background-info.md) | Done | [#444](https://github.com/mark-me/mixtape-society/issues/444) |
-| v1.1.0 | [Copy a mixtape](copy-mixtape.md) | Done | [#445](https://github.com/mark-me/mixtape-society/issues/445) |
+| v1.1.0 | [Smaller covers on My Mixtapes](browse-covers.md) | Released | [#382](https://github.com/mark-me/mixtape-society/issues/382) |
+| v1.1.0 | [A random mixtape](random-mixtape.md) | Released | [#383](https://github.com/mark-me/mixtape-society/issues/383) |
+| v1.1.0 | [The most recently added tracks](recently-added.md) | Released | [#384](https://github.com/mark-me/mixtape-society/issues/384) |
+| v1.1.0 | [An audio cache that stays in bounds](audio-cache-limit.md) | Released | [#385](https://github.com/mark-me/mixtape-society/issues/385) |
+| v1.1.0 | [A note per track](track-notes.md) | Released | [#443](https://github.com/mark-me/mixtape-society/issues/443) |
+| v1.1.0 | [Background in the liner notes](background-info.md) | Released | [#444](https://github.com/mark-me/mixtape-society/issues/444) |
+| v1.1.0 | [Copy a mixtape](copy-mixtape.md) | Released | [#445](https://github.com/mark-me/mixtape-society/issues/445) |

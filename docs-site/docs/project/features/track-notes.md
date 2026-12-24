@@ -6,7 +6,7 @@ icon: lucide/message-square-quote
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#443](https://github.com/mark-me/mixtape-society/issues/443) | [Liner notes](../../user/creators/editor.md#liner-notes) |
+| [v1.1.0](../changelog.md#v110) | Released: [#450](https://github.com/mark-me/mixtape-society/pull/450) | [#443](https://github.com/mark-me/mixtape-society/issues/443) | [Liner notes](../../user/creators/editor.md#liner-notes) |
 
 ## Why
 

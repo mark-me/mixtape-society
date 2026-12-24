@@ -1,0 +1,52 @@
+{
+  "release": "v1.1.0",
+  "mixtapes": {
+    "summer-drive": {
+      "title": "Summer Drive",
+      "liner_notes": "# For the road\n\nStart with **#2**, then turn it up.",
+      "tracks": [
+        "Tester/First Album/01 Opening.flac",
+        "Tester/First Album/02 Café Société.flac",
+        "Tester/First Album/03 Rock & Roll.flac",
+        "Owl/Night Songs/01 Moonlight.mp3"
+      ],
+      "cover": "b82eb60a78424490251d733ccbc2619dbe0f5d19a44b6af0f21e6a437a2071eb",
+      "track_covers": [
+        "Tester/First Album/01 Opening.flac",
+        "Tester/First Album/02 Café Société.flac",
+        "Tester/First Album/03 Rock & Roll.flac",
+        "Owl/Night Songs/01 Moonlight.mp3"
+      ]
+    },
+    "caf-cos-best": {
+      "title": "Café & Co's <best>",
+      "liner_notes": "",
+      "tracks": [
+        "Owl/Night Songs/01 Moonlight.mp3",
+        "Owl/Night Songs/02 Dawn.mp3"
+      ],
+      "cover": null,
+      "track_covers": [
+        "Owl/Night Songs/01 Moonlight.mp3",
+        "Owl/Night Songs/02 Dawn.mp3"
+      ]
+    },
+    "draft": {
+      "title": "Final cut",
+      "liner_notes": "Second go",
+      "tracks": [
+        "Tester/First Album/01 Opening.flac",
+        "Tester/First Album/02 Café Société.flac"
+      ],
+      "cover": null,
+      "track_covers": [
+        "Tester/First Album/01 Opening.flac",
+        "Tester/First Album/02 Café Société.flac"
+      ]
+    }
+  },
+  "preferences": {
+    "creator_name": "Sam",
+    "default_unwrap_style": "elegant"
+  }
+}
