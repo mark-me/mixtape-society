@@ -35,8 +35,8 @@ The fixes for problems found after v1.0.0:
 - ✅ Searching in the editor keeps working after the tags or the content of a file change · [#434](https://github.com/mark-me/mixtape-society/issues/434)
 - ✅ The cassette view shows which track plays, and side B · [#448](https://github.com/mark-me/mixtape-society/issues/448)
 - ✅ A mixtape titled "Search" or "Preferences" can be changed after its first save · [#449](https://github.com/mark-me/mixtape-society/issues/449)
-- The liner notes of a mixtape show in the editor when you open them · [#457](https://github.com/mark-me/mixtape-society/issues/457)
-- QR codes have the logo in the middle · [#458](https://github.com/mark-me/mixtape-society/issues/458)
+- ✅ The liner notes of a mixtape show in the editor when you open them · [#457](https://github.com/mark-me/mixtape-society/issues/457)
+- ✅ QR codes have the logo in the middle · [#458](https://github.com/mark-me/mixtape-society/issues/458)
 
 ### 📌 Not planned yet {#not-planned}
 
