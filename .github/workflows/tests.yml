@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Whether this pull request changes more than documentation (.github/actions/changed-paths):
+  # Whether this pull request changes more than documentation (the shared action changed-paths):
   # the browser tests are left out when it changes only files in docs-site/ and Markdown files
   # at the top. The unit tests still run, as some of them check the documentation. Anything but
   # a pull request, such as the Docker workflow's call, runs everything.
@@ -34,7 +34,10 @@ jobs:
 
       - name: Changed paths
         id: paths
-        uses: ./.github/actions/changed-paths
+        uses: mark-me/.github/actions/changed-paths@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+        with:
+          documentation: |
+            docs-site/*
 
   # Unused and undefined names, and the other rules in pyproject.toml.
   lint:
