@@ -23,7 +23,11 @@ permissions:
 
 jobs:
   # Whether this pull request changes more than documentation (the shared action changed-paths).
+  #
+  # Its check has a name of its own and is required: when this job fails, the jobs that wait for
+  # it are skipped, and GitHub counts a skipped check as passed.
   changes:
+    name: changes-image
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.paths.outputs.code }}

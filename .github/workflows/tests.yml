@@ -20,7 +20,11 @@ jobs:
   # the browser tests are left out when it changes only files in docs-site/ and Markdown files
   # at the top. The unit tests still run, as some of them check the documentation. Anything but
   # a pull request, such as the Docker workflow's call, runs everything.
+  #
+  # Its check has a name of its own and is required: when this job fails, the jobs that wait for
+  # it are skipped, and GitHub counts a skipped check as passed.
   changes:
+    name: changes-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
