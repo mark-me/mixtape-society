@@ -6,7 +6,7 @@ icon: lucide/sparkles
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#384](https://github.com/mark-me/mixtape-society/issues/384) | [D5](../decisions.md#d5), [Your Music Library](../../user/creators/collection-management.md#statistics) |
+| [v1.1.0](../changelog.md#v110) | Released: [#446](https://github.com/mark-me/mixtape-society/pull/446) | [#384](https://github.com/mark-me/mixtape-society/issues/384) | [D5](../decisions.md#d5), [Your Music Library](../../user/creators/collection-management.md#statistics) |
 
 ## Why
 

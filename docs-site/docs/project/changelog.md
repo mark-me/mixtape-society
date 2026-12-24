@@ -10,7 +10,11 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
-## 🚧 Unreleased
+## 📦 v1.1.0 {#v110}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-24
 
 ### ✨ Added
 
@@ -61,6 +65,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 - The tape in the cassette view shows the number of the track that plays, and side B for the second half of the mixtape. It showed track 0 and side A for every track ([#448](https://github.com/mark-me/mixtape-society/issues/448))
 
 - The title of the track that plays is readable in the track list in the light theme too. It was white on a light background
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v1.0.0...v1.1.0)
+
+---
 
 ## 📦 v1.0.0 {#v100}
 

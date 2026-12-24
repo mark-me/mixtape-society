@@ -6,7 +6,7 @@ icon: lucide/book-open-text
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#444](https://github.com/mark-me/mixtape-society/issues/444) | [Liner notes](../../user/creators/editor.md#liner-notes), [D2](../decisions.md#d2), [D3](../decisions.md#d3) |
+| [v1.1.0](../changelog.md#v110) | Released: [#451](https://github.com/mark-me/mixtape-society/pull/451) | [#444](https://github.com/mark-me/mixtape-society/issues/444) | [Liner notes](../../user/creators/editor.md#liner-notes), [D2](../decisions.md#d2), [D3](../decisions.md#d3) |
 
 ## Why
 

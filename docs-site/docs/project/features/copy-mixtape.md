@@ -6,7 +6,7 @@ icon: lucide/copy
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.1.0](../roadmap.md#v110) | Done | [#445](https://github.com/mark-me/mixtape-society/issues/445) | [D6](../decisions.md#d6), [Sharing Mixtapes](../../user/creators/sharing.md) |
+| [v1.1.0](../changelog.md#v110) | Released: [#453](https://github.com/mark-me/mixtape-society/pull/453) | [#445](https://github.com/mark-me/mixtape-society/issues/445) | [D6](../decisions.md#d6), [Sharing Mixtapes](../../user/creators/sharing.md) |
 
 ## Why
 
