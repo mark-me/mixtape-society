@@ -16,6 +16,14 @@ No accounts, no streaming services, no social features, nothing that tracks list
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense; what is released is in the [changelog](changelog.md). ✅ marks what is on `master` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mixtape Society project](https://github.com/users/mark-me/projects/3) shows where each one stands, together with the [known issues](known-issues.md). A known issue without a release is under [Not planned yet](#not-planned).
 
+### 📼 v1.2.0 · The cassette itself {#v120}
+
+- Side A and side B: the maker chooses where side B starts, and the listener turns the tape over in the cassette view · [Design](features/tape-sides.md) · [#467](https://github.com/mark-me/mixtape-society/issues/467)
+- A tape length, C60 or C90, with the minutes left on each side in the editor · [Design](features/tape-length.md) · [#468](https://github.com/mark-me/mixtape-society/issues/468)
+- A J-card to print: the inlay of a cassette case, with the cover, the tracks and a QR code · [Design](features/j-card.md) · [#469](https://github.com/mark-me/mixtape-society/issues/469)
+- A link that opens the mixtape at one track · [Design](features/track-link.md) · [#470](https://github.com/mark-me/mixtape-society/issues/470)
+- Podman: check that the image runs under it, and describe it in the installation guide · [#471](https://github.com/mark-me/mixtape-society/issues/471)
+
 ### 📌 Not planned yet {#not-planned}
 
 The [known issues](known-issues.md) without a release:
@@ -25,4 +33,4 @@ The [known issues](known-issues.md) without a release:
 
 ## 💡 Ideas
 
-Ideas not planned in a release yet, such as a J-card to print with a gift, are on the [ideas](ideas/ideas.md) page.
+Ideas not planned in a release yet, such as a spoken introduction before the first track, are on the [ideas](ideas/ideas.md) page.

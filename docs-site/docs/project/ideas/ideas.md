@@ -10,8 +10,6 @@ Things I'm considering or that have been suggested, and not planned in a release
 
 ## 📼 The mixtape itself
 
-- **Side A and side B**: split a mixtape into two sides, with a moment to turn the tape over in the cassette view
-- **Tape length as a limit**: pick a C60 or a C90, and the editor shows how many minutes are left on the tape. A limit on purpose, as the order of the tracks is
 - **A spoken introduction**: a short recording by the maker before the first track, as on a tape made at home
 - **A hidden bonus track** that shows up after the last one, next to the setting that shows the track list only at the end
 
@@ -19,14 +17,12 @@ Things I'm considering or that have been suggested, and not planned in a release
 
 A mixtape you give is more than a link. These are printed or written once; the server only makes the QR code, as it does now.
 
-- **A J-card**: the inlay of a cassette case as a PDF, with the cover, the track list and a QR code to the mixtape, to go with a gift
-- **Other printed cards**: a CD sleeve with the liner notes, a postcard, a bookmark, a matchbox label
-- **A sticker sheet** with a small QR code for each track, which opens the mixtape at that track (see the link to one track below)
+- **More printed cards**, next to the planned [J-card](../features/j-card.md): a CD sleeve with the liner notes, a postcard, a bookmark, a matchbox label
+- **A sticker sheet** with a small QR code for each track, which opens the mixtape at that track (see the planned [link to one track](../features/track-link.md))
 - **NFC**: a card, coin or tag that opens the mixtape when a phone touches it. A tag holds the link itself, so the app needs little for it beyond an explanation
 
 ## 💬 Sharing
 
-- **A link to one track** (`/play/share/<slug>#track=3`), which opens the mixtape at that track
 - **Short links**, built in or through a service such as Shlink
 
 ## 🎵 Playback
@@ -38,7 +34,6 @@ A mixtape you give is more than a link. These are printed or written once; the s
 
 - **Pagination** on the browse page, for owners with many mixtapes; it shows them all at once now
 - **Bulk actions** on the browse page: select mixtapes to delete or back up
-- **Podman**: check that the image runs under Podman, and describe it
 - **A cache in Redis** for very large libraries (over 50,000 tracks)
 
 ## ♿ Everyone

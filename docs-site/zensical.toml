@@ -138,6 +138,12 @@ nav = [
         { "Background in the Liner Notes" = "project/features/background-info.md" },
         { "Copy a Mixtape" = "project/features/copy-mixtape.md" },
       ]},
+      { "v1.2.0 · The cassette itself" = [
+        { "Side A and Side B" = "project/features/tape-sides.md" },
+        { "Tape Length" = "project/features/tape-length.md" },
+        { "A J-card to Print" = "project/features/j-card.md" },
+        { "A Link to One Track" = "project/features/track-link.md" },
+      ]},
     ]},
     { "Known Issues" = "project/known-issues.md" },
     { "Decisions" = "project/decisions.md" },
