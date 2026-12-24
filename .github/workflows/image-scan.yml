@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 jobs:
-  # Whether this pull request changes more than documentation (.github/actions/changed-paths).
+  # Whether this pull request changes more than documentation (the shared action changed-paths).
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -37,7 +37,10 @@ jobs:
 
       - name: Changed paths
         id: paths
-        uses: ./.github/actions/changed-paths
+        uses: mark-me/.github/actions/changed-paths@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
+        with:
+          documentation: |
+            docs-site/*
 
   image-scan:
     needs: changes
@@ -75,7 +78,7 @@ jobs:
           cache-from: type=gha
 
       - name: Install Trivy
-        uses: ./.github/actions/install-trivy
+        uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
 
       # As in the Docker workflow: in an empty folder, so no .trivyignore or trivy.yaml from the
       # pull request is read, and the full list first, then the check that fails the run.

@@ -241,7 +241,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Install Trivy
-        uses: ./.github/actions/install-trivy
+        uses: mark-me/.github/actions/install-trivy@9ee446600fcf7eec9fe8af20ecca542ec7bea679 # v1.0.0
 
       # In an empty folder, so no .trivyignore or trivy.yaml from the checkout is read. A
       # vulnerability without a fix is listed but cannot be resolved by building again.
