@@ -18,7 +18,7 @@ Each release has a theme. The order can change, and a feature may move to anothe
 
 ### 📼 v1.2.0 · The cassette itself {#v120}
 
-- Side A and side B: the maker chooses where side B starts, and the listener turns the tape over in the cassette view · [Design](features/tape-sides.md) · [#467](https://github.com/mark-me/mixtape-society/issues/467)
+- ✅ Side A and side B: the maker chooses where side B starts, and the listener turns the tape over in the cassette view · [Design](features/tape-sides.md) · [#467](https://github.com/mark-me/mixtape-society/issues/467)
 - A tape length, C60 or C90, with the minutes left on each side in the editor · [Design](features/tape-length.md) · [#468](https://github.com/mark-me/mixtape-society/issues/468)
 - A J-card to print: the inlay of a cassette case, with the cover, the tracks and a QR code · [Design](features/j-card.md) · [#469](https://github.com/mark-me/mixtape-society/issues/469)
 - A link that opens the mixtape at one track · [Design](features/track-link.md) · [#470](https://github.com/mark-me/mixtape-society/issues/470)

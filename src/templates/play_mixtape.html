@@ -273,12 +273,16 @@
                     <h4 class="mb-3 text-white">Tracklist</h4>
                     <div class="list-group">
                         {% for t in mixtape.tracks %}
+                            {% if mixtape.side_b and loop.index0 in (0, mixtape.side_b) %}
+                            <li class="list-group-item side-heading">Side {{ 'A' if loop.first else 'B' }}</li>
+                            {% endif %}
                             <li class="list-group-item track-item py-3 d-flex align-items-center gap-3 gap-md-4"
                                 data-path="{{ url_for('play.stream_audio', file_path=t.path) }}"
                                 data-title="{{ t.track }}"
                                 data-artist="{{ t.artist }}"
                                 data-album="{{ t.album|default('') }}"
-                                {%- if t.note %} data-note="{{ t.note }}"{% endif %}>
+                                {%- if t.note %} data-note="{{ t.note }}"{% endif %}
+                                {%- if mixtape.side_b %} data-side="{{ 'A' if loop.index0 < mixtape.side_b else 'B' }}"{% endif %}>
 
                                 <!-- Play button on the left -->
                                 <div class="track-cover-wrapper me-3 flex-shrink-0">

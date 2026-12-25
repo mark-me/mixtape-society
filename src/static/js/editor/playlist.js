@@ -7,6 +7,8 @@ const { Sortable } = window;
 const MAX_NOTE_LENGTH = 280;
 
 export let playlist = [];
+// Where side B starts: the place in the playlist of its first track, or null without sides
+export let sideB = null;
 const playlistOl = document.getElementById("playlist");
 const playlistCount = document.getElementById("playlist-count");
 
@@ -37,6 +39,14 @@ export function registerTrackAddedCallback(cb) {
 export function setPlaylist(newTracks) {
     playlist.length = 0;
     newTracks.forEach(t => playlist.push(t));
+}
+
+/**
+ * Starts side B at this place. Each side has at least one track: with any other place, or none,
+ * the mixtape has no sides.
+ */
+export function setSideB(index) {
+    sideB = Number.isInteger(index) && index > 0 && index < playlist.length ? index : null;
 }
 
 /**
@@ -108,23 +118,39 @@ function attachPlaylistEvents() {
 
             if (confirmed) {
                 playlist.length = 0;
+                setSideB(null);
                 renderPlaylist();
                 unsavedCallback();
             }
         });
 
+    // Halfway, as the cassette view does for a mixtape without sides; from there it can be dragged
+    document.getElementById("split-sides").addEventListener("click", () => {
+        setSideB(Math.ceil(playlist.length / 2));
+        renderPlaylist();
+        playlistOl.querySelector('.side-divider')?.scrollIntoView({ block: 'nearest' });
+        unsavedCallback();
+    });
+
     // Sortable.js integration
     Sortable.create(playlistOl, {
         animation: 150,
         handle: '.drag-handle',
-        onEnd: () => {
+        onEnd: ({ item }) => {
             // Rebuild playlist array from DOM order
-            const newOrder = [...playlistOl.children].map(li => {
-                const {index} = li.dataset;
-                return playlist[index];
-            });
+            const rows = [...playlistOl.children];
+            const divider = rows.findIndex(li => li.classList.contains('side-divider'));
+            const newOrder = rows
+                .filter(li => !li.classList.contains('side-divider'))
+                .map(li => playlist[li.dataset.index]);
+            if (item.classList.contains('side-divider') && (divider < 1 || divider >= newOrder.length)) {
+                // The line itself can't go before the first track or after the last: it goes back
+                renderPlaylist();
+                return;
+            }
             playlist.length = 0;
             newOrder.forEach(t => playlist.push(t));
+            setSideB(divider);
 
             renderPlaylist();
             unsavedCallback();
@@ -220,11 +246,22 @@ function attachNoteEvents(li) {
     show();
 }
 
+// The line between the last track of side A and the first of side B, dragged as a track is
+const SIDE_DIVIDER = `
+        <li class="side-divider d-flex align-items-center rounded px-3 py-2 mb-2">
+            <div class="drag-handle me-3">⋮⋮</div>
+            <strong class="flex-grow-1">Side B</strong>
+            <button type="button" class="btn btn-sm btn-outline-secondary join-sides"
+                    title="Remove the sides" aria-label="Remove the sides">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </li>`;
+
 /**
  * Renders the current playlist in the UI and attaches event handlers for playback and removal.
  */
 export function renderPlaylist() {
-    playlistOl.innerHTML = playlist.map((item, idx) => `
+    playlistOl.innerHTML = playlist.map((item, idx) => `${idx === sideB ? SIDE_DIVIDER : ''}
         <li class="rounded p-3 mb-2 shadow-sm playlist-item bg-body-tertiary border"
             data-index="${esc(idx)}">
 
@@ -276,6 +313,12 @@ export function renderPlaylist() {
     `).join("");
 
     playlistCount.textContent = `(${playlist.length})`;
+    document.getElementById("split-sides").hidden = sideB !== null || playlist.length < 2;
+    playlistOl.querySelector('.join-sides')?.addEventListener('click', () => {
+        setSideB(null);
+        renderPlaylist();
+        unsavedCallback();
+    });
 
     // Attach play/pause button handlers
     document.querySelectorAll('.play-overlay-btn').forEach(btn => {
@@ -348,6 +391,7 @@ export function renderPlaylist() {
         btn.onclick = () => {
             const index = Number(btn.dataset.index);
             playlist.splice(index, 1);
+            if (sideB !== null) setSideB(index < sideB ? sideB - 1 : sideB);
             renderPlaylist();
             trackRemovedCallback();
             unsavedCallback();

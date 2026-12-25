@@ -6,7 +6,7 @@ icon: lucide/flip-horizontal-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | Planned | [#467](https://github.com/mark-me/mixtape-society/issues/467) | [Tape length](tape-length.md), [A J-card](j-card.md), [D9](../decisions.md#d9) |
+| [v1.2.0](../roadmap.md#v120) | In review | [#467](https://github.com/mark-me/mixtape-society/issues/467) | [Tape length](tape-length.md), [A J-card](j-card.md), [D9](../decisions.md#d9) |
 
 ## Why
 
@@ -36,8 +36,8 @@ A cassette has two sides, and a maker uses them: side A ends on a strong song, s
 
 ## Done when
 
-- [ ] The editor splits a mixtape into two sides, and keeps the split when tracks move
-- [ ] The player shows the sides, also offline
-- [ ] The cassette view stops after side A, and plays on with AUTO-REVERSE on
-- [ ] A mixtape without sides looks and plays as before
-- [ ] The guides for the owner and the listener explain it, and tests check it
+- [x] The editor splits a mixtape into two sides, and keeps the split when tracks move
+- [x] The player shows the sides, also offline
+- [x] The cassette view stops after side A, and plays on with AUTO-REVERSE on
+- [x] A mixtape without sides looks and plays as before
+- [x] The guides for the owner and the listener explain it, and tests check it

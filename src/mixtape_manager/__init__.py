@@ -1,3 +1,3 @@
-from .mixtape_manager import MixtapeManager
+from .mixtape_manager import MixtapeManager, valid_side_b
 
-__all__ = ["MixtapeManager"]
+__all__ = ["MixtapeManager", "valid_side_b"]

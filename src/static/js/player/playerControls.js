@@ -48,6 +48,7 @@ import { QualityManager, QUALITY_LEVELS } from './qualityManager.js';
 import { CrossfadeManager } from './crossfadeManager.js';
 import { GapFiller } from './gapFiller.js';
 import { isStoppingAtTrackEnd } from './sleepTimer.js';
+import { TapeSides, isAutoReverse } from './tapeSides.js';
 import { UISyncManager } from './uiSyncManager.js';
 import { AutoAdvanceManager } from './autoAdvanceManager.js';
 import { PlaybackManager } from './playbackManager.js';
@@ -93,6 +94,7 @@ export function initPlayerControls() {
     const uiManager = new UISyncManager(container, trackItems, bottomTitle, bottomArtistAlbum, bottomCover, bottomNote);
     const playbackManager = new PlaybackManager(player, qualityManager, stateManager);
     const autoAdvanceManager = new AutoAdvanceManager(player, wakeLockManager);
+    const tapeSides = new TapeSides(trackItems);
     const crossfadeManager = new CrossfadeManager(player, {
         nextIndex: () => {
             const current = playbackManager.getCurrentIndex();
@@ -101,11 +103,12 @@ export function initPlayerControls() {
             return next >= 0 && next < trackItems.length && next !== current ? next : -1;
         },
         startNext: (index) => playTrack(index, true),
-        // A cast device plays the tracks itself; the sleep timer may stop at the end of this one
-        holdBack: () => checkCastingState() || isStoppingAtTrackEnd(),
+        // A cast device plays the tracks itself; the sleep timer may stop at the end of this one,
+        // and so may side A
+        holdBack: () => checkCastingState() || isStoppingAtTrackEnd() || stopsAfterSideA(),
     });
     const gapFiller = new GapFiller(player, () => {
-        if (checkCastingState() || isStoppingAtTrackEnd()) return false;
+        if (checkCastingState() || isStoppingAtTrackEnd() || stopsAfterSideA()) return false;
         const next = queueManager.getNextTrack(playbackManager.getCurrentIndex());
         return next >= 0 && next < trackItems.length;
     });
@@ -127,6 +130,36 @@ export function initPlayerControls() {
     
     const checkCastingState = () => {
         return globalCastingState || isCurrentlyCasting;
+    };
+    
+    /**
+     * Whether the tape runs out when the track playing now ends: the last one of side A, in the
+     * cassette view. Not in shuffle, where the tracks don't follow the sides.
+     */
+    const stopsAfterSideA = () => (
+        tapeSides.isLastOfSideA(playbackManager.getCurrentIndex()) &&
+        document.body.classList.contains('cassette-mode') &&
+        !isAutoReverse() &&
+        !queueManager.isShuffleEnabled() &&
+        queueManager.getRepeatMode() !== 'one'
+    );
+    
+    /**
+     * Stops at the end of side A, with side B ready: whatever starts the music again, the button
+     * in the cassette view or the lock screen, then starts side B.
+     */
+    const waitAtSideB = (index) => {
+        console.log('📼 End of side A: waiting for the listener to turn the tape over');
+        // Before the track changes, so the cassette view keeps showing side A
+        document.dispatchEvent(new CustomEvent('side-a-ended'));
+        
+        const track = trackItems[index];
+        playbackManager.loadTrack(index, track.dataset.path, null);
+        uiManager.updateUIForTrack(index);
+        updateLocalMediaSession(extractMetadataFromDOM(track));
+        playbackManager.saveCurrentState(track.dataset.title);
+        wakeLockManager.release();
+        syncPlayIcons();
     };
     
     const onlyWhenNotCasting = (handler) => {
@@ -782,7 +815,9 @@ export function initPlayerControls() {
                     willAdvance: nextIndex >= 0 && nextIndex < trackItems.length
                 });
                 
-                if (nextIndex >= 0 && nextIndex < trackItems.length) {
+                if (stopsAfterSideA()) {
+                    waitAtSideB(nextIndex);
+                } else if (nextIndex >= 0 && nextIndex < trackItems.length) {
                     const shuffleMode = queueManager.isShuffleEnabled() ? '🔀 shuffle' : '▶️ sequential';
                     const repeatInfo = queueManager.getRepeatMode() !== 'off' ? ` (repeat: ${queueManager.getRepeatMode()})` : '';
                     const nextTrack = trackItems[nextIndex];

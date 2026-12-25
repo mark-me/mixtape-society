@@ -38,6 +38,8 @@ While the search field is empty, `search.js` shows the recently added tracks, fr
 
 A track's note is the field `note` on its object in the array, so it moves and goes with the track. Typing changes that object and doesn't draw the list again, which would take the cursor out of the field.
 
+Where side B starts is `sideB`, the place of its first track in the array, or `null`. Every change goes through `setSideB()`, which drops a place that leaves a side empty. The line **Side B** is a row in the list (`.side-divider`) but not in the array: after a drag, both are read back from the order of the rows.
+
 ## 📝 Liner notes {#liner-notes}
 
 `editorNotes.js` sets up EasyMDE with Bootstrap icons on its toolbar: EasyMDE's own Font Awesome would come from a CDN the Content-Security-Policy doesn't allow. Every preview goes through `renderLinerNotes()` from `common/linerNotes.js`, with the track references taken from the track list as it is now, so the notes look as the player will show them.
@@ -50,7 +52,7 @@ When `WIKIPEDIA_LANGUAGE` is set, the page has the dialog `#backgroundModal` and
 
 A cover the user uploads must be an image (by extension or type) of at most 32 MB; it is kept as a data URL until the save. A composite cover comes from `POST /editor/generate_composite`.
 
-Save sends the title, cover, liner notes, tracks, slug and a `client_id` to `POST /editor/save`. Afterwards it keeps the returned slug, so the next save updates the same mixtape, and opens the progress dialog: `progressModal.js` follows `/editor/progress/<slug>` as a server-sent event stream until caching is done or has failed, or for at most five minutes.
+Save sends the title, cover, liner notes, tracks, where side B starts, slug and a `client_id` to `POST /editor/save`. Afterwards it keeps the returned slug, so the next save updates the same mixtape, and opens the progress dialog: `progressModal.js` follows `/editor/progress/<slug>` as a server-sent event stream until caching is done or has failed, or for at most five minutes.
 
 ## 🧪 Tests {#tests}
 
@@ -58,3 +60,4 @@ Save sends the title, cover, liner notes, tracks, slug and a `client_id` to `POS
 `tests/browser/test_editor_playlist.py` checks that the track count keeps its brackets when a track is added.
 `tests/test_background_info.py` covers the searches, the answers of Wikipedia and its failures, without asking it; `tests/browser/test_background_info.py` the dialog and what lands in the notes.
 `tests/browser/test_track_notes.py` writes a note, moves and removes a track that has one, and saves; `tests/test_track_notes.py` covers what the save route keeps and refuses.
+`tests/browser/test_tape_sides.py` splits a mixtape, drags the line and tracks across it, and saves.

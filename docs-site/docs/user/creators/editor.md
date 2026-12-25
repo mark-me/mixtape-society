@@ -54,6 +54,17 @@ The **Tracks** tab lists the mixtape in order. Drag a track to move it. The expa
 - The bin button on a track removes it.
 - **Empty mixtape** removes all tracks.
 
+### Side A and side B {#sides}
+
+Split the mixtape into two sides, as a cassette has: end side A on a strong song, and open side B with another mood.
+
+1. Click **Split into side A and side B** under the tracks. A line **Side B** appears halfway.
+2. Drag the line to where side B should start, or drag tracks across it.
+
+Each side has at least one track. The ✕ on the line takes the sides away again; the tracks stay. A track you add goes to the end of side B. If removing or moving tracks leaves a side empty, the sides go too.
+
+The player shows **Side A** and **Side B** above the tracks. In [cassette mode](../recipients/player.md#cassette) the music stops after side A, until the listener turns the tape over.
+
 ### Write a note on a track {#track-notes}
 
 Click **Add a note** under a track's title to write why the song is on the tape, in at most 280 characters. Press Enter when you are done, and click the note to change it. Empty the field to remove it.

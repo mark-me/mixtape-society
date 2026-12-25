@@ -131,6 +131,12 @@
     cursor: grabbing;
 }
 
+/* Where side B starts, between two tracks */
+.side-divider {
+    border: 2px dashed var(--color-track);
+    background: var(--color-track-bg-subtle);
+}
+
 .playlist-ghost {
     opacity: 0.4;
     background: var(--color-track-bg-subtle);

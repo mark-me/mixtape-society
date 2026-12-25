@@ -151,6 +151,9 @@
                             <div class="tab-pane fade show active" id="tracks-pane" role="tabpanel">
                                 <ol id="playlist" class="list-unstyled mb-3 flex-grow-1 overflow-auto" style="max-height: 400px;"></ol>
                                 <div class="mt-auto">
+                                    <button id="split-sides" class="btn btn-outline-secondary w-100 mb-2" hidden>
+                                        <i class="bi bi-cassette me-1" aria-hidden="true"></i>Split into side A and side B
+                                    </button>
                                     <button id="clear-playlist" class="btn btn-outline-danger w-100 mb-2">
                                         Empty mixtape
                                     </button>
@@ -335,6 +338,7 @@
             "title": preload_mixtape.get("title") or "",
             "cover": ("/mixtapes/files/" ~ preload_mixtape.get("cover")) if preload_mixtape.get("cover") else none,
             "liner_notes": preload_mixtape.get("liner_notes") or "",
+            "side_b": preload_mixtape.get("side_b"),
             "tracks": preload_mixtape.get("tracks") or [],
             "slug": preload_mixtape.get("slug"),
             "created_at": preload_mixtape.get("created_at"),

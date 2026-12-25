@@ -428,6 +428,63 @@
     box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
 }
 
+/* A switch for a mixtape with two sides */
+button.auto-reverse {
+    padding: 8px;
+    background: none;
+    border: 1px solid #555;
+    border-radius: 4px;
+}
+
+button.auto-reverse .auto-reverse-indicator {
+    border: 1px solid #777;
+}
+
+button.auto-reverse[aria-pressed="true"],
+button.auto-reverse:hover {
+    color: #fff;
+}
+
+/* --- Turning the tape over --- */
+.turn-tape-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 10;
+    padding: 12px 20px;
+    background: #ffc107;
+    border: 2px solid #5a5a5a;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    color: #000;
+    font-size: 16px;
+    font-weight: bold;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+}
+
+.turn-tape-btn:hover {
+    background: #ffd54f;
+}
+
+/* rotate, and not transform: transform holds the place of the cassette in the Walkman layout */
+@keyframes turnTape {
+    0% { rotate: y 0deg; }
+    50% { rotate: y 90deg; }
+    50.01% { rotate: y -90deg; }
+    100% { rotate: y 0deg; }
+}
+
+.cassette-body.turning {
+    animation: turnTape 0.6s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cassette-body.turning {
+        animation: none;
+    }
+}
+
 /* --- VU Meters --- */
 .vu-meters {
     display: flex;
@@ -989,6 +1046,16 @@ body.cassette-mode #bottom-player-container {
     /* Hide tape counter and VU meters in Walkman mode */
     .tape-counter-container,
     .vu-meters {
+        display: none;
+    }
+
+    /* The AUTO-REVERSE switch of a mixtape with two sides stays, next to the buttons */
+    .tape-counter-container.has-sides {
+        display: flex;
+        margin: 0 0 0 10px;
+    }
+
+    .has-sides .tape-counter {
         display: none;
     }
 

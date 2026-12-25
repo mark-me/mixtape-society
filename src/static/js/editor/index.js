@@ -3,7 +3,7 @@ import "./preloadedMixtape.js";  // First: sets window.PRELOADED_MIXTAPE for the
 import { initSearch } from "./search.js";
 import { initEditorNotes } from "./editorNotes.js";
 import { initUI, activateInitialNotesTab } from "./ui.js";
-import { initPlaylist, setPlaylist } from "./playlist.js";
+import { initPlaylist, setPlaylist, setSideB } from "./playlist.js";
 import { initQRShare } from '../common/qrShare.js';
 
 const preloadMixtape = window.PRELOADED_MIXTAPE;
@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ---------------------------------------------------------------
     if (preloadMixtape) {
         setPlaylist(preloadMixtape.tracks || []);
+        setSideB(preloadMixtape.side_b);
         const coverImg = document.getElementById("playlist-cover");
         if (preloadMixtape.cover) coverImg.src = preloadMixtape.cover;
 
