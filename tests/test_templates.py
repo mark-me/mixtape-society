@@ -67,6 +67,16 @@ def test_the_public_player_shows_track_covers(app, mixtape):
     assert 'src="/covers/Artist_Album.jpg"' in page
 
 
+def test_the_foot_of_a_page_shows_the_version(app, mixtape, monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "9.8.7")
+    with app.test_request_context("/play/share/test-tape"):
+        page = render_template("play_mixtape.html", mixtape=mixtape, public=True)
+
+    footer = re.search(r"<footer.*?</footer>", page, re.S)
+    assert footer and "Mixtape Society • 9.8.7" in footer.group()
+    assert page.count("9.8.7") == 1, "The version shows in another place too"
+
+
 @pytest.mark.parametrize("cover", ["covers/test-tape.jpg", None])
 def test_the_link_preview_tags_name_full_addresses_once(app, mixtape, cover):
     mixtape["cover"] = cover

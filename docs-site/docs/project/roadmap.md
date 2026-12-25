@@ -16,10 +16,6 @@ No accounts, no streaming services, no social features, nothing that tracks list
 
 Each release has a theme. The order can change, and a feature may move to another release when that makes sense; what is released is in the [changelog](changelog.md). ✅ marks what is on `master` already and comes with the release. **Design** links to the [functional design](features/index.md) of a feature: what it does, its rules, and when it is done. The number after it links to the feature's issue on GitHub, and the [Mixtape Society project](https://github.com/users/mark-me/projects/3) shows where each one stands, together with the [known issues](known-issues.md). A known issue without a release is under [Not planned yet](#not-planned).
 
-### 🚑 v1.1.1 · Hotfix {#v111}
-
-- ✅ On a locked Android phone, the next track sounds without unlocking the phone · [#473](https://github.com/mark-me/mixtape-society/issues/473)
-
 ### 📼 v1.2.0 · The cassette itself {#v120}
 
 - Side A and side B: the maker chooses where side B starts, and the listener turns the tape over in the cassette view · [Design](features/tape-sides.md) · [#467](https://github.com/mark-me/mixtape-society/issues/467)

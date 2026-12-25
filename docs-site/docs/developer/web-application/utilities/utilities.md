@@ -10,7 +10,7 @@ The small modules the routes share: the version, the composite cover, logging, t
 
 ## 🔖 The version {#version}
 
-`get_version()` in `src/utils/version_info.py` gives the version the app shows as the tooltip of its logo and writes into a backup. It takes `APP_VERSION` when set, as in the Docker image. Otherwise it asks `git describe --tags`, which gives the tag, or the tag with the number of commits after it and the commit; without Git it is `dev`.
+`get_version()` in `src/utils/version_info.py` gives the version the app shows at the foot of each page and writes into a backup. It takes `APP_VERSION` when set, as in the Docker image. Otherwise it asks `git describe --tags`, which gives the tag, or the tag with the number of commits after it and the commit; without Git it is `dev`.
 
 ## 🖼️ The composite cover {#composite}
 

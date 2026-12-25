@@ -47,7 +47,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: At the foot of each help page, or the image tag you run.
+      description: At the foot of each page of the app, or the image tag you run.
       placeholder: "0.11.0"
   - type: textarea
     id: details
