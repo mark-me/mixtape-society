@@ -16,6 +16,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Split a mixtape into a side A and a side B in the editor. The player shows the sides, and in the cassette view the music stops after side A until the listener turns the tape over, or plays on with **AUTO-REVERSE** on ([#467](https://github.com/mark-me/mixtape-society/issues/467))
 
+- The editor shows how long a mixtape is. Choose a C60 or a C90, and it shows the minutes left on each side and marks the tracks that don't fit; you can still save ([#468](https://github.com/mark-me/mixtape-society/issues/468))
+
 - The version of the app is at the foot of each page, next to the year, and no longer shows when you point at the logo. A phone, where you can't point, now shows it too
 
 ## 📦 v1.1.1 {#v111}

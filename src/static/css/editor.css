@@ -131,6 +131,11 @@
     cursor: grabbing;
 }
 
+/* A track that doesn't fit on its side of the tape */
+.playlist-item.does-not-fit {
+    border-color: var(--bs-danger) !important;
+}
+
 /* Where side B starts, between two tracks */
 .side-divider {
     border: 2px dashed var(--color-track);

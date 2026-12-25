@@ -1,6 +1,6 @@
 // static/js/editor/ui.js
 import { showAlert, showConfirm } from "./utils.js";
-import { playlist, sideB, registerUnsavedCallback, registerTrackAddedCallback, registerTrackRemovedCallback } from "./playlist.js";
+import { playlist, sideB, tapeLength, registerUnsavedCallback, registerTrackAddedCallback, registerTrackRemovedCallback } from "./playlist.js";
 import { easyMDE } from "./editorNotes.js";
 import { showProgressModal } from './progressModal.js';
 
@@ -179,6 +179,7 @@ export function initUI() {
                 note: t.note || undefined  // left out of the JSON when there is none
             })),
             side_b: sideB,  // null when the mixtape has no sides
+            tape_length: tapeLength,  // null for no limit
             slug: editingSlug || null,
             client_id: clientId
         };

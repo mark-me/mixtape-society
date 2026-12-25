@@ -149,6 +149,19 @@
                         <div class="tab-content flex-grow-1 d-flex flex-column">
                             <!-- Tracks tab -->
                             <div class="tab-pane fade show active" id="tracks-pane" role="tabpanel">
+                                <div class="tape-time mb-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="me-auto">Total time: <strong id="total-time">0:00</strong></span>
+                                        <label for="tape-length" class="text-nowrap">Tape</label>
+                                        <select id="tape-length" class="form-select form-select-sm w-auto">
+                                            <option value="">No limit</option>
+                                            <option value="60">C60 (2 × 30 min)</option>
+                                            <option value="90">C90 (2 × 45 min)</option>
+                                        </select>
+                                    </div>
+                                    <div id="time-left" class="small mt-1" role="status" hidden></div>
+                                    <div id="unknown-lengths" class="small text-muted mt-1" hidden></div>
+                                </div>
                                 <ol id="playlist" class="list-unstyled mb-3 flex-grow-1 overflow-auto" style="max-height: 400px;"></ol>
                                 <div class="mt-auto">
                                     <button id="split-sides" class="btn btn-outline-secondary w-100 mb-2" hidden>
@@ -339,6 +352,7 @@
             "cover": ("/mixtapes/files/" ~ preload_mixtape.get("cover")) if preload_mixtape.get("cover") else none,
             "liner_notes": preload_mixtape.get("liner_notes") or "",
             "side_b": preload_mixtape.get("side_b"),
+            "tape_length": preload_mixtape.get("tape_length"),
             "tracks": preload_mixtape.get("tracks") or [],
             "slug": preload_mixtape.get("slug"),
             "created_at": preload_mixtape.get("created_at"),
