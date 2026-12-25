@@ -695,7 +695,7 @@ async function copyShareLink(slug, mode) {
 /**
  * Copies text to the clipboard, with a fallback for older browsers, and says so in a toast
  */
-async function copyText(text, message, failure) {
+export async function copyText(text, message, failure) {
     try {
         await navigator.clipboard.writeText(text);
         showToast(message, 'success');

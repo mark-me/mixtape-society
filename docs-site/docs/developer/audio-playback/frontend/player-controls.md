@@ -21,6 +21,7 @@ How the player plays a mixtape: `static/js/player/playerControls.js` and the man
 | `qualityManager.js` | The chosen quality and the audio URL that asks for it |
 | `crossfadeManager.js` | Fades one track into the next, when the listener turns it on |
 | `tapeSides.js` | Side A and side B, and the listener's AUTO-REVERSE choice |
+| `trackLink.js` | The link to one track: copying it, and reading it from the page's address |
 | `gapFiller.js` | On Android, plays silence between two tracks, so the next one sounds on a locked phone |
 | `stateManager.js` | Where the listener was, to go on from there when the page opens again |
 | `wakeLockManager.js` | A screen wake lock while playing |
@@ -83,6 +84,12 @@ And for every mixtape: `audioQuality`, `crossfade` and `autoReverse`.
 
 When the page opens, the player goes on from the saved position if it is less than 24 hours old and the title at that place in the list still matches; after the mixtape was changed it starts at the first track instead.
 
+### A link to one track {#track-link}
+
+`#track=3` after the share link names the third track. `linkedTrack()` reads it when the page opens, before the saved position, and `waitAtTrack()` loads that track without playing it. A number the mixtape doesn't have gives -1, and the page opens as usual. The server never sees this part of the address, so the page works the same offline.
+
+At the first `play`, `forgetLinkedTrack()` takes it out of the address with `history.replaceState()`. Otherwise a page loaded again, as a phone does with a tab it had put away, would go back to that track. A track link opened in a tab that already has the mixtape loads nothing, so `hashchange` handles it.
+
 ## 🎚️ Quality {#quality}
 
 `QualityManager` offers `high`, `medium` (the default), `low` and `original`, and adds the choice to the audio URL as `?quality=`. What the server makes of each, and its cache, is on [Quality and caching](../backend/quality-caching.md).
@@ -109,5 +116,6 @@ It isn't offered on iOS: a page can't set an audio element's volume there. `canF
 - `tests/browser/test_crossfade.py`: the fade, its setting, and pausing or picking a track during it.
 - `tests/browser/test_locked_phone.py`: with an Android user agent, something plays all the time between two tracks. The muting itself only shows on a phone: lock it and let the music pass two track changes.
 - `tests/browser/test_tape_sides.py`: the headings, the stop after side A, AUTO-REVERSE, and what plays on.
+- `tests/browser/test_track_link.py`: copying the link, opening it, also offline and after listening before, and numbers the mixtape doesn't have.
 - `tests/browser/test_track_notes.py`: the note of the playing track, as text, in the player bar, the cassette view and offline.
 - `tests/browser/test_casting.py`: moving playback to a Chromecast and back.

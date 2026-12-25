@@ -48,4 +48,4 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.2.0 | [Side A and side B](tape-sides.md) | Done | [#467](https://github.com/mark-me/mixtape-society/issues/467) |
 | v1.2.0 | [Tape length](tape-length.md) | Done | [#468](https://github.com/mark-me/mixtape-society/issues/468) |
 | v1.2.0 | [A J-card to print](j-card.md) | In review | [#469](https://github.com/mark-me/mixtape-society/issues/469) |
-| v1.2.0 | [A link to one track](track-link.md) | Planned | [#470](https://github.com/mark-me/mixtape-society/issues/470) |
+| v1.2.0 | [A link to one track](track-link.md) | In review | [#470](https://github.com/mark-me/mixtape-society/issues/470) |

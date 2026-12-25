@@ -266,6 +266,22 @@ h4.text-white {
     font-size: 0.95rem;
 }
 
+/* "Copy link to this track", at the end of the row; large enough for a thumb */
+.copy-track-link {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: inherit;
+    font-size: 1.25rem;
+    opacity: 0.6;
+}
+
+.copy-track-link:hover,
+.copy-track-link:focus-visible {
+    color: inherit;
+    opacity: 1;
+}
+
 /* Play button hover (turns primary color) */
 .track-item .play-this-track:hover {
     background-color: var(--bs-primary) !important;

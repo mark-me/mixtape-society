@@ -49,6 +49,7 @@ import { CrossfadeManager } from './crossfadeManager.js';
 import { GapFiller } from './gapFiller.js';
 import { isStoppingAtTrackEnd } from './sleepTimer.js';
 import { TapeSides, isAutoReverse } from './tapeSides.js';
+import { forgetLinkedTrack, initTrackLinks, linkedTrack } from './trackLink.js';
 import { UISyncManager } from './uiSyncManager.js';
 import { AutoAdvanceManager } from './autoAdvanceManager.js';
 import { PlaybackManager } from './playbackManager.js';
@@ -1043,6 +1044,26 @@ export function initPlayerControls() {
         }
     };
     
+    /**
+     * Makes a track ready without playing it, for a link to that track: the play button starts it.
+     */
+    const waitAtTrack = (index) => {
+        crossfadeManager.cancel();
+        playbackManager.pause();
+        const track = trackItems[index];
+        playbackManager.loadTrack(index, track.dataset.path, null);
+        uiManager.applyRestoredUIState(index);
+        updateLocalMediaSession(extractMetadataFromDOM(track));
+    };
+    
+    player?.addEventListener('play', forgetLinkedTrack);
+    
+    // Another link to this mixtape, opened in the same tab, only changes the part after the #
+    window.addEventListener('hashchange', () => {
+        const index = linkedTrack(trackItems.length);
+        if (index >= 0 && !checkCastingState()) waitAtTrack(index);
+    });
+    
     // =========================================================================
     // VISIBILITY CHANGE HANDLER
     // =========================================================================
@@ -1073,6 +1094,7 @@ export function initPlayerControls() {
     setupAudioControlInterception();
     initCastListeners();
     initEventListeners();
+    initTrackLinks(trackItems);
     
     // 2. Restore state
     queueManager.restoreShuffleState();
@@ -1083,7 +1105,18 @@ export function initPlayerControls() {
     
     updateCrossfadeButton();
     
-    // 3. Restore playback position if available
+    // 3. A link to one track goes before where the listener left off
+    const linkedIndex = linkedTrack(trackItems.length);
+    if (linkedIndex >= 0) {
+        waitAtTrack(linkedIndex);
+        return {
+            playTrack,
+            syncPlayIcons,
+            changeQuality,
+        };
+    }
+    
+    // 4. Restore playback position if available
     const savedState = stateManager.restorePlaybackState();
     if (savedState && savedState.track < trackItems.length) {
         // Validate that the saved track title matches actual track at that index

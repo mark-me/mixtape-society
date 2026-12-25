@@ -13,6 +13,7 @@ A mixtape's link is in someone's messages, and its QR code may be printed on a c
 | Address | What it is |
 | ------- | ---------- |
 | `/play/share/<slug>` | The share link |
+| `/play/share/<slug>#track=<number>` | The share link, opened at the track in that place; the first is 1 |
 | `/play/gift-playful/<slug>`, `/play/gift-elegant/<slug>` | The gift links, with `to`, `from` and `note` in the query |
 | `/play/embed/<slug>` | The embedded player, as the code from the **Embed** tab puts it in a page |
 | `/play/share/<slug>/playlist.m3u8` | The playlist for another player |

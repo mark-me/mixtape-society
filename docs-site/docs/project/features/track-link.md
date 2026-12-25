@@ -6,7 +6,7 @@ icon: lucide/link
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | Planned | [#470](https://github.com/mark-me/mixtape-society/issues/470) | [D6](../decisions.md#d6), [What stays stable](../../developer/stability.md) |
+| [v1.2.0](../roadmap.md#v120) | In review | [#470](https://github.com/mark-me/mixtape-society/issues/470) | [D6](../decisions.md#d6), [What stays stable](../../developer/stability.md) |
 
 ## Why
 
@@ -22,7 +22,8 @@ icon: lucide/link
 - **The same link, with a place in it.** It isn't a second link to the mixtape ([D6](../decisions.md#d6)): when you stop sharing the mixtape, the links to its tracks stop too.
 - **It names a place, not a song.** `#track=3` is the third track. If the maker changes the order, the link opens what is third then.
 - **Nothing plays by itself.** The listener presses play.
-- **It goes before where the listener left off** in that mixtape.
+- **It goes before where the listener left off** in that mixtape. Once they press play, the page's address no longer names the track, so opening the page again goes on where they were.
+- **Another track link opened in the same tab** stops the music and goes to that track. While casting, it does nothing.
 - **A number the mixtape doesn't have** opens the mixtape as the plain link does.
 - **It stays stable.** Links given away keep working, so the form goes on the list of [what stays stable](../../developer/stability.md).
 
@@ -35,7 +36,7 @@ icon: lucide/link
 
 ## Done when
 
-- [ ] The player copies a link to a track, and opens such a link at that track, also offline
-- [ ] A wrong number opens the mixtape as usual
-- [ ] The form is on the list of what stays stable
-- [ ] The guide for listeners explains it, and tests check it
+- [x] The player copies a link to a track, and opens such a link at that track, also offline
+- [x] A wrong number opens the mixtape as usual
+- [x] The form is on the list of what stays stable
+- [x] The guide for listeners explains it, and tests check it

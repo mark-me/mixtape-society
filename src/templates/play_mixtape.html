@@ -305,6 +305,12 @@
                                         {{ t.artist }}{% if t.album %} • {{ t.album }}{% endif %}
                                     </div>
                                 </div>
+
+                                <button type="button" class="btn copy-track-link flex-shrink-0"
+                                        title="Copy link to this track"
+                                        aria-label="Copy link to this track: {{ t.track }}">
+                                    <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                                </button>
                             </li>
                         {% endfor %}
                     </div>
