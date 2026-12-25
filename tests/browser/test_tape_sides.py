@@ -138,6 +138,17 @@ def test_a_phone_on_its_side_has_the_switch_too(browser, app_url: str, sided):
         context.close()
 
 
+def test_a_link_to_a_track_on_side_b_has_side_b_in_the_deck(page: Page, app_url: str, sided):
+    open_player(page, f"{app_url}/play/share/{SIDED}#track=3")
+
+    _to_the_cassette(page)
+
+    expect(page.locator("#cassette-side").first).to_have_text("Side B")
+    assert _paused(page)
+    page.click("#cassette-play")
+    wait_until_playing(page, "Third")
+
+
 def test_next_turns_the_tape_at_once(tape: Page):
     _to_the_cassette(tape)
     tape.click("#cassette-play")

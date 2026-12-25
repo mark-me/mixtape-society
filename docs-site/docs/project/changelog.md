@@ -20,6 +20,8 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - Print a J-card, the paper inlay of a cassette case, from the **Share Mixtape** dialog: a PDF with the cover, the tracks, a QR code and, if you like, two names and the liner notes ([#469](https://github.com/mark-me/mixtape-society/issues/469))
 
+- Copy a link to one track in the player. It opens the mixtape at that track, and the play button starts there ([#470](https://github.com/mark-me/mixtape-society/issues/470))
+
 - The version of the app is at the foot of each page, next to the year, and no longer shows when you point at the logo. A phone, where you can't point, now shows it too
 
 ## 📦 v1.1.1 {#v111}

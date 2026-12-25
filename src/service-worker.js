@@ -52,6 +52,7 @@ const STATIC_ASSETS = [
     '/static/js/player/keyboardShortcuts.js',
     '/static/js/player/stateManager.js',
     '/static/js/player/tapeSides.js',
+    '/static/js/player/trackLink.js',
     '/static/js/player/uiSyncManager.js',
     '/static/js/player/wakeLockManager.js',
     '/static/js/pwa/pwa-manager.js',

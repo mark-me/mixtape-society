@@ -24,6 +24,14 @@ Once a track plays, the player bar sits at the bottom of the screen. It has:
 
 Click any track in the list to play it. The track that plays is highlighted.
 
+### Link to one track {#track-link}
+
+To point someone to a song, click the link button at the end of its row in the list. It copies a link to the mixtape at that track, which you can paste in a message.
+
+Whoever opens the link sees the whole mixtape, with that track highlighted. Nothing plays until they press play; the music then starts at that track and plays on from there.
+
+The link names a place in the list, not a song: if the maker changes the order, it opens the track that is then in that place.
+
 ### Shuffle
 
 **Shuffle** plays the tracks in a random order; the button lights up while it is on. Previous and Next follow that order. Turn it off and on again for a new order.
