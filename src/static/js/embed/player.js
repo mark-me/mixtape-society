@@ -5,6 +5,8 @@
  * It keeps nothing in the browser and loads nothing but the tracks and the cover.
  */
 
+import { GapFiller } from '../player/gapFiller.js';
+
 const audio = document.getElementById('embed-audio');
 const playButton = document.getElementById('embed-play');
 const seek = document.getElementById('embed-seek');
@@ -14,6 +16,9 @@ const tracks = [...document.querySelectorAll('.embed-track')];
 
 let current = -1;
 let seeking = false;
+
+// Keeps the sound on between two tracks on a locked Android phone
+new GapFiller(audio, () => current + 1 < tracks.length);
 
 function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return '0:00';

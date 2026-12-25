@@ -31,7 +31,7 @@ export function setupAndroidAutoMediaSession(metadata, playerControls, audioElem
     });
 
     // 2. Set playback state
-    navigator.mediaSession.playbackState = audioElement.paused ? 'paused' : 'playing';
+    navigator.mediaSession.playbackState = pausedState(playerControls, audioElement);
 
     // 3. Set all action handlers
     setupActionHandlers(playerControls, audioElement);
@@ -40,9 +40,17 @@ export function setupAndroidAutoMediaSession(metadata, playerControls, audioElem
     updatePositionState(audioElement);
 
     // 5. Listen for audio events to keep state in sync
-    setupAudioEventListeners(audioElement);
+    setupAudioEventListeners(playerControls, audioElement);
 
     console.log('✅ Android Auto Media Session ready');
+}
+
+/**
+ * The playback state while the audio element may be paused. Between two tracks it is, but the
+ * music goes on: with 'paused' a locked phone may stop the sound of the next track.
+ */
+function pausedState(playerControls, audioElement) {
+    return audioElement.paused && !playerControls.isBetweenTracks() ? 'paused' : 'playing';
 }
 
 /**
@@ -132,7 +140,7 @@ function updatePositionState(audioElement) {
 /**
  * Setup audio element event listeners to keep Media Session in sync
  */
-function setupAudioEventListeners(audioElement) {
+function setupAudioEventListeners(playerControls, audioElement) {
     // Check if listeners are already attached to this specific element
     if (listenersAttachedTo === audioElement) {
         console.log('🚗 Event listeners already attached to this audio element');
@@ -153,17 +161,15 @@ function setupAudioEventListeners(audioElement) {
     });
 
     audioElement.addEventListener('pause', () => {
-        navigator.mediaSession.playbackState = 'paused';
-        console.log('🚗 Playback state: paused');
+        navigator.mediaSession.playbackState = pausedState(playerControls, audioElement);
+        console.log('🚗 Playback state:', navigator.mediaSession.playbackState);
     });
 
     audioElement.addEventListener('ended', () => {
-        // CRITICAL: Use 'paused' instead of 'none' to keep notification alive
-        // Setting to 'none' causes Android to dismiss the notification and may
-        // suspend the app, preventing auto-advance to the next track
-        // This is especially important when phone is locked
-        navigator.mediaSession.playbackState = 'paused';
-        console.log('🚗 Track ended, state: paused (next track loading)');
+        // Never 'none': Android then takes the notification away and may suspend the app,
+        // so the next track would not start on a locked phone
+        navigator.mediaSession.playbackState = pausedState(playerControls, audioElement);
+        console.log('🚗 Track ended, state:', navigator.mediaSession.playbackState);
     });
 
     // Update position every second during playback

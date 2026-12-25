@@ -1,0 +1,27 @@
+{
+  "title": "Café & Co's <best>",
+  "tracks": [
+    {
+      "album": "Night Songs",
+      "artist": "Owl",
+      "cover": "covers/_fallback.jpg",
+      "duration": "0:02",
+      "filename": "01 Moonlight.mp3",
+      "path": "Owl/Night Songs/01 Moonlight.mp3",
+      "track": "Moonlight"
+    },
+    {
+      "album": "Night Songs",
+      "artist": "Owl",
+      "cover": "covers/_fallback.jpg",
+      "duration": "0:02",
+      "filename": "02 Dawn.mp3",
+      "path": "Owl/Night Songs/02 Dawn.mp3",
+      "track": "Dawn"
+    }
+  ],
+  "liner_notes": "",
+  "created_at": "2026-12-25T13:48:45.188256",
+  "schema_version": 2,
+  "updated_at": "2026-12-25T13:48:45.188256"
+}

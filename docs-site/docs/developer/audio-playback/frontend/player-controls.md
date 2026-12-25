@@ -20,6 +20,7 @@ How the player plays a mixtape: `static/js/player/playerControls.js` and the man
 | `autoAdvanceManager.js` | Starts the next track when one ends, also where the browser blocks a play it didn't see the listener ask for |
 | `qualityManager.js` | The chosen quality and the audio URL that asks for it |
 | `crossfadeManager.js` | Fades one track into the next, when the listener turns it on |
+| `gapFiller.js` | On Android, plays silence between two tracks, so the next one sounds on a locked phone |
 | `stateManager.js` | Where the listener was, to go on from there when the page opens again |
 | `wakeLockManager.js` | A screen wake lock while playing |
 
@@ -40,6 +41,19 @@ At `ended`, the player saves where it was, asks the queue manager for the next t
 ### When the browser blocks the next track {#auto-advance}
 
 On a phone, a browser can refuse a `play()` it didn't see the listener ask for. `attemptAutoAdvancePlay` then sets the Media Session to `playing` and tries again after 50, 100 and 200 ms. When all fail, it sets the Media Session to `paused`, so the listener can go on from the lock screen. A play broken off by the listener, a pause or another track (`AbortError`), is not tried again.
+
+### Between two tracks on a locked phone {#gap}
+
+Between two tracks nothing plays for a moment. Chrome on Android then stops the service that lets it play in the background, and Android doesn't let it start that service again while the phone is locked. [Android 17 mutes an app without such a service](https://developer.android.com/about/versions/17/changes/bg-audio): the next track runs on, `paused` is `false`, and there is no error, but nothing is heard until the phone is unlocked.
+
+So on Android `GapFiller` plays a silent sound in an audio element of its own:
+
+- It starts 5 seconds before the end of a track, at `ended` if that comes sooner, and when a track is loaded while the page is hidden, as with **Next** on the lock screen.
+- It stops when the next track has played for a second, at a pause, when casting starts, and after a minute if no track starts.
+- It doesn't start when no track follows: at the end of the mixtape, or when the sleep timer waits for the end of the track.
+- The silence is a WAV file of 10 seconds that the script makes itself, so it is there offline. Chrome doesn't count a sound of 5 seconds or less as music.
+
+The embedded player (`static/js/embed/player.js`) uses it as well.
 
 ### Errors {#errors}
 
@@ -84,5 +98,6 @@ It isn't offered on iOS: a page can't set an audio element's volume there. `canF
 
 - `tests/browser/test_player.py`: play and pause, next and previous, a track from the list, playing on to the next track, seeking, the keyboard shortcuts.
 - `tests/browser/test_crossfade.py`: the fade, its setting, and pausing or picking a track during it.
+- `tests/browser/test_locked_phone.py`: with an Android user agent, something plays all the time between two tracks. The muting itself only shows on a phone: lock it and let the music pass two track changes.
 - `tests/browser/test_track_notes.py`: the note of the playing track, as text, in the player bar, the cassette view and offline.
 - `tests/browser/test_casting.py`: moving playback to a Chromecast and back.
