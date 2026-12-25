@@ -3,6 +3,7 @@ from .browse_mixtapes import create_browser_blueprint
 from .covers import create_covers_blueprint
 from .editor import create_editor_blueprint
 from .help import create_help_blueprint
+from .j_card_blueprint import create_j_card_blueprint
 from .logo_on_cover import create_og_cover_blueprint
 from .play import create_play_blueprint
 from .qr_blueprint import create_qr_blueprint
@@ -18,4 +19,5 @@ __all__ = [
     "create_og_cover_blueprint",
     "create_system_blueprint",
     "create_help_blueprint",
+    "create_j_card_blueprint",
 ]

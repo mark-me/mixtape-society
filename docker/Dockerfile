@@ -55,14 +55,15 @@ RUN cd docs-site && uv run --no-sync python build_help.py --strict --version "${
 # app calls on.
 FROM python:3.13-slim-trixie
 
-# ffmpeg transcodes the audio; CairoSVG needs the Cairo library.
+# ffmpeg transcodes the audio; CairoSVG and the J-card need the Cairo library. A J-card
+# is printed with DejaVu, and Chinese, Japanese and Korean on it with WenQuanYi Micro Hei.
 # Upgraded as well: the base image can lag behind Debian's security fixes.
 # A new value (the Docker workflow passes the day) rebuilds this layer instead of taking it
 # from the build cache, which would keep the fixes of the day it was first built.
 ARG DEBIAN_UPDATES=
 RUN apt-get update && \
     apt-get upgrade -y && \
-    apt-get install -y --no-install-recommends ffmpeg libcairo2 && \
+    apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core fonts-wqy-microhei && \
     rm -rf /var/lib/apt/lists/*
 
 # pip is not needed to run the app, and what it carries along would only be found by the scan.

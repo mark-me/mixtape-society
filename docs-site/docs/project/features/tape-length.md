@@ -6,7 +6,7 @@ icon: lucide/ruler
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | In review | [#468](https://github.com/mark-me/mixtape-society/issues/468) | [Side A and side B](tape-sides.md), [Make a mixtape](../../user/creators/editor.md) |
+| [v1.2.0](../roadmap.md#v120) | Done | [#468](https://github.com/mark-me/mixtape-society/issues/468) | [Side A and side B](tape-sides.md), [Make a mixtape](../../user/creators/editor.md) |
 
 ## Why
 

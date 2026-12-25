@@ -5,6 +5,7 @@
  * Works across browser, editor, and player pages
  */
 
+import { setupJCardTab, showCardSharing } from './jCard.js';
 import { showLegacyToast } from './toastSystem.js';
 
 // Store current state
@@ -214,6 +215,7 @@ function showShareState(slug, state) {
     if (status) status.textContent = describeShare(state);
     if (apply) apply.textContent = state.shared ? 'Change' : 'Share again';
     if (withdraw) withdraw.hidden = !state.shared;
+    showCardSharing(state.shared);
 
     document.querySelectorAll(`.share-badge[data-slug="${CSS.escape(slug)}"]`).forEach(badge => {
         badge.hidden = state.shared && !state.until;
@@ -344,6 +346,8 @@ function setupModalControls(modal, getSlugFn) {
     }
 
     setupEmbedTab(getSlugFn);
+    setupJCardTab(() => getCurrentSlug(getSlugFn), () => giftSettings.creator_name);
+    setupFooter();
     
     // Gift form controls
     setupGiftFormControls();
@@ -379,6 +383,18 @@ function setupModalControls(modal, getSlugFn) {
             }
         });
     }
+}
+
+/**
+ * Copy Link and Download QR belong to the Share and Gift tabs; the others have a button of their own
+ */
+function setupFooter() {
+    const footer = document.getElementById('share-footer');
+    document.querySelectorAll('#shareModeTabs [data-bs-toggle="pill"]').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', () => {
+            if (footer) footer.hidden = ['embed-share-tab', 'j-card-share-tab'].includes(tab.id);
+        });
+    });
 }
 
 /**
@@ -724,15 +740,7 @@ function setupEmbedTab(getSlugFn) {
     const tab = document.getElementById('embed-share-tab');
     const code = document.getElementById('embed-code');
     const preview = document.getElementById('embed-preview');
-    const footer = document.getElementById('share-footer');
     if (!tab || !code) return;
-
-    // Copy Link and Download QR belong to the other tabs; the Embed tab has Copy Code
-    document.querySelectorAll('#shareModeTabs [data-bs-toggle="pill"]').forEach(other => {
-        other.addEventListener('shown.bs.tab', () => {
-            if (footer) footer.hidden = other === tab;
-        });
-    });
 
     tab.addEventListener('shown.bs.tab', () => {
         const slug = getCurrentSlug(getSlugFn);

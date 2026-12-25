@@ -46,6 +46,6 @@ Each feature has an issue on GitHub that holds the work: its *Done when* list as
 | v1.1.0 | [Background in the liner notes](background-info.md) | Released | [#444](https://github.com/mark-me/mixtape-society/issues/444) |
 | v1.1.0 | [Copy a mixtape](copy-mixtape.md) | Released | [#445](https://github.com/mark-me/mixtape-society/issues/445) |
 | v1.2.0 | [Side A and side B](tape-sides.md) | Done | [#467](https://github.com/mark-me/mixtape-society/issues/467) |
-| v1.2.0 | [Tape length](tape-length.md) | In review | [#468](https://github.com/mark-me/mixtape-society/issues/468) |
-| v1.2.0 | [A J-card to print](j-card.md) | Planned | [#469](https://github.com/mark-me/mixtape-society/issues/469) |
+| v1.2.0 | [Tape length](tape-length.md) | Done | [#468](https://github.com/mark-me/mixtape-society/issues/468) |
+| v1.2.0 | [A J-card to print](j-card.md) | In review | [#469](https://github.com/mark-me/mixtape-society/issues/469) |
 | v1.2.0 | [A link to one track](track-link.md) | Planned | [#470](https://github.com/mark-me/mixtape-society/issues/470) |

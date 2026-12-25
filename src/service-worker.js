@@ -30,6 +30,7 @@ const STATIC_ASSETS = [
     '/static/js/base/themeSwitcher.js',
     '/static/js/common/linerNotes.js',
     '/static/js/common/qrShare.js',
+    '/static/js/common/jCard.js',
     '/static/js/common/toastSystem.js',
     '/static/js/player/adaptiveTheming.js',
     '/static/js/player/androidAuto.js',

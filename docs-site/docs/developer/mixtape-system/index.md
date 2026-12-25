@@ -26,3 +26,4 @@ The owner's list of mixtapes, with backup and restore, is on [Browse Mixtapes](.
 | [Editor Backend API](editor-api.md) | The editor's routes |
 | [Sharing](sharing.md) | When a mixtape is shared, and the routes listeners use |
 | [QR Code Generation](qr-generation.md) | The QR codes for the share and gift links |
+| [J-card](j-card.md) | The PDF of a cassette inlay to print |

@@ -26,6 +26,7 @@ HELP_TOPICS: dict[str, tuple[str, str | None]] = {
     "share.withdraw": ("user/creators/sharing", "withdraw"),
     "share.gift": ("user/creators/sharing", "gift"),
     "share.embed": ("user/creators/sharing", "embed"),
+    "share.j-card": ("user/creators/sharing", "j-card"),
     "collection.statistics": ("user/creators/collection-management", "statistics"),
     "collection.resync": ("user/creators/collection-management", "resync"),
     "collection.audio-cache": ("user/creators/collection-management", "audio-cache"),
