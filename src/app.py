@@ -22,6 +22,7 @@ from routes import (
     create_covers_blueprint,
     create_editor_blueprint,
     create_help_blueprint,
+    create_j_card_blueprint,
     create_og_cover_blueprint,
     create_play_blueprint,
     create_qr_blueprint,
@@ -310,6 +311,9 @@ def create_app() -> Flask:
     )
     app.register_blueprint(
         create_qr_blueprint(mixtape_manager=mixtape_manager, logger=logger)
+    )
+    app.register_blueprint(
+        create_j_card_blueprint(mixtape_manager=mixtape_manager, logger=logger)
     )
     app.register_blueprint(
         create_system_blueprint(

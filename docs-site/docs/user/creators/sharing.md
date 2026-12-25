@@ -43,6 +43,37 @@ A listener who opens the link goes straight to the player. The [Listener's Guide
 
 Print the code large enough to scan, and try it with a phone before you print many.
 
+## 📼 Print a J-card {#j-card}
+
+A J-card is the folded paper inlay of a cassette case. Put one in an empty case, and you have something to give: whoever scans its QR code opens the mixtape.
+
+1. In the **Share Mixtape** dialog, open the **J-card** tab.
+2. Fill in **From** and **To**, if you like. The names are only on the card; the mixtape doesn't keep them.
+3. Choose your **Paper**, A4 or Letter, and whether to **Print the liner notes**.
+4. Click **Download J-card**. You get a PDF of one page.
+
+| Part of the card | What is on it |
+| ---------------- | ------------- |
+| Front | The cover and the title |
+| Spine | The title |
+| Back flap | From and To |
+| Inside | The tracks, with **Side A** and **Side B** if the mixtape has [sides](editor.md#sides), and the QR code |
+| Extra panel | The liner notes, if you chose them |
+
+To make the card:
+
+1. Print the page at 100%, on one side. Turn off options such as **Fit to page**.
+2. Measure the line below the card. It is 5 cm long when the size is right.
+3. Try the QR code with your phone before you cut.
+4. Cut along the solid line.
+5. Fold along the dashed lines, each time away from the print. The tracks then lie behind the front, and the notes between those two.
+
+Long names end in "…". If the tracks or the liner notes don't fit, the dialog says so after the download, so you can shorten them before you print. The liner notes are printed as plain text, without links and pictures.
+
+The card prints Latin, Greek, Cyrillic, Chinese, Japanese and Korean. Other characters, such as emoji, Hebrew and Arabic, are left out, and the dialog says so.
+
+The card is made from the mixtape as you last saved it. The QR code opens the share link, so it works while the mixtape is [shared](#withdraw).
+
 ## 🎁 Give it as a gift {#gift}
 
 A gift link opens a page that unwraps the mixtape first, with your name, theirs and a note, before the player starts.

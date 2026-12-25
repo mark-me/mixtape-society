@@ -364,6 +364,14 @@
                   <i class="bi bi-code-slash me-1"></i> Embed
                 </button>
               </li>
+              {% if is_authenticated %}
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="j-card-share-tab" data-bs-toggle="pill"
+                        data-bs-target="#j-card-share-pane" type="button" role="tab">
+                  <i class="bi bi-printer-fill me-1"></i> J-card
+                </button>
+              </li>
+              {% endif %}
             </ul>
 
             <!-- Tab Content -->
@@ -436,6 +444,48 @@
                 <iframe id="embed-preview" title="Preview of the embedded player"
                         class="w-100 border rounded" height="320"></iframe>
               </div>
+
+              {% if is_authenticated %}
+              <!-- J-card Tab: the paper inlay of a cassette case, for the owner only (jCard.js) -->
+              <div class="tab-pane fade" id="j-card-share-pane" role="tabpanel">
+                <p class="small mb-3">
+                  Print the paper inlay of a cassette case, with the cover, the tracks and a QR code.
+                  {{ help_button('share.j-card', 'Help with the J-card', text='How to print and fold it') }}
+                </p>
+                <form id="j-card-form">
+                  <div class="row g-2 mb-3">
+                    <div class="col-6">
+                      <label for="j-card-from" class="form-label">From:</label>
+                      <input type="text" class="form-control" id="j-card-from" maxlength="100"
+                             placeholder="Your name">
+                    </div>
+                    <div class="col-6">
+                      <label for="j-card-to" class="form-label">To:</label>
+                      <input type="text" class="form-control" id="j-card-to" maxlength="100"
+                             placeholder="Recipient's name">
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="j-card-paper" class="form-label">Paper:</label>
+                    <select class="form-select" id="j-card-paper">
+                      <option value="a4">A4</option>
+                      <option value="letter">Letter</option>
+                    </select>
+                  </div>
+                  <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="j-card-with-notes">
+                    <label class="form-check-label" for="j-card-with-notes">Print the liner notes</label>
+                  </div>
+                  <p id="j-card-not-shared" class="alert alert-warning py-2 px-3 small" hidden>
+                    This mixtape isn't shared: the code on the card won't work until you share it.
+                  </p>
+                  <div id="j-card-notices" role="status" aria-live="polite"></div>
+                  <button type="submit" class="btn btn-primary w-100" id="j-card-download">
+                    <i class="bi bi-download me-1"></i> Download J-card
+                  </button>
+                </form>
+              </div>
+              {% endif %}
 
               <!-- Gift Share Tab -->
               <div class="tab-pane fade" id="gift-share-pane" role="tabpanel">

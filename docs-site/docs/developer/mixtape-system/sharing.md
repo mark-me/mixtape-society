@@ -72,6 +72,8 @@ The share dialog is in `templates/base.html` (`#share-term`, `#share-apply`, `#s
 
 The **Embed** tab (`#embed-share-pane`) shows the `<iframe>` for the [embedded player](#embed), as `embedCode()` makes it, with **Copy Code** and a preview: the embedded player itself, loaded when the tab opens and unloaded when the tab or the dialog closes, so a preview that plays stops. While the tab shows, the dialog's footer (`#share-footer`, with **Copy Link**, **Share…** and **Download QR**) is hidden.
 
+The **J-card** tab (`#j-card-share-pane`) is in the page for the owner only, and hides the footer too. What it makes is on [J-card](j-card.md).
+
 ## 🖼️ The embedded player {#embed}
 
 `GET /play/embed/<slug>` is a small player for another site to show in an `<iframe>`: the cover, the title, play and pause, the previous and next track, a position bar, the tracklist, and a link that opens the full player in a new tab. It plays the tracks in order at Medium quality, and stops after the last one. A track that can't be played says so where the track's name shows. In a frame under 400 pixels wide the cover is smaller and the position bar can move to a line of its own.
