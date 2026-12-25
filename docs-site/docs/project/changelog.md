@@ -10,6 +10,18 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 📦 v1.1.1 {#v111}
+
+<span class="md-tag">Release</span>
+
+**🗓️** 2026-12-25
+
+### 🩹 Fixed
+
+- On a locked Android phone, the next track went silent a few seconds after it began, until you unlocked the phone. The music now plays on from track to track, also in the embedded player ([#473](https://github.com/mark-me/mixtape-society/issues/473))
+
+[Changes since last version](https://github.com/mark-me/mixtape-society/compare/v1.1.0...v1.1.1)
+
 ## 📦 v1.1.0 {#v110}
 
 <span class="md-tag">Release</span>

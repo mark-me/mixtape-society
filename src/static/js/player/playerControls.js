@@ -46,6 +46,7 @@ import { StateManager } from './stateManager.js';
 import { WakeLockManager } from './wakeLockManager.js';
 import { QualityManager, QUALITY_LEVELS } from './qualityManager.js';
 import { CrossfadeManager } from './crossfadeManager.js';
+import { GapFiller } from './gapFiller.js';
 import { isStoppingAtTrackEnd } from './sleepTimer.js';
 import { UISyncManager } from './uiSyncManager.js';
 import { AutoAdvanceManager } from './autoAdvanceManager.js';
@@ -102,6 +103,11 @@ export function initPlayerControls() {
         startNext: (index) => playTrack(index, true),
         // A cast device plays the tracks itself; the sleep timer may stop at the end of this one
         holdBack: () => checkCastingState() || isStoppingAtTrackEnd(),
+    });
+    const gapFiller = new GapFiller(player, () => {
+        if (checkCastingState() || isStoppingAtTrackEnd()) return false;
+        const next = queueManager.getNextTrack(playbackManager.getCurrentIndex());
+        return next >= 0 && next < trackItems.length;
     });
     
     // Casting state
@@ -288,6 +294,9 @@ export function initPlayerControls() {
         
         const track = trackItems[index];
         
+        // Next or previous from the lock screen: loading the track leaves a gap as well
+        if (document.hidden) gapFiller.start();
+        
         // Load track
         playbackManager.loadTrack(index, track.dataset.path, null);
         
@@ -330,6 +339,7 @@ export function initPlayerControls() {
     
     const stopPlayback = () => {
         crossfadeManager.cancel();
+        gapFiller.stop();
         playbackManager.stop();
         uiManager.hidePlayer();
         uiManager.setActiveTrack(null);
@@ -552,6 +562,8 @@ export function initPlayerControls() {
     // =========================================================================
     
     const playerControlsAPI = {
+        // Between two tracks the player itself doesn't play, but the music goes on
+        isBetweenTracks: () => gapFiller.isActive(),
         play: () => {
             if (player.paused) {
                 player.play().catch(err => console.error("Play failed:", err));
@@ -924,6 +936,7 @@ export function initPlayerControls() {
                 const startIndex = Math.max(playbackManager.getCurrentIndex(), 0);
                 const startTime = player.currentTime || 0;
                 crossfadeManager.cancel();
+                gapFiller.stop();
                 silenceLocalPlayer();
                 if (!hasCastMedia()) {
                     loadPlaylistAndCast(extractTracksFromDOM(), startIndex, startTime, {

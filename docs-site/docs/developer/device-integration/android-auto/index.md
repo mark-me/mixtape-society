@@ -21,7 +21,7 @@ For each track `setupAndroidAutoMediaSession()` sets:
 - handlers for play, pause, previous and next (through the player), stop (pause and back to the start), seeking to a position, and 10 seconds forward or back;
 - the position, length and speed.
 
-It also listens to the audio element, once per element, to keep the state and position in step: the position every second while playing, and after seeking or a change of length or speed. When a track ends it sets the state to `paused`, not `none`: with `none` Android may dismiss the notification and suspend the page, and the next track would not start on a locked phone.
+It also listens to the audio element, once per element, to keep the state and position in step: the position every second while playing, and after seeking or a change of length or speed. When a track ends and another follows, the state stays `playing`, as [silence plays between the two](../../audio-playback/frontend/player-controls.md#gap). After the last track it is `paused`, not `none`: with `none` Android may dismiss the notification and suspend the page.
 
 When playback stops, `stopPlayback()` empties the Media Session again with `clearMediaSession()` from `playerUtils.js`.
 
