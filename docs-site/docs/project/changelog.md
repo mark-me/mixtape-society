@@ -10,6 +10,12 @@ All notable changes to Mixtape Society are documented here. We follow [Semantic 
 
 Each release rewinds and fast-forwards your mixtape experience—just like a real cassette! 🎧
 
+## 🚧 Unreleased
+
+### ✨ Added
+
+- The version of the app is at the foot of each page, next to the year, and no longer shows when you point at the logo. A phone, where you can't point, now shows it too
+
 ## 📦 v1.1.1 {#v111}
 
 <span class="md-tag">Release</span>
