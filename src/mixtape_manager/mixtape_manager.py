@@ -25,6 +25,15 @@ MAX_COVER_PIXELS = 50_000_000
 MAX_FILE_NAME_BYTES = 255
 
 
+# The tapes a maker can choose, in minutes. The editor's tapeLength.js knows the same.
+TAPE_LENGTHS = (60, 90)
+
+
+def valid_tape_length(minutes: object) -> int | None:
+    """The minutes on a tape the maker can choose, or None, for no limit, for anything else."""
+    return minutes if isinstance(minutes, int) and minutes in TAPE_LENGTHS else None
+
+
 def valid_side_b(side_b: object, tracks: object) -> int | None:
     """
     Where side B of a mixtape starts, if both sides then have a track.
@@ -57,11 +66,12 @@ class MixtapeManager:
         "liner_notes",
         "cover",
         "side_b",
+        "tape_length",
         "client_id",
         "schema_version",
     ]
     # Of those, the ones that None empties; None leaves the others as they are
-    FIELDS_NONE_EMPTIES = ("cover", "side_b")
+    FIELDS_NONE_EMPTIES = ("cover", "side_b", "tape_length")
 
     def __init__(
         self,
@@ -387,9 +397,10 @@ class MixtapeManager:
         """
         json_path = self._json_file(slug)
 
-        # A mixtape without sides has no such field, as those made before there were sides
-        if mixtape_data.get("side_b") is None:
-            mixtape_data.pop("side_b", None)
+        # A mixtape without sides or tape has no such field, as those made before there were any
+        for field in ("side_b", "tape_length"):
+            if mixtape_data.get(field) is None:
+                mixtape_data.pop(field, None)
 
         if cover_value := mixtape_data.pop("cover", None):
             if cover_value.startswith("data:image"):
@@ -752,6 +763,8 @@ class MixtapeManager:
         # A file changed by hand, or a save by an older version with fewer tracks
         if "side_b" in data and valid_side_b(data["side_b"], data.get("tracks")) is None:
             del data["side_b"]
+        if "tape_length" in data and valid_tape_length(data["tape_length"]) is None:
+            del data["tape_length"]
 
         data = self._normalize_timestamps(data)
 

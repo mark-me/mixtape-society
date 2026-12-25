@@ -24,7 +24,7 @@ from audio_cache import (
 )
 from auth import require_auth
 from common.logging import Logger, NullLogger
-from mixtape_manager import MixtapeManager, valid_side_b
+from mixtape_manager import MixtapeManager, valid_side_b, valid_tape_length
 from musiclib import MusicCollectionUI
 from preferences import PreferencesManager
 from utils import CoverCompositor
@@ -328,6 +328,8 @@ def create_editor_blueprint(
             }
             if "side_b" in data:
                 mixtape_data["side_b"] = valid_side_b(data["side_b"], tracks)
+            if "tape_length" in data:
+                mixtape_data["tape_length"] = valid_tape_length(data["tape_length"])
             # The editor's id for a mixtape not saved before: a save retried after its answer got
             # lost then finds the mixtape the first one made, rather than making a second
             client_id = data.get("client_id")

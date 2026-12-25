@@ -18,6 +18,7 @@ The scripts behind the mixtape editor, in `static/js/editor`. What the editor do
 | `preloadedMixtape.js` | Reads the mixtape the editor opens with |
 | `search.js` | Searches the library and shows the results |
 | `playlist.js` | Holds and shows the mixtape's tracks |
+| `tapeLength.js` | Adds up the tracks, and works out what fits on a side of the tape |
 | `editorNotes.js` | The liner notes editor |
 | `backgroundInfo.js` | Looks up background on Wikipedia for the notes |
 | `ui.js` | Title, cover, saving and unsaved changes |
@@ -40,6 +41,10 @@ A track's note is the field `note` on its object in the array, so it moves and g
 
 Where side B starts is `sideB`, the place of its first track in the array, or `null`. Every change goes through `setSideB()`, which drops a place that leaves a side empty. The line **Side B** is a row in the list (`.side-divider`) but not in the array: after a drag, both are read back from the order of the rows.
 
+The chosen tape is `tapeLength`, `60` or `90` minutes, or `null` for no limit. Each time the list is drawn, `playlist.js` also shows the total time and the time left on each side, and gives the tracks past the end of their side the class `does-not-fit`. Choosing a tape and adding a track split a mixtape without sides once side A is full. A first track longer than a side stays on side A, which can't be empty.
+
+The tapes are in two places that must agree: `TAPE_LENGTHS` in `tapeLength.js` and in `mixtape_manager.py`.
+
 ## 📝 Liner notes {#liner-notes}
 
 `editorNotes.js` sets up EasyMDE with Bootstrap icons on its toolbar: EasyMDE's own Font Awesome would come from a CDN the Content-Security-Policy doesn't allow. Every preview goes through `renderLinerNotes()` from `common/linerNotes.js`, with the track references taken from the track list as it is now, so the notes look as the player will show them.
@@ -52,7 +57,7 @@ When `WIKIPEDIA_LANGUAGE` is set, the page has the dialog `#backgroundModal` and
 
 A cover the user uploads must be an image (by extension or type) of at most 32 MB; it is kept as a data URL until the save. A composite cover comes from `POST /editor/generate_composite`.
 
-Save sends the title, cover, liner notes, tracks, where side B starts, slug and a `client_id` to `POST /editor/save`. Afterwards it keeps the returned slug, so the next save updates the same mixtape, and opens the progress dialog: `progressModal.js` follows `/editor/progress/<slug>` as a server-sent event stream until caching is done or has failed, or for at most five minutes.
+Save sends the title, cover, liner notes, tracks, where side B starts, the tape length, slug and a `client_id` to `POST /editor/save`. Afterwards it keeps the returned slug, so the next save updates the same mixtape, and opens the progress dialog: `progressModal.js` follows `/editor/progress/<slug>` as a server-sent event stream until caching is done or has failed, or for at most five minutes.
 
 ## 🧪 Tests {#tests}
 
@@ -61,3 +66,4 @@ Save sends the title, cover, liner notes, tracks, where side B starts, slug and 
 `tests/test_background_info.py` covers the searches, the answers of Wikipedia and its failures, without asking it; `tests/browser/test_background_info.py` the dialog and what lands in the notes.
 `tests/browser/test_track_notes.py` writes a note, moves and removes a track that has one, and saves; `tests/test_track_notes.py` covers what the save route keeps and refuses.
 `tests/browser/test_tape_sides.py` splits a mixtape, drags the line and tracks across it, and saves.
+`tests/browser/test_tape_length.py` chooses a tape and checks the times, the marked tracks, the split and the save.

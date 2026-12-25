@@ -65,6 +65,22 @@ Each side has at least one track. The ✕ on the line takes the sides away again
 
 The player shows **Side A** and **Side B** above the tracks. In [cassette mode](../recipients/player.md#cassette) the music stops after side A, until the listener turns the tape over.
 
+### Choose a tape length {#tape-length}
+
+Above the tracks stands the total time of the mixtape. Under **Tape** you can choose a cassette to fill:
+
+| Tape | Time |
+| ---- | ---- |
+| **No limit** | As long as you like; every mixtape starts with this |
+| **C60** | 30 minutes a side |
+| **C90** | 45 minutes a side |
+
+With a tape chosen, the editor shows the time left on each side, or by how much a side is too long. Tracks marked **Doesn't fit** run past the end of their side. Remove some or move them to the other side; you can also leave them and save the mixtape as it is.
+
+A tape has two sides. If the mixtape has none yet and is too long for side A, side B starts at the first track that doesn't fit. You can move the line after that. The ✕ to take the sides away is back when you choose **No limit**.
+
+A track without a known length doesn't count, and the editor says how many there are. Only you see the tape length; the player doesn't show it.
+
 ### Write a note on a track {#track-notes}
 
 Click **Add a note** under a track's title to write why the song is on the tape, in at most 280 characters. Press Enter when you are done, and click the note to change it. Empty the field to remove it.

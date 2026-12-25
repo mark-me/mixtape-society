@@ -1,5 +1,6 @@
 // static/js/editor/playlist.js
 import { escapeHtml, showConfirm } from "./utils.js";
+import { TAPE_LENGTHS, firstThatDoesNotFit, secondsLeft, timeText, totalOf } from "./tapeLength.js";
 
 const { Sortable } = window;
 
@@ -9,6 +10,8 @@ const MAX_NOTE_LENGTH = 280;
 export let playlist = [];
 // Where side B starts: the place in the playlist of its first track, or null without sides
 export let sideB = null;
+// The minutes on the tape the maker chose, or null for no limit
+export let tapeLength = null;
 const playlistOl = document.getElementById("playlist");
 const playlistCount = document.getElementById("playlist-count");
 
@@ -47,6 +50,23 @@ export function setPlaylist(newTracks) {
  */
 export function setSideB(index) {
     sideB = Number.isInteger(index) && index > 0 && index < playlist.length ? index : null;
+}
+
+/**
+ * Chooses a tape; anything but the length of one is no limit.
+ */
+export function setTapeLength(minutes) {
+    tapeLength = TAPE_LENGTHS.includes(minutes) ? minutes : null;
+}
+
+/**
+ * Splits a mixtape without sides that is too long for side A of its tape: side B starts at the
+ * first track that doesn't fit, and at the second one at the earliest.
+ */
+function splitWhereSideAIsFull() {
+    if (!tapeLength || sideB !== null) return;
+    const first = firstThatDoesNotFit(playlist, tapeLength);
+    if (first >= 0) setSideB(Math.max(first, 1));
 }
 
 /**
@@ -95,6 +115,7 @@ export function addToPlaylist(item) {
 
     // Add to playlist and refresh UI
     playlist.push(normalized);
+    splitWhereSideAIsFull();
     renderPlaylist();
 
     trackAddedCallback();
@@ -124,9 +145,18 @@ function attachPlaylistEvents() {
             }
         });
 
-    // Halfway, as the cassette view does for a mixtape without sides; from there it can be dragged
+    document.getElementById("tape-length").addEventListener("change", (e) => {
+        setTapeLength(Number(e.target.value));
+        splitWhereSideAIsFull();
+        renderPlaylist();
+        unsavedCallback();
+    });
+
+    // Where side A of the tape is full. Without a tape halfway, as the cassette view does for a
+    // mixtape without sides. From there it can be dragged
     document.getElementById("split-sides").addEventListener("click", () => {
-        setSideB(Math.ceil(playlist.length / 2));
+        splitWhereSideAIsFull();
+        if (sideB === null) setSideB(Math.ceil(playlist.length / 2));
         renderPlaylist();
         playlistOl.querySelector('.side-divider')?.scrollIntoView({ block: 'nearest' });
         unsavedCallback();
@@ -258,11 +288,63 @@ const SIDE_DIVIDER = `
         </li>`;
 
 /**
+ * The sides of the tape, each with its name, where it starts in the playlist, and its tracks.
+ * A mixtape without sides is all on side A.
+ */
+function tapeSides() {
+    const start = sideB ?? playlist.length;
+    return [
+        { name: 'Side A', start: 0, tracks: playlist.slice(0, start) },
+        { name: 'Side B', start, tracks: playlist.slice(start) },
+    ];
+}
+
+/**
+ * The places in the playlist of the tracks that don't fit on their side of the tape.
+ */
+function tracksThatDoNotFit() {
+    const places = new Set();
+    if (!tapeLength) return places;
+    for (const { start, tracks } of tapeSides()) {
+        const first = firstThatDoesNotFit(tracks, tapeLength);
+        if (first < 0) continue;
+        for (let i = first; i < tracks.length; i++) places.add(start + i);
+    }
+    return places;
+}
+
+/**
+ * Shows the time of the mixtape, and with a tape chosen what is left on each side.
+ */
+function renderTapeTime() {
+    const { seconds, unknown } = totalOf(playlist);
+    document.getElementById("tape-length").value = tapeLength ?? '';
+    document.getElementById("total-time").textContent = timeText(seconds);
+
+    const note = document.getElementById("unknown-lengths");
+    note.hidden = unknown === 0;
+    note.textContent = unknown === 1
+        ? "1 track has no known length and doesn't count."
+        : `${unknown} tracks have no known length and don't count.`;
+
+    const sides = document.getElementById("time-left");
+    sides.hidden = !tapeLength;
+    sides.replaceChildren(...(tapeLength ? tapeSides() : []).map(({ name, tracks }) => {
+        const left = secondsLeft(tracks, tapeLength);
+        const side = document.createElement('span');
+        side.className = `me-3 ${left < 0 ? 'text-danger fw-bold' : 'text-muted'}`;
+        side.textContent = `${name}: ${timeText(Math.abs(left))} ${left < 0 ? 'too long' : 'left'}`;
+        return side;
+    }));
+}
+
+/**
  * Renders the current playlist in the UI and attaches event handlers for playback and removal.
  */
 export function renderPlaylist() {
+    const tooLong = tracksThatDoNotFit();
     playlistOl.innerHTML = playlist.map((item, idx) => `${idx === sideB ? SIDE_DIVIDER : ''}
-        <li class="rounded p-3 mb-2 shadow-sm playlist-item bg-body-tertiary border"
+        <li class="rounded p-3 mb-2 shadow-sm playlist-item bg-body-tertiary border${tooLong.has(idx) ? ' does-not-fit' : ''}"
             data-index="${esc(idx)}">
 
             <div class="d-flex align-items-center">
@@ -285,6 +367,7 @@ export function renderPlaylist() {
                 <div class="flex-grow-1 min-w-0 me-3">
                     <strong class="text-truncate">${esc(item.track)}</strong>
                     <small class="text-muted text-truncate">${esc(item.artist)} • ${esc(item.album)}</small>
+                    ${tooLong.has(idx) ? `<small class="text-danger">Doesn't fit</small>` : ''}
                     <button type="button" class="note-btn text-truncate" aria-expanded="false"
                             aria-controls="track-note-${esc(idx)}">
                         <i class="bi bi-chat-quote me-1" aria-hidden="true"></i><span class="note-text"></span>
@@ -314,7 +397,11 @@ export function renderPlaylist() {
 
     playlistCount.textContent = `(${playlist.length})`;
     document.getElementById("split-sides").hidden = sideB !== null || playlist.length < 2;
-    playlistOl.querySelector('.join-sides')?.addEventListener('click', () => {
+    renderTapeTime();
+    const joinSides = playlistOl.querySelector('.join-sides');
+    // A tape has two sides: they can go once there is no tape chosen
+    if (joinSides) joinSides.hidden = tapeLength !== null;
+    joinSides?.addEventListener('click', () => {
         setSideB(null);
         renderPlaylist();
         unsavedCallback();

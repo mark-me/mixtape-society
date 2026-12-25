@@ -6,7 +6,7 @@ icon: lucide/flip-horizontal-2
 
 | Release | Status | Issue | Related |
 | ------- | ------ | ----- | ------- |
-| [v1.2.0](../roadmap.md#v120) | In review | [#467](https://github.com/mark-me/mixtape-society/issues/467) | [Tape length](tape-length.md), [A J-card](j-card.md), [D9](../decisions.md#d9) |
+| [v1.2.0](../roadmap.md#v120) | Done | [#467](https://github.com/mark-me/mixtape-society/issues/467) | [Tape length](tape-length.md), [A J-card](j-card.md), [D9](../decisions.md#d9) |
 
 ## Why
 

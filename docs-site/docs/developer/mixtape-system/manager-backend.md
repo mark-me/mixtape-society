@@ -17,6 +17,7 @@ Each mixtape is a JSON file `<slug>.json` in `MIXTAPE_DIR` (`DATA_ROOT/mixtapes`
 | `title`, `liner_notes` | As the owner wrote them; the editor saves a mixtape without a title as `Unnamed Mixtape` (see [Editor Backend API](editor-api.md)) |
 | `tracks` | Each with `path`, relative to the music folder, and `artist`, `album`, `track`, `filename`, `duration` and the album's `cover`. A track may have a `note`, the owner's text on it; without one the field is absent |
 | `side_b` | For a mixtape with two sides: the place in `tracks` of the first track of side B, counted from 0. Absent without sides |
+| `tape_length` | The minutes on the tape the owner chose, `60` or `90` (`TAPE_LENGTHS`). Absent for no limit |
 | `cover` | `covers/<slug>.jpg`, or absent |
 | `created_at`, `updated_at` | Local time, ISO 8601, without a zone ([D11](../../project/decisions.md#d11)) |
 | `client_id` | The id the editor sends to find an earlier save of the same mixtape (see below) |
@@ -30,7 +31,7 @@ A slug can come from a request, such as the slug the editor sends with a save. E
 ## 💾 Saving {#saving}
 
 - `save(data)` makes a new mixtape, with both times set to now. If `data` has a `client_id` that an existing mixtape has, it updates that one instead.
-- `update(slug, data)` changes only `title`, `tracks`, `liner_notes`, `cover`, `side_b`, `client_id` and `schema_version`, and sets `updated_at`. It raises `FileNotFoundError` for an unknown slug.
+- `update(slug, data)` changes only `title`, `tracks`, `liner_notes`, `cover`, `side_b`, `tape_length`, `client_id` and `schema_version`, and sets `updated_at`. It raises `FileNotFoundError` for an unknown slug.
 - `copy(slug, title)` makes a new mixtape from the file of another, with a slug from the new title, a cover file of its own and both times set to now. It leaves out the `client_id`, or a save of the one could end up in the other, and sets `sharing` to withdrawn.
 - A `cover` that is a `data:image/...;base64,` URL is decoded and saved as `covers/<slug>.jpg`: flattened onto white if it is transparent, at most 1200 pixels wide, JPEG quality 95. An image over 50 million pixels, or one that can't be read, is refused and logged; the mixtape is saved without it.
 - `delete(slug)` removes the JSON file, the cover and its smaller versions.
@@ -45,13 +46,14 @@ A smaller cover is made the first time it is asked for, and kept in `DATA_ROOT/c
 
 - `get(slug)` reads a mixtape and fills in each track's `artist`, `album`, `track`, `filename`, `duration` and `cover` from the collection, so a retagged track shows its new tags. When a track isn't in the collection, or the collection can't be read, it uses what the file holds. A track's `note` always comes from the file. It returns `None` for a mixtape that is missing, can't be read, or has no tracks.
 - `list_all()` reads every mixtape, without asking the collection, newest change first. A file that can't be read is skipped and logged.
-- Both rename an old `saved_at` to `updated_at` and fill in an empty `liner_notes` and `client_id`; `get()` also renames an old track field `title` to `track`, and leaves out a `side_b` that would leave a side without a track (`valid_side_b()`).
+- Both rename an old `saved_at` to `updated_at` and fill in an empty `liner_notes` and `client_id`; `get()` also renames an old track field `title` to `track`, and leaves out a `side_b` that would leave a side without a track (`valid_side_b()`) and a `tape_length` that isn't one of the tapes (`valid_tape_length()`).
 
 ## 🧪 Tests {#tests}
 
 - `tests/test_mixtape_manager.py`: slugs from the title and numbered when taken, the slug kept when the title changes, saving with a known `client_id`, the fields an update may change, and reading with the collection's tags, without them, and from an old mixtape.
 - `tests/test_copy_mixtape.py`: copying a mixtape.
 - `tests/test_tape_sides.py`: keeping, refusing, removing and copying the sides.
+- `tests/test_tape_length.py`: the same for the tape length.
 - `tests/test_small_covers.py`: the sizes, another cover showing at once, nothing left after deleting, and a cover that can't be made smaller.
 - `tests/test_uploads.py`: a cover with too many pixels is refused before it is decoded.
 - `tests/test_sharing.py`: `share_state_of`, `set_sharing` and `shared_track_paths`.

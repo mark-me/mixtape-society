@@ -64,6 +64,7 @@ For a slug with no mixtape, `GET /editor/<slug>` answers 404.
 | `title` | At most 200 characters; empty becomes "Unnamed Mixtape" |
 | `liner_notes` | Markdown |
 | `side_b` | The place in `tracks` of the first track of side B, counted from 0, or `null` for no sides. A value that leaves a side empty counts as `null`; without the field the sides stay as they were |
+| `tape_length` | `60` or `90`, the minutes on the tape, or `null` for no limit. Any other value counts as `null`; without the field the length stays as it was |
 | `cover` | A new cover as a `data:image/...` URL, or `null` to keep the current one |
 | `slug` | The mixtape to change; absent for a new one |
 | `client_id` | The editor's id for a new mixtape (a string of at most 100 characters); passed on, so a save sent again after its answer got lost updates the mixtape the first one made |
