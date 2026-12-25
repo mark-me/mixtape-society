@@ -20,6 +20,7 @@ How the player plays a mixtape: `static/js/player/playerControls.js` and the man
 | `autoAdvanceManager.js` | Starts the next track when one ends, also where the browser blocks a play it didn't see the listener ask for |
 | `qualityManager.js` | The chosen quality and the audio URL that asks for it |
 | `crossfadeManager.js` | Fades one track into the next, when the listener turns it on |
+| `tapeSides.js` | Side A and side B, and the listener's AUTO-REVERSE choice |
 | `gapFiller.js` | On Android, plays silence between two tracks, so the next one sounds on a locked phone |
 | `stateManager.js` | Where the listener was, to go on from there when the page opens again |
 | `wakeLockManager.js` | A screen wake lock while playing |
@@ -55,6 +56,14 @@ So on Android `GapFiller` plays a silent sound in an audio element of its own:
 
 The embedded player (`static/js/embed/player.js`) uses it as well.
 
+### The end of side A {#sides}
+
+For a mixtape with two sides the template puts `data-side` (`A` or `B`) on each track, and a heading above each side. `stopsAfterSideA()` says whether the music stops when the track ends: it is the last of side A, the cassette view is open, AUTO-REVERSE is off, and neither shuffle nor Repeat One is on. A crossfade then holds back, and so does the silence between two tracks.
+
+At `ended`, `waitAtSideB()` loads the first track of side B without playing it, saves that place, and sends the event `side-a-ended`. `cassettePlayer.js` keeps showing side A and shows **Turn the tape over**. Whatever starts the player next, that button, the play button or the lock screen, starts side B: at `play`, the cassette turns and shows it.
+
+Without sides, the cassette view calls the second half of the tracks side B and plays on.
+
 ### Errors {#errors}
 
 On a network error of the audio element, the player loads the track again and goes on from where it was, after 1, 2 and 4 seconds, at most three times; then it says so in a toast. A file the browser can't decode or doesn't support gets a toast at once. The count starts again when a track plays. Errors while casting are left alone.
@@ -70,7 +79,7 @@ In `localStorage`, per mixtape, with the slug from `/play/share/<slug>` in front
 | `<slug>_shuffle_state` | Shuffle on or off, and its order |
 | `<slug>_repeat_mode` | The repeat mode |
 
-And for every mixtape: `audioQuality` and `crossfade`.
+And for every mixtape: `audioQuality`, `crossfade` and `autoReverse`.
 
 When the page opens, the player goes on from the saved position if it is less than 24 hours old and the title at that place in the list still matches; after the mixtape was changed it starts at the first track instead.
 
@@ -86,7 +95,7 @@ When the page opens, the player goes on from the saved position if it is less th
 - The two volumes follow equal-power curves (cosine out, sine in), so together they sound as loud as one track.
 - A pause, a track the listener picks, casting or stopping the player cancel the fade: the leaving track stops and the player gets its volume back.
 
-It holds back, and the track ends as usual, with Repeat One, while casting, and while the sleep timer waits for the track to end (`isStoppingAtTrackEnd()` in `sleepTimer.js`). If the second element can't play, the track also ends as usual.
+It holds back, and the track ends as usual, with Repeat One, while casting, while the sleep timer waits for the track to end (`isStoppingAtTrackEnd()` in `sleepTimer.js`), and at the [end of side A](#sides). If the second element can't play, the track also ends as usual.
 
 It isn't offered on iOS: a page can't set an audio element's volume there. `canFadeVolume()` tests this, and the button stays hidden.
 
@@ -99,5 +108,6 @@ It isn't offered on iOS: a page can't set an audio element's volume there. `canF
 - `tests/browser/test_player.py`: play and pause, next and previous, a track from the list, playing on to the next track, seeking, the keyboard shortcuts.
 - `tests/browser/test_crossfade.py`: the fade, its setting, and pausing or picking a track during it.
 - `tests/browser/test_locked_phone.py`: with an Android user agent, something plays all the time between two tracks. The muting itself only shows on a phone: lock it and let the music pass two track changes.
+- `tests/browser/test_tape_sides.py`: the headings, the stop after side A, AUTO-REVERSE, and what plays on.
 - `tests/browser/test_track_notes.py`: the note of the playing track, as text, in the player bar, the cassette view and offline.
 - `tests/browser/test_casting.py`: moving playback to a Chromecast and back.

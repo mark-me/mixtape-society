@@ -5,7 +5,12 @@
  * Retro cassette tape player experience with spinning reels, physical controls, and sound effects
  */
 
+import { TapeSides, isAutoReverse, setAutoReverse } from './tapeSides.js';
+
 export function initCassettePlayer() {
+    const tapeSides = new TapeSides(document.querySelectorAll('.track-item'));
+    let waitingAtSideB = false;  // Side A has ended, and the listener has not turned the tape yet
+    let shownSide = null;
     let currentMode = localStorage.getItem('playerMode') || 'modern';
     let isPlaying = false;
     let audioContext = null;
@@ -57,6 +62,10 @@ export function initCassettePlayer() {
 
                     <!-- Cassette Tape Body -->
                     <div class="cassette-body">
+                        <!-- Shows at the end of side A, until the listener turns the tape -->
+                        <button type="button" class="turn-tape-btn" id="turn-tape" hidden>
+                            <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Turn the tape over
+                        </button>
                         <!-- White Top Label Section -->
                         <div class="cassette-top-section">
                             <!-- Gold Label Area (Left) -->
@@ -227,12 +236,18 @@ export function initCassettePlayer() {
                         </div>
 
                         <!-- Tape Counter and Auto-Reverse -->
-                        <div class="tape-counter-container">
+                        <div class="tape-counter-container ${tapeSides.hasSides() ? 'has-sides' : ''}">
                             <div class="tape-counter" id="tape-counter">000:00</div>
+                            ${tapeSides.hasSides() ? `
+                            <button type="button" class="auto-reverse" id="auto-reverse"
+                                    title="Play side B by itself after side A">
+                                <span class="auto-reverse-indicator" id="auto-reverse-indicator"></span>
+                                <span>AUTO-REVERSE</span>
+                            </button>` : `
                             <div class="auto-reverse">
                                 <div class="auto-reverse-indicator" id="auto-reverse-indicator"></div>
                                 <span>AUTO-REVERSE</span>
-                            </div>
+                            </div>`}
                         </div>
 
                         <!-- VU Meters -->
@@ -504,14 +519,21 @@ export function initCassettePlayer() {
     /**
      * Update cassette display with current track info
      */
-    const updateCassetteInfo = (title, artistAlbum, trackNum, totalTracks) => {
+    const updateCassetteInfo = (title, artistAlbum, trackNum, totalTracks, madeSide) => {
         document.getElementById('cassette-title').textContent = title || 'Mixtape';
         document.getElementById('cassette-track-info').textContent =
             `${artistAlbum} • Track ${trackNum} / ${totalTracks}`;
 
-        // Determine side (A or B)
-        const side = trackNum <= Math.ceil(totalTracks / 2) ? 'A' : 'B';
+        // The side as the maker split the mixtape, or else half of the tracks each
+        const side = madeSide || (trackNum <= Math.ceil(totalTracks / 2) ? 'A' : 'B');
         document.getElementById('cassette-side').textContent = `Side ${side}`;
+
+        if (tapeSides.hasSides()) {
+            // Here the light is that of the AUTO-REVERSE switch, and the tape is seen to turn
+            if (shownSide && shownSide !== side) turnCassette();
+            shownSide = side;
+            return;
+        }
 
         // Auto-reverse indicator
         const autoReverse = document.getElementById('auto-reverse-indicator');
@@ -520,6 +542,52 @@ export function initCassettePlayer() {
         } else {
             autoReverse.classList.remove('active');
         }
+    }
+
+    /**
+     * Turns the cassette around its upright middle
+     */
+    const turnCassette = () => {
+        const body = document.querySelector('.cassette-body');
+        body.classList.remove('turning');
+        void body.offsetWidth;  // Starts the animation again if it was still running
+        body.classList.add('turning');
+    }
+
+    /**
+     * Shows or hides the button to turn the tape over
+     */
+    const setWaitingAtSideB = (waiting) => {
+        waitingAtSideB = waiting;
+        document.getElementById('turn-tape').hidden = !waiting;
+    }
+
+    /**
+     * Side A and side B: the button to turn the tape, and the AUTO-REVERSE switch
+     */
+    const initTapeSides = () => {
+        if (!tapeSides.hasSides()) return;
+
+        const autoReverse = document.getElementById('auto-reverse');
+        const showAutoReverse = () => {
+            autoReverse.setAttribute('aria-pressed', String(isAutoReverse()));
+            document.getElementById('auto-reverse-indicator').classList.toggle('active', isAutoReverse());
+        };
+        autoReverse.addEventListener('click', () => {
+            playButtonSound('click');
+            setAutoReverse(!isAutoReverse());
+            showAutoReverse();
+        });
+        showAutoReverse();
+
+        document.querySelector('.cassette-body').addEventListener('animationend', (e) => {
+            if (e.animationName === 'turnTape') e.currentTarget.classList.remove('turning');
+        });
+        document.addEventListener('side-a-ended', () => setWaitingAtSideB(true));
+        // The player has side B ready: the play button starts it
+        document.getElementById('turn-tape').addEventListener('click', () => {
+            document.getElementById('cassette-play').click();
+        });
     }
 
     /**
@@ -738,6 +806,7 @@ export function initCassettePlayer() {
             cassetteBody?.classList.add('ejecting');
 
             // Stop playback
+            setWaitingAtSideB(false);
             player.pause();
             player.currentTime = 0;
             document.getElementById('close-bottom-player')?.click();
@@ -798,6 +867,8 @@ export function initCassettePlayer() {
      */
     const listenForTrackChanges = () => {
         const showTrack = () => {
+            // Until the listener turns the tape, it is side A that lies in the deck
+            if (waitingAtSideB) return;
             const title = document.getElementById('bottom-now-title')?.textContent;
             const artistAlbum = document.getElementById('bottom-now-artist-album')?.textContent;
 
@@ -809,7 +880,8 @@ export function initCassettePlayer() {
                     title,
                     artistAlbum || '',
                     activeIndex + 1,
-                    trackItems.length
+                    trackItems.length,
+                    trackItems[activeIndex]?.dataset.side
                 );
 
                 const note = document.getElementById('bottom-now-note')?.textContent || '';
@@ -818,6 +890,15 @@ export function initCassettePlayer() {
                 cassetteNote.hidden = !note;
             }
         };
+
+        // However side B starts, the tape turns
+        const turned = () => {
+            if (!waitingAtSideB) return;
+            setWaitingAtSideB(false);
+            showTrack();
+        };
+        document.getElementById('main-player')?.addEventListener('play', turned);
+        document.addEventListener('cast-started', turned);
 
         // Observe changes to track info in bottom player
         const observer = new MutationObserver(showTrack);
@@ -897,6 +978,8 @@ export function initCassettePlayer() {
 
         // Initialize controls
         initCassetteControls();
+
+        initTapeSides();
 
         // Listen for track changes
         listenForTrackChanges();

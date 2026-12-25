@@ -24,6 +24,24 @@ MAX_COVER_PIXELS = 50_000_000
 # The longest file name the usual file systems (ext4, btrfs, APFS, NTFS) allow
 MAX_FILE_NAME_BYTES = 255
 
+
+def valid_side_b(side_b: object, tracks: object) -> int | None:
+    """
+    Where side B of a mixtape starts, if both sides then have a track.
+
+    Args:
+        side_b: The place in the list of the first track of side B, counted from 0.
+        tracks: The mixtape's tracks.
+
+    Returns:
+        int | None: That place, or None for a mixtape without sides.
+    """
+    if isinstance(side_b, int) and not isinstance(side_b, bool) and isinstance(tracks, list):
+        if 0 < side_b < len(tracks):
+            return side_b
+    return None
+
+
 class MixtapeManager:
     """Manages mixtape files and their associated cover images.
 
@@ -38,9 +56,12 @@ class MixtapeManager:
         "tracks",
         "liner_notes",
         "cover",
+        "side_b",
         "client_id",
         "schema_version",
     ]
+    # Of those, the ones that None empties; None leaves the others as they are
+    FIELDS_NONE_EMPTIES = ("cover", "side_b")
 
     def __init__(
         self,
@@ -330,7 +351,7 @@ class MixtapeManager:
         """
         for field in self.ALLOWED_UPDATE_FIELDS:
             if field in updated_data:
-                if updated_data[field] is not None or field == "cover":
+                if updated_data[field] is not None or field in self.FIELDS_NONE_EMPTIES:
                     existing_data[field] = updated_data[field]
         return existing_data
 
@@ -365,6 +386,10 @@ class MixtapeManager:
             str: The slug under which the mixtape was saved.
         """
         json_path = self._json_file(slug)
+
+        # A mixtape without sides has no such field, as those made before there were sides
+        if mixtape_data.get("side_b") is None:
+            mixtape_data.pop("side_b", None)
 
         if cover_value := mixtape_data.pop("cover", None):
             if cover_value.startswith("data:image"):
@@ -723,6 +748,10 @@ class MixtapeManager:
             data["liner_notes"] = ""
         if "client_id" not in data:
             data["client_id"] = None
+
+        # A file changed by hand, or a save by an older version with fewer tracks
+        if "side_b" in data and valid_side_b(data["side_b"], data.get("tracks")) is None:
+            del data["side_b"]
 
         data = self._normalize_timestamps(data)
 

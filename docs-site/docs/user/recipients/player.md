@@ -93,6 +93,14 @@ In cassette mode the mixtape also sounds like a cassette: a TDK D90, with soft t
 
 A note from the maker on the track shows on a strip of paper with the tape.
 
+### Turn the tape over {#sides}
+
+Some mixtapes have a **Side A** and a **Side B**: the track list then shows them. In cassette mode the music stops at the end of side A, as on a real cassette. Click **Turn the tape over** to hear side B; the play button does the same.
+
+- **AUTO-REVERSE** turns the tape by itself, so the music plays on. This browser remembers your choice, for every mixtape.
+- Next, or a track you pick on the other side, turns the tape at once.
+- With shuffle on, on a Chromecast and in the **Modern** view, the music plays on from side to side.
+
 On a phone or tablet, cassette mode fills the screen and turns it sideways. Tap the button on the left panel to go back.
 
 ## ⌨️ Keyboard shortcuts {#shortcuts}

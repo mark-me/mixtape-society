@@ -24,7 +24,7 @@ from audio_cache import (
 )
 from auth import require_auth
 from common.logging import Logger, NullLogger
-from mixtape_manager import MixtapeManager
+from mixtape_manager import MixtapeManager, valid_side_b
 from musiclib import MusicCollectionUI
 from preferences import PreferencesManager
 from utils import CoverCompositor
@@ -326,6 +326,8 @@ def create_editor_blueprint(
                 "liner_notes": liner_notes,
                 "cover": data.get("cover"),
             }
+            if "side_b" in data:
+                mixtape_data["side_b"] = valid_side_b(data["side_b"], tracks)
             # The editor's id for a mixtape not saved before: a save retried after its answer got
             # lost then finds the mixtape the first one made, rather than making a second
             client_id = data.get("client_id")

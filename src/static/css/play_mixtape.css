@@ -242,6 +242,13 @@ h4.text-white {
     padding: 1rem 1.5rem !important;
 }
 
+/* "Side A" and "Side B" above the tracks of each side */
+.side-heading {
+    padding: 0.5rem 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
 /* Text truncation */
 .track-item .min-width-0 {
     min-width: 0;
