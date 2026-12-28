@@ -53,6 +53,9 @@ def help_config(config: dict, docs_dir: Path, site_dir: Path, version: str) -> d
     project["copyright"] = f"{project['copyright']} · version {version}"
     project.pop("site_url", None)
     project.pop("edit_uri", None)
+    # With the address of the repository, the theme asks GitHub for its stars on each page.
+    project.pop("repo_url", None)
+    project.pop("repo_name", None)
     theme = dict(project.get("theme", {}))
     theme["features"] = [f for f in theme.get("features", []) if not f.startswith("navigation.tabs")]
     project["theme"] = theme
@@ -122,9 +125,11 @@ def to_toml(config: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-# What makes a page load something from outside: a script or stylesheet from another site, or
-# a font from Google.
-_OUTSIDE = re.compile(r'<(?:script|link)[^>]+(?:src|href)="(?:https?:)?//[^"]+"|fonts\.googleapis')
+# What makes a page load something from outside: a script or stylesheet from another site, a
+# font from Google, or the link to the repository, for which the theme asks GitHub.
+_OUTSIDE = re.compile(
+    r'<(?:script|link)[^>]+(?:src|href)="(?:https?:)?//[^"]+"|fonts\.googleapis|data-md-component="source"'
+)
 
 
 def outside_resources(site_dir: Path) -> list[str]:

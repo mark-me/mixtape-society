@@ -24,6 +24,10 @@ Each release rewinds and fast-forwards your mixtape experience—just like a rea
 
 - The version of the app is at the foot of each page, next to the year, and no longer shows when you point at the logo. A phone, where you can't point, now shows it too
 
+### 🩹 Fixed
+
+- The help in the app loads nothing from outside any more. On each page it still asked GitHub how many stars the project has; the number is gone from its header
+
 ## 📦 v1.1.1 {#v111}
 
 <span class="md-tag">Release</span>
